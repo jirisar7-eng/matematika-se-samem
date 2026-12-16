@@ -12,6 +12,7 @@ export function SamObrazek(props: { velikost?: number; zdroj?: ImageSourcePropTy
   return (
     <Image
       source={props.zdroj ?? sam}
+      accessibilityRole="image"
       accessibilityLabel={props.popis}
       style={{ width: velikost, height: velikost, borderRadius: ROZMERY.radiusKarty }}
       resizeMode="cover"

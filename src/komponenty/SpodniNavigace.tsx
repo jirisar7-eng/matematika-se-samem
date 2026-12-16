@@ -20,6 +20,7 @@ export function SpodniNavigace(props: {
           key={polozka.id}
           accessibilityRole="button"
           accessibilityLabel={polozka.popisek}
+          accessibilityState={{ selected: props.aktivni === polozka.id }}
           onPress={() => props.onVyber(polozka.id)}
           style={{
             flex: 1, minHeight: ROZMERY.dotykMin, alignItems: 'center', justifyContent: 'center',
@@ -27,7 +28,7 @@ export function SpodniNavigace(props: {
             borderTopColor: props.aktivni === polozka.id ? props.tokeny.akcent : 'transparent',
           }}>
           <Text style={{
-            fontSize: ROZMERY.textVedlejsi,
+            fontSize: ROZMERY.textVedlejsi * props.tokeny.meritkoTextu,
             fontWeight: props.aktivni === polozka.id ? '800' : '500',
             color: props.aktivni === polozka.id ? props.tokeny.text : props.tokeny.textZtlumeny,
           }}>{polozka.popisek}</Text>

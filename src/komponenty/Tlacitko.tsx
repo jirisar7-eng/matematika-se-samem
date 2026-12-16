@@ -11,6 +11,7 @@ export function Tlacitko(props: {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={props.popisek}
+      accessibilityState={{ disabled: props.zakazano === true }}
       disabled={props.zakazano === true}
       onPress={props.onPress}
       style={{
@@ -20,7 +21,7 @@ export function Tlacitko(props: {
         opacity: props.zakazano ? 0.45 : 1,
       }}>
       <Text style={{
-        fontSize: ROZMERY.textDite, fontWeight: '700',
+        fontSize: ROZMERY.textDite * props.tokeny.meritkoTextu, fontWeight: '700',
         color: primarni ? props.tokeny.naPrimarni : props.tokeny.text,
       }}>{props.popisek}</Text>
     </Pressable>

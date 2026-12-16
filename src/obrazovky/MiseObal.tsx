@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { ROZMERY, type Tokeny } from '../design/tokeny.ts';
+import { sirkaPolozky } from '../design/rozlozeni.ts';
 import type { Jazyk, ZaznamDovednosti } from '../jadro/typy.ts';
 import { t, type KlicTextu } from '../lokalizace/index.ts';
 import { doporucenaMise, misePodleId, miseProSvet, podporaProMisi, type MiseDefinice } from '../mise/index.ts';
@@ -26,6 +27,7 @@ export function MiseObal(props: {
   zvuk: Zvuk;
   predcitaniPovoleno: boolean;
 }) {
+  const { width } = useWindowDimensions();
   const svet = svetPodleId(props.svetId);
   const miseSveta = miseProSvet(props.svetId);
   const [vybranaId, setVybranaId] = useState<string | null>(props.pocatecniMiseId ?? null);
@@ -58,14 +60,15 @@ export function MiseObal(props: {
           flex: 1, alignItems: 'center', justifyContent: 'center',
           padding: ROZMERY.mezeraVelka, gap: ROZMERY.mezera,
         }}>
-          <SamObrazek velikost={240} zdroj={svet ? OBRAZKY_SVETU[svet.id] : undefined} popis="Sam" />
-          <Text style={{ fontSize: ROZMERY.textDite, color: props.tokeny.text, textAlign: 'center' }}>
+          <SamObrazek velikost={240} zdroj={svet ? OBRAZKY_SVETU[svet.id] : undefined} popis={t(props.jazyk, 'samPopis')} />
+          <Text style={{ fontSize: ROZMERY.textDite * props.tokeny.meritkoTextu, color: props.tokeny.text, textAlign: 'center' }}>
             {t(props.jazyk, 'miseZatimNeni')}
           </Text>
         </View>
       ) : (
         <ScrollView contentContainerStyle={{ padding: ROZMERY.mezeraVelka, gap: ROZMERY.mezera }}>
-          <Text style={{ fontSize: ROZMERY.textDite, fontWeight: '700', color: props.tokeny.text }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: ROZMERY.mezera }}>
+          <Text style={{ fontSize: ROZMERY.textDite * props.tokeny.meritkoTextu, fontWeight: '700', color: props.tokeny.text }}>
             {t(props.jazyk, 'vyberMisi')}
           </Text>
           {miseSveta.map((mise, indexMise) => (
@@ -76,6 +79,7 @@ export function MiseObal(props: {
                 setVybranaId(mise.id);
               }}
               style={{
+                width: sirkaPolozky(width),
                 minHeight: ROZMERY.dotykMin, justifyContent: 'center',
                 backgroundColor: props.tokeny.povrch,
                 borderWidth: mise.id === doporucena?.id ? 3 : 2,
@@ -83,11 +87,12 @@ export function MiseObal(props: {
                   ? (svet?.akcent ?? props.tokeny.akcent) : props.tokeny.okraj,
                 borderRadius: ROZMERY.radiusKarty, padding: ROZMERY.mezera,
               }}>
-              <Text style={{ fontSize: ROZMERY.textDite, fontWeight: '700', color: props.tokeny.text }}>
+              <Text style={{ fontSize: ROZMERY.textDite * props.tokeny.meritkoTextu, fontWeight: '700', color: props.tokeny.text }}>
                 {indexMise + 1}. {textMise(props.jazyk, mise.nazevKlic)}
               </Text>
             </Pressable>
           ))}
+          </View>
         </ScrollView>
       )}
       <View style={{ padding: ROZMERY.mezeraVelka, paddingTop: 0 }}>

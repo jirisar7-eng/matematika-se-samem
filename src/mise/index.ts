@@ -8,4 +8,4 @@ registrujMestecko();
 
 export * from './typy.ts';
 export { Nahoda, type Seed } from './nahoda.ts';
-export { doporucenaMise, podporaProMisi } from './vyber.ts';
+export { doporucenaMise, miseKOpakovani, podporaProMisi } from './vyber.ts';

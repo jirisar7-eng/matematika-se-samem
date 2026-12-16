@@ -40,3 +40,26 @@ export function podporaProMisi(
   const urovne = mise.dovednostIds.map((id) => doporucenaPodpora(zaznamy[id]));
   return Math.max(...urovne) as UrovenPodpory;
 }
+
+// Mise navrzena ke klidnemu opakovani na Domove: pribehova mise
+// obsahujici nejdele neprocvicovanou zralou dovednost, jinak null.
+export function miseKOpakovani(
+  svetId: string,
+  zaznamy: Record<string, ZaznamDovednosti>,
+  ted: Date = new Date(),
+): MiseDefinice | null {
+  const mise = miseProSvet(svetId);
+  const zrale = Object.values(zaznamy)
+    .filter((z) => jeZralaNaOpakovani(z, ted))
+    .sort((a, b) => a.aktualizovano.localeCompare(b.aktualizovano));
+  for (const zaznam of zrale) {
+    const kandidati = mise.filter((m) => m.dovednostIds.includes(zaznam.dovednostId));
+    if (kandidati.length > 0) {
+      // Pribehova mise (vic dovednosti) je nejjemnejsi opakovani.
+      return [...kandidati].sort(
+        (a, b) => b.dovednostIds.length - a.dovednostIds.length || b.poradi - a.poradi,
+      )[0];
+    }
+  }
+  return null;
+}

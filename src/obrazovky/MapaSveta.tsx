@@ -1,6 +1,7 @@
 import React from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { ROZMERY, type Tokeny } from '../design/tokeny.ts';
+import { sirkaPolozky } from '../design/rozlozeni.ts';
 import type { Jazyk } from '../jadro/typy.ts';
 import { jeSvetPovoleny } from '../licence/stav.ts';
 import type { StavLicence } from '../licence/typy.ts';
@@ -14,10 +15,12 @@ export function MapaSveta(props: {
   tokeny: Tokeny; jazyk: Jazyk; licence: StavLicence;
   onVyberSveta: (svetId: string) => void;
 }) {
+  const { width } = useWindowDimensions();
   return (
     <View style={{ flex: 1 }}>
       <Hlavicka tokeny={props.tokeny} nadpis={t(props.jazyk, 'vyberSvet')} />
-      <ScrollView contentContainerStyle={{ padding: ROZMERY.mezeraVelka, gap: ROZMERY.mezera }}>
+      <ScrollView contentContainerStyle={{ padding: ROZMERY.mezeraVelka }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: ROZMERY.mezera }}>
         {SVETY.map((svet) => {
           const povoleny = jeSvetPovoleny(props.licence, svet.id);
           return (
@@ -28,6 +31,7 @@ export function MapaSveta(props: {
               disabled={!povoleny}
               onPress={() => props.onVyberSveta(svet.id)}
               style={{
+                width: sirkaPolozky(width), minHeight: ROZMERY.dotykMin,
                 flexDirection: 'row', alignItems: 'center', gap: ROZMERY.mezera,
                 backgroundColor: props.tokeny.povrch, borderWidth: 2,
                 borderColor: svet.akcent, borderRadius: ROZMERY.radiusKarty,
@@ -35,16 +39,17 @@ export function MapaSveta(props: {
               }}>
               <SamObrazek velikost={84} zdroj={OBRAZKY_SVETU[svet.id]} popis={t(props.jazyk, svet.nazevKlic as KlicTextu)} />
               <View style={{ flex: 1, gap: 4 }}>
-                <Text style={{ fontSize: ROZMERY.textDite, fontWeight: '700', color: props.tokeny.text }}>
+                <Text style={{ fontSize: ROZMERY.textDite * props.tokeny.meritkoTextu, fontWeight: '700', color: props.tokeny.text }}>
                   {t(props.jazyk, svet.nazevKlic as KlicTextu)}
                 </Text>
-                <Text style={{ fontSize: ROZMERY.textVedlejsi, color: props.tokeny.textZtlumeny }}>
+                <Text style={{ fontSize: ROZMERY.textVedlejsi * props.tokeny.meritkoTextu, color: props.tokeny.textZtlumeny }}>
                   {povoleny ? `${svet.rocnik}. ${t(props.jazyk, 'trida')}` : t(props.jazyk, 'svetZamceny')}
                 </Text>
               </View>
             </Pressable>
           );
         })}
+        </View>
       </ScrollView>
     </View>
   );

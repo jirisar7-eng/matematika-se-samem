@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { ROZMERY, type Tokeny } from '../design/tokeny.ts';
 import { jePlatnyFormatPinu, overPin, vytvorPinZaznam } from '../jadro/pin.ts';
 import { vytvorNahodnouSul } from '../jadro/nahoda.ts';
@@ -11,22 +11,16 @@ import { exportujZalohu } from '../jadro/zaloha.ts';
 import { vyhodnotLicenci } from '../licence/stav.ts';
 import type { StavLicence } from '../licence/typy.ts';
 import { t, tSParametry, type KlicTextu } from '../lokalizace/index.ts';
-import { dovednostPodleId } from '../mise/index.ts';
-import type { StavDovednosti } from '../jadro/typy.ts';
-
-// Auditni nalez V6: rodic vidi lokalizovane nazvy dovednosti
-// a slovni stavy, nikdy syrova ID ani enumy.
-const KLIC_STAVU: Record<StavDovednosti, KlicTextu> = {
-  nova: 'stavNova',
-  'uci-se': 'stavUciSe',
-  zvlada: 'stavZvlada',
-  jista: 'stavJista',
-};
+import { doporucenaMise } from '../mise/index.ts';
+import { KLIC_STAVU, prehledDovednosti, souhrnStavu } from '../rodice/prehled.ts';
+import { sirkaPolozky } from '../design/rozlozeni.ts';
 import { Hlavicka } from '../komponenty/Hlavicka.tsx';
 import { Karta } from '../komponenty/Karta.tsx';
 import { PinKlavesnice } from '../komponenty/PinKlavesnice.tsx';
 import { Tlacitko } from '../komponenty/Tlacitko.tsx';
 import { RodiceData } from './RodiceData.tsx';
+import { RodiceList } from './RodiceList.tsx';
+import { RodiceNapoveda } from './RodiceNapoveda.tsx';
 
 // Rodicovska cast je vzdy za PINem. Zalohu bez PINu/hashu lze exportovat;
 // obnova a sdileni souboru doda platforma (souborovy dialog).
@@ -37,6 +31,7 @@ export function Rodice(props: {
   onZmenaStavu: (stav: StavAplikace) => void;
 }) {
   const jazyk = props.stav.nastaveni.jazyk;
+  const { width: sirkaOkna } = useWindowDimensions();
   const [pin, setPin] = useState('');
   const [chyba, setChyba] = useState(false);
   const [zalohaText, setZalohaText] = useState<string | null>(null);
@@ -62,13 +57,13 @@ export function Rodice(props: {
       return (
         <View style={{ flex: 1, padding: ROZMERY.mezeraVelka, gap: ROZMERY.mezeraVelka, alignItems: 'center' }}>
           <Hlavicka tokeny={props.tokeny} nadpis={t(jazyk, 'rodice')} />
-          <Text style={{ fontSize: ROZMERY.textDite, color: props.tokeny.text }}>
+          <Text style={{ fontSize: ROZMERY.textDite * props.tokeny.meritkoTextu, color: props.tokeny.text }}>
             {t(jazyk, obnova === 'novy' ? 'novyPin' : 'zopakujPin')}
           </Text>
-          <PinKlavesnice tokeny={props.tokeny} hodnota={hodnota}
+          <PinKlavesnice jazyk={jazyk} tokeny={props.tokeny} hodnota={hodnota}
             onZmena={(h) => { nastav(h); setChybaObnovy(false); }} />
           {chybaObnovy ? (
-            <Text style={{ fontSize: ROZMERY.textVedlejsi, color: props.tokeny.textZtlumeny }}>
+            <Text style={{ fontSize: ROZMERY.textVedlejsi * props.tokeny.meritkoTextu, color: props.tokeny.textZtlumeny }}>
               {t(jazyk, 'pinNesouhlasiOpakovani')}
             </Text>
           ) : null}
@@ -94,14 +89,14 @@ export function Rodice(props: {
     return (
       <View style={{ flex: 1, padding: ROZMERY.mezeraVelka, gap: ROZMERY.mezeraVelka, alignItems: 'center' }}>
         <Hlavicka tokeny={props.tokeny} nadpis={t(jazyk, 'rodice')} />
-        <Text style={{ fontSize: ROZMERY.textDite, color: props.tokeny.text }}>{t(jazyk, 'zadejPin')}</Text>
-        <PinKlavesnice tokeny={props.tokeny} hodnota={pin} onZmena={(h) => { setPin(h); setChyba(false); }} />
+        <Text style={{ fontSize: ROZMERY.textDite * props.tokeny.meritkoTextu, color: props.tokeny.text }}>{t(jazyk, 'zadejPin')}</Text>
+        <PinKlavesnice jazyk={jazyk} tokeny={props.tokeny} hodnota={pin} onZmena={(h) => { setPin(h); setChyba(false); }} />
         {zbyva > 0 ? (
-          <Text style={{ fontSize: ROZMERY.textVedlejsi, color: props.tokeny.textZtlumeny }}>
+          <Text style={{ fontSize: ROZMERY.textVedlejsi * props.tokeny.meritkoTextu, color: props.tokeny.textZtlumeny }}>
             {tSParametry(jazyk, 'pinZamceny', { sekund: zbyva })}
           </Text>
         ) : chyba ? (
-          <Text style={{ fontSize: ROZMERY.textVedlejsi, color: props.tokeny.textZtlumeny }}>
+          <Text style={{ fontSize: ROZMERY.textVedlejsi * props.tokeny.meritkoTextu, color: props.tokeny.textZtlumeny }}>
             {t(jazyk, 'spatnyPin')}
           </Text>
         ) : null}
@@ -125,7 +120,7 @@ export function Rodice(props: {
             onPress={() => setObnova('drzeni')} />
         ) : (
           <>
-            <Text style={{ fontSize: ROZMERY.textVedlejsi, color: props.tokeny.textZtlumeny, textAlign: 'center' }}>
+            <Text style={{ fontSize: ROZMERY.textVedlejsi * props.tokeny.meritkoTextu, color: props.tokeny.textZtlumeny, textAlign: 'center' }}>
               {t(jazyk, 'obnovaPinuPopis')}
             </Text>
             <Pressable
@@ -142,7 +137,7 @@ export function Rodice(props: {
                 paddingHorizontal: ROZMERY.mezeraVelka, justifyContent: 'center', alignItems: 'center',
                 backgroundColor: props.tokeny.povrchZtlumeny,
               }}>
-              <Text style={{ fontSize: ROZMERY.textDite, fontWeight: '700', color: props.tokeny.text }}>
+              <Text style={{ fontSize: ROZMERY.textDite * props.tokeny.meritkoTextu, fontWeight: '700', color: props.tokeny.text }}>
                 {t(jazyk, 'drzProObnovu')}
               </Text>
             </Pressable>
@@ -153,47 +148,63 @@ export function Rodice(props: {
   }
 
   const profilId = props.stav.aktivniProfilId ?? '';
-  const dovednosti = Object.values(props.stav.dovednosti[profilId] ?? {});
+  const zaznamy = props.stav.dovednosti[profilId] ?? {};
+  const profil = props.stav.profily.find((x) => x.id === profilId);
+  const skupiny = prehledDovednosti(zaznamy, profil?.rocnik ?? 5);
+  const souhrn = souhrnStavu(skupiny);
+  const meritko = props.tokeny.meritkoTextu;
+  const svetRocniku = profil?.rocnik === 1 ? 'samuv-les'
+    : profil?.rocnik === 2 ? 'mestecko-obchod' : null;
+  const miseListu = svetRocniku ? (doporucenaMise(svetRocniku, zaznamy) ?? null) : null;
   return (
     <View style={{ flex: 1 }}>
       <Hlavicka tokeny={props.tokeny} nadpis={t(jazyk, 'rodice')} />
-      <ScrollView contentContainerStyle={{ padding: ROZMERY.mezeraVelka, gap: ROZMERY.mezera }}>
+      <ScrollView contentContainerStyle={{ padding: ROZMERY.mezeraVelka, gap: ROZMERY.mezera, flexDirection: 'row', flexWrap: 'wrap' }}>
+        <View style={{ width: '100%' }}>
         <Karta tokeny={props.tokeny}>
-          <Text style={{ fontSize: ROZMERY.textDite, fontWeight: '700', color: props.tokeny.text }}>
+          <Text accessibilityRole="header" style={{ fontSize: ROZMERY.textDite * meritko, fontWeight: '700', color: props.tokeny.text }}>
             {t(jazyk, 'prehledDovednosti')}
           </Text>
-          {dovednosti.length === 0 ? (
-            <Text style={{ fontSize: ROZMERY.textVedlejsi, color: props.tokeny.textZtlumeny }}>
-              {t(jazyk, 'zadneDovednosti')}
-            </Text>
-          ) : dovednosti.map((d) => {
-            const definice = dovednostPodleId(d.dovednostId);
-            const nazev = definice
-              ? t(jazyk, definice.nazevKlic as KlicTextu)
-              : t(jazyk, 'dovednostJina');
-            return (
-              <Text key={d.dovednostId} style={{ fontSize: ROZMERY.textVedlejsi, color: props.tokeny.text }}>
-                {nazev}: {t(jazyk, KLIC_STAVU[d.stav])} (
-                {tSParametry(jazyk, 'uspesnychPokusu', { uspesne: d.uspesne, pokusy: d.pokusy })})
+          <Text style={{ fontSize: ROZMERY.textVedlejsi * meritko, color: props.tokeny.textZtlumeny }}>
+            {t(jazyk, 'prehledUvod')}
+          </Text>
+          <Text style={{ fontSize: ROZMERY.textVedlejsi * meritko, fontWeight: '700', color: props.tokeny.text }}>
+            {(['jista', 'zvlada', 'uci-se', 'nova'] as const)
+              .map((stav) => `${t(jazyk, KLIC_STAVU[stav])}: ${souhrn[stav]}`)
+              .join(' · ')}
+          </Text>
+          {skupiny.map((skupina) => (
+            <View key={skupina.svetId} style={{ gap: 4 }}>
+              <Text style={{ fontSize: ROZMERY.textVedlejsi * meritko, fontWeight: '700', color: props.tokeny.text }}>
+                {t(jazyk, skupina.svetNazevKlic)}
               </Text>
-            );
-          })}
+              {skupina.radky.map((radek) => (
+                <Text key={radek.nazevKlic} style={{ fontSize: ROZMERY.textVedlejsi * meritko, color: props.tokeny.text }}>
+                  {t(jazyk, radek.nazevKlic)} — {t(jazyk, radek.stavKlic)}. {t(jazyk, radek.vysvetleniKlic)}
+                </Text>
+              ))}
+            </View>
+          ))}
         </Karta>
+        </View>
+        <View style={{ width: sirkaPolozky(sirkaOkna) }}>
         <Karta tokeny={props.tokeny}>
-          <Text style={{ fontSize: ROZMERY.textDite, fontWeight: '700', color: props.tokeny.text }}>
+          <Text style={{ fontSize: ROZMERY.textDite * props.tokeny.meritkoTextu, fontWeight: '700', color: props.tokeny.text }}>
             {t(jazyk, 'profily')}
           </Text>
           {props.stav.profily.map((p) => (
-            <Text key={p.id} style={{ fontSize: ROZMERY.textVedlejsi, color: props.tokeny.text }}>
+            <Text key={p.id} style={{ fontSize: ROZMERY.textVedlejsi * props.tokeny.meritkoTextu, color: props.tokeny.text }}>
               {p.jmeno} · {p.rocnik}. {t(jazyk, 'trida')}
             </Text>
           ))}
         </Karta>
+        </View>
+        <View style={{ width: sirkaPolozky(sirkaOkna) }}>
         <Karta tokeny={props.tokeny}>
-          <Text style={{ fontSize: ROZMERY.textDite, fontWeight: '700', color: props.tokeny.text }}>
+          <Text style={{ fontSize: ROZMERY.textDite * props.tokeny.meritkoTextu, fontWeight: '700', color: props.tokeny.text }}>
             {t(jazyk, 'licence')}
           </Text>
-          <Text style={{ fontSize: ROZMERY.textVedlejsi, color: props.tokeny.textZtlumeny }}>
+          <Text style={{ fontSize: ROZMERY.textVedlejsi * props.tokeny.meritkoTextu, color: props.tokeny.textZtlumeny }}>
             {t(jazyk, {
               aktivni: 'licenceAktivni',
               'offline-grace': 'licenceOffline',
@@ -202,12 +213,23 @@ export function Rodice(props: {
             }[vyhodnotLicenci(props.licence)] as KlicTextu)}
           </Text>
         </Karta>
-        <RodiceData tokeny={props.tokeny} jazyk={jazyk} />
-        <Tlacitko tokeny={props.tokeny} druh="vedlejsi" popisek={t(jazyk, 'nastaveni')} onPress={props.onNastaveni} />
-        <Tlacitko tokeny={props.tokeny} druh="vedlejsi" popisek={t(jazyk, 'exportZalohy')}
-          onPress={() => setZalohaText(exportujZalohu(props.stav))} />
+        </View>
+        <View style={{ width: sirkaPolozky(sirkaOkna) }}>
+          <RodiceNapoveda tokeny={props.tokeny} jazyk={jazyk} />
+        </View>
+        <View style={{ width: sirkaPolozky(sirkaOkna) }}>
+          <RodiceList tokeny={props.tokeny} jazyk={jazyk} mise={miseListu} />
+        </View>
+        <View style={{ width: sirkaPolozky(sirkaOkna) }}>
+          <RodiceData tokeny={props.tokeny} jazyk={jazyk} />
+        </View>
+        <View style={{ width: '100%', gap: ROZMERY.mezera }}>
+          <Tlacitko tokeny={props.tokeny} druh="vedlejsi" popisek={t(jazyk, 'nastaveni')} onPress={props.onNastaveni} />
+          <Tlacitko tokeny={props.tokeny} druh="vedlejsi" popisek={t(jazyk, 'exportZalohy')}
+            onPress={() => setZalohaText(exportujZalohu(props.stav))} />
+        </View>
         {zalohaText ? (
-          <Text style={{ fontSize: ROZMERY.textVedlejsi, color: props.tokeny.textZtlumeny }}>{zalohaText}</Text>
+          <Text style={{ fontSize: ROZMERY.textVedlejsi * props.tokeny.meritkoTextu, color: props.tokeny.textZtlumeny }}>{zalohaText}</Text>
         ) : null}
       </ScrollView>
     </View>

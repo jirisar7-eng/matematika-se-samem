@@ -1,11 +1,13 @@
 import React, { useEffect, useState, type ReactNode } from 'react';
-import { Platform, StatusBar, Text, View } from 'react-native';
-import { ROZMERY, TOKENY } from './design/tokeny.ts';
+import { Platform, StatusBar, Text, useWindowDimensions, View } from 'react-native';
+import { ROZMERY } from './design/tokeny.ts';
+import { tokenyPro } from './design/pristupnost.ts';
+import { maxSirkaObsahu } from './design/rozlozeni.ts';
 import { novyZaznam, zaznamenejPokus } from './jadro/dovednosti.ts';
-import { pridejOdmenu } from './jadro/odmeny.ts';
+import { odmenyZaMisi } from './jadro/odmeny.ts';
 import { vytvorPinZaznam } from './jadro/pin.ts';
 import { vytvorNahodnouSul } from './jadro/nahoda.ts';
-import { doporucenaMise, type MiseDefinice } from './mise/index.ts';
+import { doporucenaMise, miseKOpakovani, miseProSvet, type MiseDefinice } from './mise/index.ts';
 import { aktivniProfil, pridejProfil, vytvorProfil } from './jadro/profily.ts';
 import { nactiStav, ulozStav } from './jadro/uloziste.ts';
 import { platformniUloziste } from './jadro/ulozisteAdapter.ts';
@@ -21,6 +23,7 @@ import { Nastaveni } from './obrazovky/Nastaveni.tsx';
 import { PrvniSpusteni } from './obrazovky/PrvniSpusteni.tsx';
 import { Rodice } from './obrazovky/Rodice.tsx';
 import { Sbirka } from './obrazovky/Sbirka.tsx';
+import { textMise } from './svety/texty.ts';
 import { Zvuk } from './zvuk/zvuk.ts';
 import { platformniZvukovyAdapter } from './zvuk/adapter.ts';
 
@@ -56,7 +59,9 @@ export default function App() {
   const [pocatecniMiseId, setPocatecniMiseId] = useState<string | null>(null);
   const [nastaveniOtevreno, setNastaveniOtevreno] = useState(false);
   const [rodiceOdemceno, setRodiceOdemceno] = useState(false);
-  const tokeny = TOKENY[stav.nastaveni.vzhled];
+  const { width: sirkaOkna } = useWindowDimensions();
+  const tokeny = tokenyPro(
+    stav.nastaveni.vzhled, stav.nastaveni.kontrast, stav.nastaveni.velikostTextu);
   const jazyk = stav.nastaveni.jazyk;
   // Zvuk a predcitani pres hlas zarizeni (expo-speech), bez site a klicu.
   // Prepinace z nastaveni skutecne ridi chovani vcetne klidneho rezimu.
@@ -75,7 +80,7 @@ export default function App() {
     return (
       <View style={{ flex: 1, backgroundColor: tokeny.pozadi, alignItems: 'center', justifyContent: 'center', padding: ROZMERY.mezeraVelka, paddingTop: HORNI_ODSADENI + ROZMERY.mezeraVelka }}>
         <StavovyRadek />
-        <Text style={{ fontSize: ROZMERY.textDite, color: tokeny.text }}>Sam se probouzí…</Text>
+        <Text style={{ fontSize: ROZMERY.textDite * tokeny.meritkoTextu, color: tokeny.text }}>{t(stav.nastaveni.jazyk, 'samSeProbouzi')}</Text>
       </View>
     );
   }
@@ -84,7 +89,7 @@ export default function App() {
     return (
       <View style={{ flex: 1, backgroundColor: tokeny.pozadi, alignItems: 'center', paddingTop: HORNI_ODSADENI }}>
         <StavovyRadek />
-        <View style={{ flex: 1, width: '100%', maxWidth: 720 }}>
+        <View style={{ flex: 1, width: '100%', maxWidth: maxSirkaObsahu(sirkaOkna) }}>
         <PrvniSpusteni tokeny={tokeny} onHotovo={(v) => {
           const profil = vytvorProfil(v.jmeno, v.rocnik);
           const zaklad: StavAplikace = {
@@ -121,9 +126,7 @@ export default function App() {
   };
   const dokonciMisi = (mise: MiseDefinice) => {
     if (!profil) return;
-    zmenStav(pridejOdmenu(stav, profil.id, {
-      id: mise.odmenaId, druh: 'nalepka', ziskano: new Date().toISOString(),
-    }));
+    zmenStav(odmenyZaMisi(stav, profil.id, mise, miseProSvet(mise.svetId)));
   };
 
   let obsah: ReactNode;
@@ -148,7 +151,20 @@ export default function App() {
       odemceno={rodiceOdemceno} onOdemceni={() => setRodiceOdemceno(true)}
       onNastaveni={() => setNastaveniOtevreno(true)} onZmenaStavu={zmenStav} />;
   } else {
+    const svetRocnikuDomu = profil?.rocnik === 1
+      ? 'samuv-les'
+      : profil?.rocnik === 2 ? 'mestecko-obchod' : undefined;
+    const opakovaciMise = svetRocnikuDomu
+      ? miseKOpakovani(svetRocnikuDomu, zaznamyDovednosti)
+      : null;
     obsah = <Domu tokeny={tokeny} jazyk={jazyk} profil={profil}
+      opakovani={opakovaciMise && svetRocnikuDomu ? {
+        miseNazev: textMise(jazyk, opakovaciMise.nazevKlic),
+        onZahrat: () => {
+          setPocatecniMiseId(opakovaciMise.id);
+          setOtevrenySvet(svetRocnikuDomu);
+        },
+      } : null}
       onPokracovat={() => {
         // Pokracovani vede rovnou do doporucene mise sveta rocniku
         // (1. trida Samuv les, 2. trida mestecko); ostatni na mapu.
@@ -169,7 +185,7 @@ export default function App() {
   return (
     <View style={{ flex: 1, backgroundColor: tokeny.pozadi, alignItems: 'center', paddingTop: HORNI_ODSADENI }}>
       <StavovyRadek />
-      <View style={{ flex: 1, width: '100%', maxWidth: 720 }}>{obsah}</View>
+      <View style={{ flex: 1, width: '100%', maxWidth: maxSirkaObsahu(sirkaOkna) }}>{obsah}</View>
       {!otevrenySvet ? (
         <SpodniNavigace tokeny={tokeny} aktivni={zalozka}
           polozky={[

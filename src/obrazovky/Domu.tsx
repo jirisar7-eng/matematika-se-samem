@@ -1,30 +1,58 @@
 import React from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { ROZMERY, type Tokeny } from '../design/tokeny.ts';
+import { jeTablet } from '../design/rozlozeni.ts';
 import type { Jazyk, Profil } from '../jadro/typy.ts';
-import { t } from '../lokalizace/index.ts';
+import { t, tSParametry } from '../lokalizace/index.ts';
+import { Karta } from '../komponenty/Karta.tsx';
 import { SamObrazek } from '../komponenty/SamObrazek.tsx';
 import { Tlacitko } from '../komponenty/Tlacitko.tsx';
 
 export function Domu(props: {
   tokeny: Tokeny; jazyk: Jazyk; profil: Profil | null;
   onPokracovat: () => void; onMapa: () => void;
+  // Klidny navrh opakovani (spaced repetition bez tlaku), nebo null.
+  opakovani?: { miseNazev: string; onZahrat: () => void } | null;
 }) {
+  const { width } = useWindowDimensions();
+  const tablet = jeTablet(width);
+  const meritko = props.tokeny.meritkoTextu;
   return (
-    <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: ROZMERY.mezeraVelka, gap: ROZMERY.mezeraVelka }}>
-      <View style={{ alignItems: 'center', gap: ROZMERY.mezera }}>
-        <SamObrazek velikost={220} popis="Sam" />
-        <Text style={{ fontSize: ROZMERY.textDiteVelky, fontWeight: '800', color: props.tokeny.text }}>
+    <ScrollView contentContainerStyle={{
+      flexGrow: 1, justifyContent: 'center',
+      padding: ROZMERY.mezeraVelka, gap: ROZMERY.mezeraVelka,
+      flexDirection: tablet ? 'row' : 'column',
+      alignItems: tablet ? 'center' : 'stretch',
+    }}>
+      <View style={{ alignItems: 'center', gap: ROZMERY.mezera, flex: tablet ? 1 : undefined }}>
+        <SamObrazek velikost={tablet ? 300 : 220} popis={t(props.jazyk, 'samPopis')} />
+        <Text accessibilityRole="header" style={{
+          fontSize: ROZMERY.textDiteVelky * meritko, fontWeight: '800', color: props.tokeny.text,
+        }}>
           {t(props.jazyk, 'ahojSame')}
         </Text>
         {props.profil ? (
-          <Text style={{ fontSize: ROZMERY.textDite, color: props.tokeny.textZtlumeny }}>
+          <Text style={{ fontSize: ROZMERY.textDite * meritko, color: props.tokeny.textZtlumeny }}>
             {props.profil.jmeno} · {props.profil.rocnik}. {t(props.jazyk, 'trida')}
           </Text>
         ) : null}
       </View>
-      <Tlacitko tokeny={props.tokeny} popisek={t(props.jazyk, 'pokracovatVMisi')} onPress={props.onPokracovat} />
-      <Tlacitko tokeny={props.tokeny} druh="vedlejsi" popisek={t(props.jazyk, 'mapa')} onPress={props.onMapa} />
+      <View style={{ gap: ROZMERY.mezeraVelka, flex: tablet ? 1 : undefined }}>
+        <Tlacitko tokeny={props.tokeny} popisek={t(props.jazyk, 'pokracovatVMisi')} onPress={props.onPokracovat} />
+        <Tlacitko tokeny={props.tokeny} druh="vedlejsi" popisek={t(props.jazyk, 'mapa')} onPress={props.onMapa} />
+        {props.opakovani ? (
+          <Karta tokeny={props.tokeny}>
+            <Text style={{ fontSize: ROZMERY.textDite * meritko, fontWeight: '700', color: props.tokeny.text }}>
+              {t(props.jazyk, 'opakovaniNadpis')}
+            </Text>
+            <Text style={{ fontSize: ROZMERY.textVedlejsi * meritko, color: props.tokeny.textZtlumeny }}>
+              {tSParametry(props.jazyk, 'opakovaniText', { mise: props.opakovani.miseNazev })}
+            </Text>
+            <Tlacitko tokeny={props.tokeny} druh="vedlejsi"
+              popisek={t(props.jazyk, 'zahratOpakovani')} onPress={props.opakovani.onZahrat} />
+          </Karta>
+        ) : null}
+      </View>
     </ScrollView>
   );
 }

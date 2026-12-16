@@ -2,6 +2,7 @@ export type Jazyk = 'cs' | 'sk';
 export type Rocnik = 1 | 2 | 3 | 4 | 5;
 export type RezimVzhledu = 'svetly' | 'tmavy' | 'oled';
 export type Mena = 'CZK' | 'EUR';
+export type VelikostTextu = 'bezna' | 'velka' | 'nejvetsi';
 
 export interface Profil {
   id: string;
@@ -17,6 +18,9 @@ export interface Nastaveni {
   predcitani: boolean;
   klidnyRezim: boolean;
   vzhled: RezimVzhledu;
+  // Pristupnost: volitelna velikost textu a kontrastni rezim.
+  velikostTextu: VelikostTextu;
+  kontrast: boolean;
 }
 
 export type StavDovednosti = 'nova' | 'uci-se' | 'zvlada' | 'jista';

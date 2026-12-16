@@ -12,9 +12,11 @@ export interface Tokeny {
   primarni: string;
   naPrimarni: string;
   akcent: string;
+  // Meritko volitelne velikosti textu (1 = bezna); nasobi fontSize.
+  meritkoTextu: number;
 }
 
-export const TOKENY: Record<RezimVzhledu, Tokeny> = {
+export const TOKENY: Record<RezimVzhledu, Omit<Tokeny, 'meritkoTextu'>> = {
   svetly: {
     pozadi: '#FFF9F0', povrch: '#FFFFFF', povrchZtlumeny: '#F3E9D7',
     text: '#2B2118', textZtlumeny: '#6B5D4F', okraj: '#E7D9C4',

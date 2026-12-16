@@ -57,7 +57,7 @@ function MoznostTlacitko(props: {
         <TelesoObrazek teleso={moznost.teleso} velikost={64} />
       ) : (
         <Text style={{
-          fontSize: moznost.hodnota !== undefined ? 32 : ROZMERY.textDiteVelky,
+          fontSize: (moznost.hodnota !== undefined ? 32 : ROZMERY.textDiteVelky) * props.tokeny.meritkoTextu,
           fontWeight: '800', color: props.tokeny.text,
         }}>{popisek}</Text>
       )}
@@ -99,10 +99,10 @@ function UlohaKrok(props: {
 
   return (
     <View style={{ gap: ROZMERY.mezeraVelka }}>
-      <Text style={{ fontSize: ROZMERY.textVedlejsi, fontWeight: '700', color: props.tokeny.textZtlumeny }}>
+      <Text style={{ fontSize: ROZMERY.textVedlejsi * props.tokeny.meritkoTextu, fontWeight: '700', color: props.tokeny.textZtlumeny }}>
         {t(jazyk, props.spolecne ? 'tedSpolu' : 'tedTy')}
       </Text>
-      <Text style={{ fontSize: ROZMERY.textDiteVelky, fontWeight: '700', color: props.tokeny.text }}>
+      <Text style={{ fontSize: ROZMERY.textDiteVelky * props.tokeny.meritkoTextu, fontWeight: '700', color: props.tokeny.text }}>
         {textMise(jazyk, uloha.zadaniKlic, uloha.parametry)}
       </Text>
       {props.predcitaniPovoleno ? (
@@ -124,21 +124,21 @@ function UlohaKrok(props: {
         ))}
       </View>
       {vybrana && !spravne ? (
-        <Text style={{ fontSize: ROZMERY.textDite, color: props.tokeny.text }}>
+        <Text style={{ fontSize: ROZMERY.textDite * props.tokeny.meritkoTextu, color: props.tokeny.text }}>
           {t(jazyk, 'zkusJinak')}
         </Text>
       ) : null}
       {napoveda > 0 && !spravne ? (
-        <Text style={{ fontSize: ROZMERY.textDite, color: props.tokeny.textZtlumeny }}>
+        <Text style={{ fontSize: ROZMERY.textDite * props.tokeny.meritkoTextu, color: props.tokeny.textZtlumeny }}>
           {textMise(jazyk, uloha.napovedyKlice[napoveda - 1], uloha.parametry)}
         </Text>
       ) : null}
       {spravne ? (
         <View style={{ gap: ROZMERY.mezera }}>
-          <Text style={{ fontSize: ROZMERY.textDiteVelky, fontWeight: '800', color: props.tokeny.text }}>
+          <Text style={{ fontSize: ROZMERY.textDiteVelky * props.tokeny.meritkoTextu, fontWeight: '800', color: props.tokeny.text }}>
             {t(jazyk, 'spravne')}
           </Text>
-          <Text style={{ fontSize: ROZMERY.textDite, color: props.tokeny.textZtlumeny }}>
+          <Text style={{ fontSize: ROZMERY.textDite * props.tokeny.meritkoTextu, color: props.tokeny.textZtlumeny }}>
             {textMise(jazyk, uloha.vysvetleniKlic, uloha.parametry)}
           </Text>
           <Tlacitko tokeny={props.tokeny} popisek={t(jazyk, 'dalsi')} onPress={props.onDalsi} />
@@ -177,8 +177,9 @@ export function PrubehMise(props: {
     <View style={{ flex: 1 }}>
       <ScrollView ref={posuvnik} contentContainerStyle={{
         flexGrow: 1, padding: ROZMERY.mezeraVelka, gap: ROZMERY.mezeraVelka,
+        width: '100%', maxWidth: 860, alignSelf: 'center',
       }}>
-        <Text style={{ fontSize: ROZMERY.nadpis, fontWeight: '800', color: props.tokeny.text }}>
+        <Text style={{ fontSize: ROZMERY.nadpis * props.tokeny.meritkoTextu, fontWeight: '800', color: props.tokeny.text }}>
           {textMise(jazyk, mise.nazevKlic)}
         </Text>
         {faze === 'uloha' ? (
@@ -194,8 +195,8 @@ export function PrubehMise(props: {
 
         {faze === 'pribeh' ? (
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: ROZMERY.mezeraVelka }}>
-            <SamObrazek velikost={240} zdroj={OBRAZKY_SVETU[mise.svetId]} popis="Sam" />
-            <Text style={{ fontSize: ROZMERY.textDite, color: props.tokeny.text, textAlign: 'center' }}>
+            <SamObrazek velikost={240} zdroj={OBRAZKY_SVETU[mise.svetId]} popis={t(jazyk, 'samPopis')} />
+            <Text style={{ fontSize: ROZMERY.textDite * props.tokeny.meritkoTextu, color: props.tokeny.text, textAlign: 'center' }}>
               {textMise(jazyk, mise.pribehKlic)}
             </Text>
             {props.predcitaniPovoleno ? (
@@ -209,10 +210,10 @@ export function PrubehMise(props: {
           </View>
         ) : faze === 'ukazka' ? (
           <View style={{ gap: ROZMERY.mezeraVelka }}>
-            <Text style={{ fontSize: ROZMERY.textVedlejsi, fontWeight: '700', color: props.tokeny.textZtlumeny }}>
+            <Text style={{ fontSize: ROZMERY.textVedlejsi * props.tokeny.meritkoTextu, fontWeight: '700', color: props.tokeny.textZtlumeny }}>
               {t(jazyk, 'samUkazuje')}
             </Text>
-            <Text style={{ fontSize: ROZMERY.textDiteVelky, fontWeight: '700', color: props.tokeny.text }}>
+            <Text style={{ fontSize: ROZMERY.textDiteVelky * props.tokeny.meritkoTextu, fontWeight: '700', color: props.tokeny.text }}>
               {textMise(jazyk, ukazka.zadaniKlic, ukazka.parametry)}
             </Text>
             {props.predcitaniPovoleno ? (
@@ -230,7 +231,7 @@ export function PrubehMise(props: {
                   onPress={() => undefined} />
               ))}
             </View>
-            <Text style={{ fontSize: ROZMERY.textDite, color: props.tokeny.textZtlumeny }}>
+            <Text style={{ fontSize: ROZMERY.textDite * props.tokeny.meritkoTextu, color: props.tokeny.textZtlumeny }}>
               {textMise(jazyk, ukazka.vysvetleniKlic, ukazka.parametry)}
             </Text>
             <Tlacitko tokeny={props.tokeny} popisek={t(jazyk, 'dalsi')}
@@ -250,11 +251,11 @@ export function PrubehMise(props: {
             }} />
         ) : (
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: ROZMERY.mezeraVelka }}>
-            <SamObrazek velikost={240} zdroj={OBRAZKY_SVETU[mise.svetId]} popis="Sam" />
-            <Text style={{ fontSize: ROZMERY.textDiteVelky, fontWeight: '800', color: props.tokeny.text, textAlign: 'center' }}>
+            <SamObrazek velikost={240} zdroj={OBRAZKY_SVETU[mise.svetId]} popis={t(jazyk, 'samPopis')} />
+            <Text style={{ fontSize: ROZMERY.textDiteVelky * props.tokeny.meritkoTextu, fontWeight: '800', color: props.tokeny.text, textAlign: 'center' }}>
               {t(jazyk, 'miseHotova')}
             </Text>
-            <Text style={{ fontSize: ROZMERY.textDite, color: props.tokeny.text, textAlign: 'center' }}>
+            <Text style={{ fontSize: ROZMERY.textDite * props.tokeny.meritkoTextu, color: props.tokeny.text, textAlign: 'center' }}>
               {textMise(jazyk, mise.svetId === 'mestecko-obchod' ? 'oslava.mestecko' : 'oslava.text')} {t(jazyk, 'ziskalJsiNalepku')}
             </Text>
             {props.onDalsiMise ? (

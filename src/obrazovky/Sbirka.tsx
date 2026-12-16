@@ -1,31 +1,96 @@
 import React from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { ROZMERY, type Tokeny } from '../design/tokeny.ts';
+import { sirkaPolozky } from '../design/rozlozeni.ts';
 import type { Jazyk, Odmena } from '../jadro/typy.ts';
-import { t } from '../lokalizace/index.ts';
+import { polozkySbirky, postupMap } from '../jadro/sbirka.ts';
+import { t, tSParametry, type KlicTextu } from '../lokalizace/index.ts';
+import { svetPodleId } from '../svety/svety.ts';
+import { OBRAZKY_SVETU } from '../svety/obrazky.ts';
+import { textMise } from '../svety/texty.ts';
 import { Hlavicka } from '../komponenty/Hlavicka.tsx';
 import { Karta } from '../komponenty/Karta.tsx';
 import { SamObrazek } from '../komponenty/SamObrazek.tsx';
 
+// Funkcni sbirka: casti mapy podle postupu svetu a nalepky s nazvy
+// misi. Zadna mena, loot boxy, zebricky ani surova ID.
 export function Sbirka(props: { tokeny: Tokeny; jazyk: Jazyk; odmeny: Odmena[] }) {
+  const { width } = useWindowDimensions();
+  const meritko = props.tokeny.meritkoTextu;
+  const polozky = polozkySbirky(props.odmeny);
+  const mapy = postupMap(props.odmeny);
+  const nazevSveta = (svetId: string | null) => {
+    const svet = svetId ? svetPodleId(svetId) : undefined;
+    return svet ? t(props.jazyk, svet.nazevKlic as KlicTextu) : '';
+  };
   return (
     <View style={{ flex: 1 }}>
       <Hlavicka tokeny={props.tokeny} nadpis={t(props.jazyk, 'sbirka')} />
       <ScrollView contentContainerStyle={{ padding: ROZMERY.mezeraVelka, gap: ROZMERY.mezera }}>
-        {props.odmeny.length === 0 ? (
+        <Text style={{ fontSize: ROZMERY.textVedlejsi * meritko, color: props.tokeny.textZtlumeny }}>
+          {t(props.jazyk, 'sbirkaUvod')}
+        </Text>
+        {mapy.map((mapa) => (
+          <Karta key={mapa.svetId} tokeny={props.tokeny}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: ROZMERY.mezera }}>
+              <SamObrazek velikost={72} zdroj={OBRAZKY_SVETU[mapa.svetId]}
+                popis={nazevSveta(mapa.svetId)} />
+              <View style={{ flex: 1, gap: 4 }}>
+                <Text style={{ fontSize: ROZMERY.textDite * meritko, fontWeight: '700', color: props.tokeny.text }}>
+                  {t(props.jazyk, 'sbirkaMapaNadpis')}: {nazevSveta(mapa.svetId)}
+                </Text>
+                <Text style={{ fontSize: ROZMERY.textVedlejsi * meritko, color: props.tokeny.textZtlumeny }}>
+                  {mapa.hotova
+                    ? t(props.jazyk, 'mapaHotova')
+                    : tSParametry(props.jazyk, 'mapaPostup', {
+                      ziskane: mapa.ziskane, celkem: mapa.celkem,
+                    })}
+                </Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                  {Array.from({ length: mapa.celkem }, (_, i) => (
+                    <View key={i} style={{
+                      width: 16, height: 16, borderRadius: 8,
+                      backgroundColor: i < mapa.ziskane
+                        ? props.tokeny.akcent : props.tokeny.povrchZtlumeny,
+                      borderWidth: 1, borderColor: props.tokeny.okraj,
+                    }} />
+                  ))}
+                </View>
+              </View>
+            </View>
+          </Karta>
+        ))}
+        {polozky.length === 0 ? (
           <Karta tokeny={props.tokeny}>
             <View style={{ alignItems: 'center', gap: ROZMERY.mezera }}>
-              <SamObrazek velikost={140} popis="Sam" />
-              <Text style={{ fontSize: ROZMERY.textDite, color: props.tokeny.text, textAlign: 'center' }}>
+              <SamObrazek velikost={140} popis={t(props.jazyk, 'samPopis')} />
+              <Text style={{ fontSize: ROZMERY.textDite * meritko, color: props.tokeny.text, textAlign: 'center' }}>
                 {t(props.jazyk, 'sbirkaPrazdna')}
               </Text>
             </View>
           </Karta>
-        ) : props.odmeny.map((odmena) => (
-          <Karta key={odmena.id} tokeny={props.tokeny}>
-            <Text style={{ fontSize: ROZMERY.textDite, color: props.tokeny.text }}>{odmena.id}</Text>
-          </Karta>
-        ))}
+        ) : (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: ROZMERY.mezera }}>
+            {polozky.map((polozka) => (
+              <View key={polozka.odmenaId} style={{ width: sirkaPolozky(width) }}>
+                <Karta tokeny={props.tokeny}>
+                  <Text style={{ fontSize: ROZMERY.textDite * meritko, fontWeight: '700', color: props.tokeny.text }}>
+                    {polozka.druh === 'cast-mapy'
+                      ? `${t(props.jazyk, 'castMapy')}: ${nazevSveta(polozka.svetId)}`
+                      : polozka.miseNazevKlic
+                        ? textMise(props.jazyk, polozka.miseNazevKlic)
+                        : t(props.jazyk, 'nalepkaObecna')}
+                  </Text>
+                  {polozka.svetId ? (
+                    <Text style={{ fontSize: ROZMERY.textVedlejsi * meritko, color: props.tokeny.textZtlumeny }}>
+                      {nazevSveta(polozka.svetId)}
+                    </Text>
+                  ) : null}
+                </Karta>
+              </View>
+            ))}
+          </View>
+        )}
       </ScrollView>
     </View>
   );

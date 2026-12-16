@@ -9,6 +9,8 @@ export function vychoziNastaveni(jazyk: Jazyk = 'cs'): Nastaveni {
     predcitani: true,
     klidnyRezim: false,
     vzhled: 'svetly',
+    velikostTextu: 'bezna',
+    kontrast: false,
   };
 }
 

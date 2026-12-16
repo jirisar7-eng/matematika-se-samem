@@ -11,10 +11,6 @@ export function doporucenaPodpora(zaznam: ZaznamDovednosti | undefined): UrovenP
   return 0;
 }
 
-// Opakovani se schovava do novych misi: dovednost je zrala na opakovani,
-// kdyz od posledni aktivity uplynuly aspon 3 dny a neni jeste jista.
-export function jeZralaNaOpakovani(zaznam: ZaznamDovednosti, ted: Date = new Date()): boolean {
-  if (zaznam.stav === 'jista' || zaznam.stav === 'nova') return false;
-  const rozdilDnu = (ted.getTime() - new Date(zaznam.aktualizovano).getTime()) / 86_400_000;
-  return rozdilDnu >= 3;
-}
+// Opakovani resi opakovani.ts (intervaly podle stavu); tady zustava
+// re-export pro stavajici volajici.
+export { jeZralaNaOpakovani } from './opakovani.ts';

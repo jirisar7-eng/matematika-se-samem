@@ -10,7 +10,7 @@ export function Volba(props: {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={props.popisek}
-      accessibilityState={{ selected: props.vybrano }}
+      accessibilityState={{ selected: props.vybrano, checked: props.vybrano }}
       onPress={props.onPress}
       style={{
         minHeight: ROZMERY.dotykMin, borderRadius: ROZMERY.radiusKarty,
@@ -19,7 +19,7 @@ export function Volba(props: {
         borderColor: props.vybrano ? props.tokeny.primarni : props.tokeny.okraj,
         backgroundColor: props.vybrano ? props.tokeny.povrchZtlumeny : props.tokeny.povrch,
       }}>
-      <Text style={{ fontSize: ROZMERY.textDite, color: props.tokeny.text }}>{props.popisek}</Text>
+      <Text style={{ fontSize: ROZMERY.textDite * props.tokeny.meritkoTextu, color: props.tokeny.text }}>{props.popisek}</Text>
     </Pressable>
   );
 }

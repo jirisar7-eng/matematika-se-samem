@@ -37,6 +37,9 @@ export function overNastaveni(v: unknown): Nastaveni {
     predcitani: typeof v.predcitani === 'boolean' ? v.predcitani : zaklad.predcitani,
     klidnyRezim: typeof v.klidnyRezim === 'boolean' ? v.klidnyRezim : zaklad.klidnyRezim,
     vzhled: v.vzhled === 'tmavy' || v.vzhled === 'oled' ? v.vzhled : 'svetly',
+    velikostTextu: v.velikostTextu === 'velka' || v.velikostTextu === 'nejvetsi'
+      ? v.velikostTextu : 'bezna',
+    kontrast: typeof v.kontrast === 'boolean' ? v.kontrast : zaklad.kontrast,
   };
 }
 
