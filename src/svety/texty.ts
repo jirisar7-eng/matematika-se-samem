@@ -1,0 +1,26 @@
+import type { Jazyk } from '../jadro/typy.ts';
+import { dosad } from '../lokalizace/index.ts';
+import { textyLesCs } from './01-samuv-les/texty-cs.ts';
+import { textyLesSk } from './01-samuv-les/texty-sk.ts';
+import { textyMesteckoCs } from './02-mestecko-a-obchod/texty-cs.ts';
+import { textyMesteckoSk } from './02-mestecko-a-obchod/texty-sk.ts';
+
+// Spolecny resolver obsahovych textu vsech svetu pro PrubehMise
+// a seznam misi. Kazdy svet ma vlastni texty-cs/sk; klice misi
+// jsou jedinecne napric svety, spolecne klice (moznost.*, tvar.*)
+// maji v kazdem svete stejny vyznam.
+const texty: Record<Jazyk, Record<string, string>> = {
+  cs: { ...textyLesCs, ...textyMesteckoCs },
+  sk: { ...textyLesSk, ...textyMesteckoSk },
+};
+
+export function textMise(
+  jazyk: Jazyk, klic: string, parametry: Record<string, number> = {},
+): string {
+  const sablona = texty[jazyk][klic];
+  return sablona ? dosad(sablona, parametry) : klic;
+}
+
+export function maTextMise(klic: string): boolean {
+  return klic in texty.cs && klic in texty.sk;
+}

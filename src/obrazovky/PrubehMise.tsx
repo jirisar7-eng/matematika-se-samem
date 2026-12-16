@@ -5,11 +5,13 @@ import type { UrovenPodpory } from '../jadro/adaptace.ts';
 import type { Jazyk } from '../jadro/typy.ts';
 import { t } from '../lokalizace/index.ts';
 import type { MiseDefinice, Moznost, Uloha } from '../mise/typy.ts';
-import { textLesa } from '../svety/01-samuv-les/texty.ts';
+import { textMise } from '../svety/texty.ts';
 import { OBRAZKY_SVETU } from '../svety/obrazky.ts';
 import { PocitaciVizual, TvarObrazek } from '../komponenty/PocitaciVizual.tsx';
+import { CaraObrazek, TelesoObrazek } from '../komponenty/VizualMestecka.tsx';
 import { SamObrazek } from '../komponenty/SamObrazek.tsx';
 import { Tlacitko } from '../komponenty/Tlacitko.tsx';
+import type { Zvuk } from '../zvuk/zvuk.ts';
 
 // Tok mise: pribeh -> Sam ukaze -> spolecne -> samostatne -> oslava.
 // Jedna uloha najednou, max 4 odpovedi, zadny cas ani trest za chybu:
@@ -25,8 +27,12 @@ function MoznostTlacitko(props: {
   const popisek = moznost.hodnota !== undefined
     ? String(moznost.hodnota)
     : moznost.textKlic
-      ? textLesa(props.jazyk, moznost.textKlic)
-      : textLesa(props.jazyk, `tvar.${moznost.tvar}`);
+      ? textMise(props.jazyk, moznost.textKlic, moznost.parametry)
+      : moznost.cara
+        ? textMise(props.jazyk, `cara.${moznost.cara}`)
+        : moznost.teleso
+          ? textMise(props.jazyk, `teleso.${moznost.teleso}`)
+          : textMise(props.jazyk, `tvar.${moznost.tvar}`);
   return (
     <Pressable
       accessibilityRole="button"
@@ -45,6 +51,10 @@ function MoznostTlacitko(props: {
       }}>
       {moznost.tvar ? (
         <TvarObrazek tvar={moznost.tvar} velikost={52} />
+      ) : moznost.cara ? (
+        <CaraObrazek cara={moznost.cara} sirka={120} />
+      ) : moznost.teleso ? (
+        <TelesoObrazek teleso={moznost.teleso} velikost={64} />
       ) : (
         <Text style={{
           fontSize: moznost.hodnota !== undefined ? 32 : ROZMERY.textDiteVelky,
@@ -58,6 +68,7 @@ function MoznostTlacitko(props: {
 function UlohaKrok(props: {
   tokeny: Tokeny; jazyk: Jazyk; uloha: Uloha;
   spolecne: boolean; podpora: UrovenPodpory;
+  zvuk: Zvuk; predcitaniPovoleno: boolean;
   onPokus: (dovednostId: string, uspesny: boolean) => void;
   onDalsi: () => void;
 }) {
@@ -77,8 +88,13 @@ function UlohaKrok(props: {
       setPokusZaznamenan(true);
     }
     setVybrana(moznost.id);
-    if (jeSpravna) setSpravne(true);
-    else setNapoveda((n) => Math.min(3, n + 1));
+    if (jeSpravna) {
+      setSpravne(true);
+      props.zvuk.efekt('uspech');
+    } else {
+      setNapoveda((n) => Math.min(3, n + 1));
+      props.zvuk.efekt('povzbuzeni');
+    }
   };
 
   return (
@@ -87,8 +103,14 @@ function UlohaKrok(props: {
         {t(jazyk, props.spolecne ? 'tedSpolu' : 'tedTy')}
       </Text>
       <Text style={{ fontSize: ROZMERY.textDiteVelky, fontWeight: '700', color: props.tokeny.text }}>
-        {textLesa(jazyk, uloha.zadaniKlic, uloha.parametry)}
+        {textMise(jazyk, uloha.zadaniKlic, uloha.parametry)}
       </Text>
+      {props.predcitaniPovoleno ? (
+        <Tlacitko tokeny={props.tokeny} druh="vedlejsi"
+          popisek={t(jazyk, 'precistZadani')}
+          onPress={() => props.zvuk.precti(
+            textMise(jazyk, uloha.zadaniKlic, uloha.parametry), jazyk)} />
+      ) : null}
       <PocitaciVizual tokeny={props.tokeny} vizual={uloha.vizual}
         pocitaniPoJednom={napoveda >= 2 && !spravne} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: ROZMERY.mezera }}>
@@ -108,7 +130,7 @@ function UlohaKrok(props: {
       ) : null}
       {napoveda > 0 && !spravne ? (
         <Text style={{ fontSize: ROZMERY.textDite, color: props.tokeny.textZtlumeny }}>
-          {textLesa(jazyk, uloha.napovedyKlice[napoveda - 1], uloha.parametry)}
+          {textMise(jazyk, uloha.napovedyKlice[napoveda - 1], uloha.parametry)}
         </Text>
       ) : null}
       {spravne ? (
@@ -117,7 +139,7 @@ function UlohaKrok(props: {
             {t(jazyk, 'spravne')}
           </Text>
           <Text style={{ fontSize: ROZMERY.textDite, color: props.tokeny.textZtlumeny }}>
-            {textLesa(jazyk, uloha.vysvetleniKlic, uloha.parametry)}
+            {textMise(jazyk, uloha.vysvetleniKlic, uloha.parametry)}
           </Text>
           <Tlacitko tokeny={props.tokeny} popisek={t(jazyk, 'dalsi')} onPress={props.onDalsi} />
         </View>
@@ -136,6 +158,8 @@ export function PrubehMise(props: {
   onDokonceni: (mise: MiseDefinice) => void;
   onUkoncit: () => void;
   onDalsiMise?: () => void;
+  zvuk: Zvuk;
+  predcitaniPovoleno: boolean;
 }) {
   const { mise, jazyk } = props;
   const ulohy = useMemo(() => mise.generuj(props.seed), [mise, props.seed]);
@@ -155,7 +179,7 @@ export function PrubehMise(props: {
         flexGrow: 1, padding: ROZMERY.mezeraVelka, gap: ROZMERY.mezeraVelka,
       }}>
         <Text style={{ fontSize: ROZMERY.nadpis, fontWeight: '800', color: props.tokeny.text }}>
-          {textLesa(jazyk, mise.nazevKlic)}
+          {textMise(jazyk, mise.nazevKlic)}
         </Text>
         {faze === 'uloha' ? (
           <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -172,8 +196,14 @@ export function PrubehMise(props: {
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: ROZMERY.mezeraVelka }}>
             <SamObrazek velikost={240} zdroj={OBRAZKY_SVETU[mise.svetId]} popis="Sam" />
             <Text style={{ fontSize: ROZMERY.textDite, color: props.tokeny.text, textAlign: 'center' }}>
-              {textLesa(jazyk, mise.pribehKlic)}
+              {textMise(jazyk, mise.pribehKlic)}
             </Text>
+            {props.predcitaniPovoleno ? (
+              <Tlacitko tokeny={props.tokeny} druh="vedlejsi"
+                popisek={t(jazyk, 'precistZadani')}
+                onPress={() => props.zvuk.precti(
+                  textMise(jazyk, mise.pribehKlic), jazyk)} />
+            ) : null}
             <Tlacitko tokeny={props.tokeny} popisek={t(jazyk, 'zacitMisi')}
               onPress={() => setFaze('ukazka')} />
           </View>
@@ -183,8 +213,14 @@ export function PrubehMise(props: {
               {t(jazyk, 'samUkazuje')}
             </Text>
             <Text style={{ fontSize: ROZMERY.textDiteVelky, fontWeight: '700', color: props.tokeny.text }}>
-              {textLesa(jazyk, ukazka.zadaniKlic, ukazka.parametry)}
+              {textMise(jazyk, ukazka.zadaniKlic, ukazka.parametry)}
             </Text>
+            {props.predcitaniPovoleno ? (
+              <Tlacitko tokeny={props.tokeny} druh="vedlejsi"
+                popisek={t(jazyk, 'precistZadani')}
+                onPress={() => props.zvuk.precti(
+                  textMise(jazyk, ukazka.zadaniKlic, ukazka.parametry), jazyk)} />
+            ) : null}
             <PocitaciVizual tokeny={props.tokeny} vizual={ukazka.vizual} />
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: ROZMERY.mezera }}>
               {ukazka.moznosti.map((moznost) => (
@@ -195,7 +231,7 @@ export function PrubehMise(props: {
               ))}
             </View>
             <Text style={{ fontSize: ROZMERY.textDite, color: props.tokeny.textZtlumeny }}>
-              {textLesa(jazyk, ukazka.vysvetleniKlic, ukazka.parametry)}
+              {textMise(jazyk, ukazka.vysvetleniKlic, ukazka.parametry)}
             </Text>
             <Tlacitko tokeny={props.tokeny} popisek={t(jazyk, 'dalsi')}
               onPress={() => setFaze('uloha')} />
@@ -203,6 +239,7 @@ export function PrubehMise(props: {
         ) : faze === 'uloha' ? (
           <UlohaKrok key={ulohy[index].id} tokeny={props.tokeny} jazyk={jazyk}
             uloha={ulohy[index]} spolecne={index < 2} podpora={props.podpora}
+            zvuk={props.zvuk} predcitaniPovoleno={props.predcitaniPovoleno}
             onPokus={props.onPokus}
             onDalsi={() => {
               if (index + 1 < ulohy.length) setIndex(index + 1);
@@ -218,7 +255,7 @@ export function PrubehMise(props: {
               {t(jazyk, 'miseHotova')}
             </Text>
             <Text style={{ fontSize: ROZMERY.textDite, color: props.tokeny.text, textAlign: 'center' }}>
-              {textLesa(jazyk, 'oslava.text')} {t(jazyk, 'ziskalJsiNalepku')}
+              {textMise(jazyk, mise.svetId === 'mestecko-obchod' ? 'oslava.mestecko' : 'oslava.text')} {t(jazyk, 'ziskalJsiNalepku')}
             </Text>
             {props.onDalsiMise ? (
               <Tlacitko tokeny={props.tokeny} popisek={t(jazyk, 'dalsiMise')} onPress={props.onDalsiMise} />
@@ -230,7 +267,8 @@ export function PrubehMise(props: {
       </ScrollView>
       <View style={{ padding: ROZMERY.mezeraVelka, paddingTop: 0 }}>
         <Tlacitko tokeny={props.tokeny} druh="vedlejsi"
-          popisek={`✕ ${t(jazyk, 'ukoncitMisi')}`} onPress={props.onUkoncit} />
+          popisek={`✕ ${t(jazyk, 'ukoncitMisi')}`}
+          onPress={() => { props.zvuk.zastav(); props.onUkoncit(); }} />
       </View>
     </View>
   );

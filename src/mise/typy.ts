@@ -15,8 +15,13 @@ export interface DovednostDefinice {
 
 // Predmety kreslene kodem; pocet vykreslenych kusu vzdy presne
 // odpovida zadani (inventura poctu je v testech).
-export type PredmetDruh = 'jablko' | 'houba' | 'list' | 'siska' | 'zalud' | 'kvet';
+export type PredmetDruh =
+  | 'jablko' | 'houba' | 'list' | 'siska' | 'zalud' | 'kvet'
+  | 'rohlik' | 'balonek' | 'kostka' | 'mince' | 'auticko' | 'kniha';
 export type TvarDruh = 'kruh' | 'ctverec' | 'trojuhelnik' | 'obdelnik';
+// Druhy car a teles (2. trida): kreslene kodem, nazev je textovy klic.
+export type CaraDruh = 'prima' | 'krivka' | 'lomena' | 'usecka' | 'poloprima';
+export type TelesoDruh = 'krychle' | 'jehlan' | 'kuzel' | 'koule' | 'valec';
 
 export interface VizualniSkupina {
   predmet: PredmetDruh;
@@ -30,6 +35,23 @@ export interface VizualniSkupina {
 export type Vizual =
   | { typ: 'skupiny'; skupiny: VizualniSkupina[] }
   | { typ: 'tvary'; tvary: TvarDruh[] }
+  // Desitkove svazky a jednotky: pocet presne = desitky*10 + jednotky.
+  | { typ: 'desitky'; desitky: number; jednotky: number }
+  // Ciselna osa min..max po kroku; oznacene = zvyraznene hodnoty.
+  | { typ: 'osa'; min: number; max: number; krok: number; oznacene: number[] }
+  // Stavba z krychli: vysky sloupcu, soucet = pocet krychli.
+  | { typ: 'stavba'; sloupce: number[] }
+  | { typ: 'cary'; cary: CaraDruh[]; body?: number }
+  | { typ: 'hodiny'; hodina: number; minuta: number }
+  // Usecky: delky v cm, kreslene ve stejnem meritku.
+  | { typ: 'usecky'; delky: number[]; popisky?: boolean }
+  // Ctvercova sit s cestou: kroky 'R' vpravo, 'L' vlevo, 'D' dolu, 'U' nahoru.
+  | { typ: 'sit'; sirka: number; vyska: number; start: [number, number]; kroky: string }
+  // Mince s hodnotami (CZ koruny / SK centy podle lokalizace textu).
+  | { typ: 'mince'; hodnoty: number[] }
+  // Cast celku: celkem dilku, z toho zvyrazneno.
+  | { typ: 'cast'; celkem: number; zvyrazneno: number }
+  | { typ: 'telesa'; telesa: TelesoDruh[] }
   | { typ: 'zadny' };
 
 export interface Moznost {
@@ -37,18 +59,29 @@ export interface Moznost {
   // Prave jedna z hodnot: cislo, klic textu, nebo tvar.
   hodnota?: number;
   textKlic?: string;
+  // Parametry pro textKlic moznosti (napr. castka, cas, smer).
+  parametry?: Record<string, number>;
   tvar?: TvarDruh;
+  cara?: CaraDruh;
+  teleso?: TelesoDruh;
 }
 
 // Strojove overitelny popis ulohy: testy z nej prepocitaji spravnou
 // odpoved nezavisle na generatoru a zkontroluji pocet predmetu.
 export interface KontrolaUlohy {
-  operace: 'pocet' | 'plus' | 'minus' | 'porovnani' | 'rozklad' | 'tvar';
+  operace:
+    | 'pocet' | 'plus' | 'minus' | 'porovnani' | 'rozklad' | 'tvar'
+    | 'krat' | 'deleno' | 'cast' | 'zaokrouhleni' | 'zavorky'
+    | 'geometrie' | 'cas' | 'delka' | 'sit' | 'mince' | 'logika';
   a: number;
   b: number;
+  // Treti vstup (zavorky, cas, sit); vyznam podle operace v testech.
+  c?: number;
   vysledek: number;
   // Jen pro tvarove ulohy: hledany tvar.
   tvar?: TvarDruh;
+  cara?: CaraDruh;
+  teleso?: TelesoDruh;
 }
 
 export interface Uloha {

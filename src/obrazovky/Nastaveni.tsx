@@ -10,11 +10,13 @@ import { Tlacitko } from '../komponenty/Tlacitko.tsx';
 
 function RadekPrepinace(props: {
   tokeny: Tokeny; popisek: string; hodnota: boolean; onZmena: (h: boolean) => void;
+  zakazano?: boolean;
 }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: ROZMERY.dotykMin }}>
       <Text style={{ fontSize: ROZMERY.textDite, color: props.tokeny.text }}>{props.popisek}</Text>
-      <Switch value={props.hodnota} onValueChange={props.onZmena} accessibilityLabel={props.popisek}
+      <Switch value={props.hodnota && !props.zakazano} disabled={props.zakazano}
+        onValueChange={props.onZmena} accessibilityLabel={props.popisek}
         trackColor={{ false: props.tokeny.okraj, true: props.tokeny.primarni }}
         thumbColor={props.tokeny.povrch} />
     </View>
@@ -40,7 +42,8 @@ export function Nastaveni(props: {
         <Tlacitko tokeny={props.tokeny} druh="vedlejsi" popisek={`← ${t(n.jazyk, 'zpet')}`} onPress={props.onZpet} />
         <Karta tokeny={props.tokeny}>
           <RadekPrepinace tokeny={props.tokeny} popisek={t(n.jazyk, 'zvuk')}
-            hodnota={n.zvuk} onZmena={(h) => zmen({ zvuk: h })} />
+            hodnota={n.zvuk} zakazano={n.klidnyRezim}
+            onZmena={(h) => zmen({ zvuk: h })} />
           <RadekPrepinace tokeny={props.tokeny} popisek={t(n.jazyk, 'predcitani')}
             hodnota={n.predcitani} onZmena={(h) => zmen({ predcitani: h })} />
           <RadekPrepinace tokeny={props.tokeny} popisek={t(n.jazyk, 'klidnyRezim')}

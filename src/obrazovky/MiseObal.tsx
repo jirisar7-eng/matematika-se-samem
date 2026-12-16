@@ -4,13 +4,14 @@ import { ROZMERY, type Tokeny } from '../design/tokeny.ts';
 import type { Jazyk, ZaznamDovednosti } from '../jadro/typy.ts';
 import { t, type KlicTextu } from '../lokalizace/index.ts';
 import { doporucenaMise, misePodleId, miseProSvet, podporaProMisi, type MiseDefinice } from '../mise/index.ts';
-import { textLesa } from '../svety/01-samuv-les/texty.ts';
+import { textMise } from '../svety/texty.ts';
 import { svetPodleId } from '../svety/svety.ts';
 import { OBRAZKY_SVETU } from '../svety/obrazky.ts';
 import { Hlavicka } from '../komponenty/Hlavicka.tsx';
 import { SamObrazek } from '../komponenty/SamObrazek.tsx';
 import { Tlacitko } from '../komponenty/Tlacitko.tsx';
 import { PrubehMise } from './PrubehMise.tsx';
+import type { Zvuk } from '../zvuk/zvuk.ts';
 
 // Obal sveta: seznam misi (dite vidi pribehove nazvy), po vyberu
 // prubeh mise. Svet bez obsahu ukazuje puvodni hlasku. Doporucena
@@ -22,6 +23,8 @@ export function MiseObal(props: {
   onPokus: (dovednostId: string, uspesny: boolean) => void;
   onDokonceni: (mise: MiseDefinice) => void;
   onUkoncit: () => void;
+  zvuk: Zvuk;
+  predcitaniPovoleno: boolean;
 }) {
   const svet = svetPodleId(props.svetId);
   const miseSveta = miseProSvet(props.svetId);
@@ -37,6 +40,7 @@ export function MiseObal(props: {
         mise={vybrana} seed={`${seed}-${vybrana.id}`}
         podpora={podporaProMisi(vybrana, props.zaznamyDovednosti)}
         onPokus={props.onPokus} onDokonceni={props.onDokonceni}
+        zvuk={props.zvuk} predcitaniPovoleno={props.predcitaniPovoleno}
         onUkoncit={props.onUkoncit}
         onDalsiMise={dalsi ? () => {
           setSeed(`${props.svetId}-${Date.now()}`);
@@ -64,9 +68,9 @@ export function MiseObal(props: {
           <Text style={{ fontSize: ROZMERY.textDite, fontWeight: '700', color: props.tokeny.text }}>
             {t(props.jazyk, 'vyberMisi')}
           </Text>
-          {miseSveta.map((mise) => (
+          {miseSveta.map((mise, indexMise) => (
             <Pressable key={mise.id} accessibilityRole="button"
-              accessibilityLabel={textLesa(props.jazyk, mise.nazevKlic)}
+              accessibilityLabel={textMise(props.jazyk, mise.nazevKlic)}
               onPress={() => {
                 setSeed(`${props.svetId}-${Date.now()}`);
                 setVybranaId(mise.id);
@@ -80,7 +84,7 @@ export function MiseObal(props: {
                 borderRadius: ROZMERY.radiusKarty, padding: ROZMERY.mezera,
               }}>
               <Text style={{ fontSize: ROZMERY.textDite, fontWeight: '700', color: props.tokeny.text }}>
-                {mise.poradi}. {textLesa(props.jazyk, mise.nazevKlic)}
+                {indexMise + 1}. {textMise(props.jazyk, mise.nazevKlic)}
               </Text>
             </Pressable>
           ))}

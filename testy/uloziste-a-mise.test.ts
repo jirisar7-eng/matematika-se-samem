@@ -20,10 +20,10 @@ test('migrace poskozeneho a stareho stavu nespadne', () => {
   assert.equal(migrovany.nastaveni.zvuk, true);
 });
 
-test('registr misi je naplneny prototypem Samova lesa a svetu je pet', () => {
-  assert.equal(pocetRegistrovanychMisi(), 9);
+test('registr misi je naplneny lesem a mesteckem a svetu je pet', () => {
+  assert.equal(pocetRegistrovanychMisi(), 36);
   assert.equal(miseProSvet('samuv-les').length, 9);
-  assert.deepEqual(miseProSvet('mestecko-obchod'), []);
+  assert.equal(miseProSvet('mestecko-obchod').length, 27);
   assert.equal(SVETY.length, 5);
   assert.deepEqual(SVETY.map((s) => s.rocnik), [1, 2, 3, 4, 5]);
 });

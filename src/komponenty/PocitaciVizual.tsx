@@ -2,6 +2,7 @@ import React from 'react';
 import { Text, View } from 'react-native';
 import type { Tokeny } from '../design/tokeny.ts';
 import type { PredmetDruh, TvarDruh, Vizual } from '../mise/typy.ts';
+import { VizualMestecka } from './VizualMestecka.tsx';
 
 // Pocitaci vizual kresleny kodem: pocet vykreslenych kusu vzdy
 // presne odpovida zadani ulohy (zadny obrazek s cizim poctem).
@@ -15,6 +16,12 @@ const BARVY: Record<PredmetDruh, [string, string]> = {
   siska: ['#8D5A2B', '#B07D4F'],
   zalud: ['#C98F3D', '#8D5A2B'],
   kvet: ['#E87EA1', '#4FA3DC'],
+  rohlik: ['#D9A45B', '#B96A1B'],
+  balonek: ['#D64541', '#2E7FB8'],
+  kostka: ['#2E7FB8', '#E08A2E'],
+  mince: ['#E8A93D', '#C9CFD6'],
+  auticko: ['#D64541', '#3E9B4F'],
+  kniha: ['#7A5FBF', '#C6536B'],
 };
 
 function Predmet(props: { druh: PredmetDruh; velikost: number; jinaBarva?: boolean }) {
@@ -74,6 +81,66 @@ function Predmet(props: { druh: PredmetDruh; velikost: number; jinaBarva?: boole
       </View>
     );
   }
+  if (props.druh === 'rohlik') {
+    return (
+      <View style={{ width: s, height: s, ...stred }}>
+        <View style={{
+          width: s * 0.92, height: s * 0.44, backgroundColor: barva,
+          borderRadius: s * 0.24, transform: [{ rotate: '-18deg' }],
+        }} />
+      </View>
+    );
+  }
+  if (props.druh === 'balonek') {
+    return (
+      <View style={{ width: s, height: s, ...stred }}>
+        <View style={{ width: s * 0.72, height: s * 0.78, backgroundColor: barva, borderRadius: s * 0.38 }} />
+        <View style={{ width: 3, height: s * 0.2, backgroundColor: '#888888' }} />
+      </View>
+    );
+  }
+  if (props.druh === 'kostka') {
+    return (
+      <View style={{ width: s, height: s, ...stred }}>
+        <View style={{
+          width: s * 0.8, height: s * 0.8, backgroundColor: barva, borderRadius: 6,
+          borderWidth: 2, borderColor: 'rgba(0,0,0,0.25)',
+        }} />
+      </View>
+    );
+  }
+  if (props.druh === 'mince') {
+    return (
+      <View style={{ width: s, height: s, ...stred }}>
+        <View style={{
+          width: s * 0.84, height: s * 0.84, backgroundColor: barva, borderRadius: s * 0.42,
+          borderWidth: 3, borderColor: '#B96A1B',
+        }} />
+      </View>
+    );
+  }
+  if (props.druh === 'auticko') {
+    return (
+      <View style={{ width: s, height: s, ...stred }}>
+        <View style={{ width: s * 0.52, height: s * 0.3, backgroundColor: barva, borderTopLeftRadius: 8, borderTopRightRadius: 8 }} />
+        <View style={{ width: s * 0.92, height: s * 0.34, backgroundColor: barva, borderRadius: 6 }} />
+        <View style={{ flexDirection: 'row', gap: s * 0.34, marginTop: -s * 0.08 }}>
+          <View style={{ width: s * 0.2, height: s * 0.2, borderRadius: s * 0.1, backgroundColor: '#333333' }} />
+          <View style={{ width: s * 0.2, height: s * 0.2, borderRadius: s * 0.1, backgroundColor: '#333333' }} />
+        </View>
+      </View>
+    );
+  }
+  if (props.druh === 'kniha') {
+    return (
+      <View style={{ width: s, height: s, ...stred }}>
+        <View style={{
+          width: s * 0.66, height: s * 0.86, backgroundColor: barva, borderRadius: 4,
+          borderLeftWidth: s * 0.12, borderLeftColor: 'rgba(0,0,0,0.3)',
+        }} />
+      </View>
+    );
+  }
   // kvet: stred a okvetni listky v jednom ohranicenem kusu
   return (
     <View style={{ width: s, height: s, ...stred }}>
@@ -120,6 +187,9 @@ export function PocitaciVizual(props: {
   pocitaniPoJednom?: boolean;
 }) {
   if (props.vizual.typ === 'zadny') return null;
+  if (props.vizual.typ !== 'skupiny' && props.vizual.typ !== 'tvary') {
+    return <VizualMestecka tokeny={props.tokeny} vizual={props.vizual} />;
+  }
   if (props.vizual.typ === 'tvary') {
     return (
       <View style={{
@@ -132,25 +202,34 @@ export function PocitaciVizual(props: {
       </View>
     );
   }
-  const celkem = props.vizual.skupiny.reduce((soucet, s) => soucet + s.pocet, 0);
+  const skupiny = props.vizual.skupiny;
+  const celkem = skupiny.reduce((soucet, s) => soucet + s.pocet, 0);
   // Dve skupiny musi byt vzdy vedle sebe (vlevo/vpravo u porovnavani),
   // proto mensi predmety a zadne zalomeni skupin pod sebe.
-  const viceSkupin = props.vizual.skupiny.length > 1;
-  const velikost = viceSkupin ? (celkem > 14 ? 30 : 36) : celkem > 10 ? 36 : 50;
+  const viceSkupin = skupiny.length > 1;
+  const hodneSkupin = skupiny.length > 2;
+  const velikost = skupiny.length > 4 ? 20
+    : hodneSkupin ? (celkem > 24 ? 22 : 26)
+    : viceSkupin ? (celkem > 24 ? 24 : celkem > 14 ? 30 : 36)
+    : celkem > 20 ? 28 : celkem > 10 ? 36 : 50;
   let poradi = 0;
   return (
     <View style={{
-      flexDirection: 'row', flexWrap: viceSkupin ? 'nowrap' : 'wrap',
+      flexDirection: 'row', flexWrap: skupiny.length === 2 ? 'nowrap' : 'wrap',
       justifyContent: 'center', alignItems: 'flex-start', gap: viceSkupin ? 12 : 20,
     }}>
-      {props.vizual.skupiny.map((skupina, gi) => (
+      {skupiny.map((skupina, gi) => (
         <View key={gi} style={{
           flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center',
-          gap: 6, flex: viceSkupin ? 1 : undefined,
+          gap: 6,
+          flex: hodneSkupin ? undefined : viceSkupin ? 1 : undefined,
+          flexBasis: skupiny.length > 6 ? '30%'
+            : skupiny.length > 4 ? '18%'
+            : hodneSkupin ? '30%' : undefined,
           maxWidth: viceSkupin ? undefined : velikost * 5 + 24,
           borderWidth: 2, borderStyle: skupina.pocet === 0 ? 'dashed' : 'solid',
           borderColor: props.tokeny.okraj, borderRadius: 18, padding: 10,
-          minWidth: velikost + 20, minHeight: velikost + 20,
+          minWidth: hodneSkupin ? velikost + 12 : velikost + 20, minHeight: velikost + 20,
           alignItems: 'center',
         }}>
           {Array.from({ length: skupina.pocet }, (_, i) => {

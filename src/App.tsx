@@ -1,5 +1,5 @@
 import React, { useEffect, useState, type ReactNode } from 'react';
-import { Text, View } from 'react-native';
+import { Platform, StatusBar, Text, View } from 'react-native';
 import { ROZMERY, TOKENY } from './design/tokeny.ts';
 import { novyZaznam, zaznamenejPokus } from './jadro/dovednosti.ts';
 import { pridejOdmenu } from './jadro/odmeny.ts';
@@ -20,6 +20,17 @@ import { Nastaveni } from './obrazovky/Nastaveni.tsx';
 import { PrvniSpusteni } from './obrazovky/PrvniSpusteni.tsx';
 import { Rodice } from './obrazovky/Rodice.tsx';
 import { Sbirka } from './obrazovky/Sbirka.tsx';
+import { Zvuk } from './zvuk/zvuk.ts';
+import { platformniZvukovyAdapter } from './zvuk/adapter.ts';
+
+// Stavovy radek: tmavsi sedy (#3F454A, app.json androidStatusBar + tema) se svetlymi ikonami a obsah
+// odsazeny pod nej, jako v ostatnich aplikacich se Samem (16. 12. 2026).
+// Na Androidu 15+ system barvu muze ignorovat (edge-to-edge), odsazeni
+// obsahu o vysku radku plati vzdy.
+const HORNI_ODSADENI = Platform.OS === 'android' ? (StatusBar.currentHeight ?? 24) : 0;
+const StavovyRadek = () => (
+  <StatusBar barStyle="light-content" />
+);
 
 // Perzistentni uloziste: AsyncStorage na Androidu, localStorage na webu.
 const uloziste = platformniUloziste;
@@ -46,6 +57,13 @@ export default function App() {
   const [rodiceOdemceno, setRodiceOdemceno] = useState(false);
   const tokeny = TOKENY[stav.nastaveni.vzhled];
   const jazyk = stav.nastaveni.jazyk;
+  // Zvuk a predcitani pres hlas zarizeni (expo-speech), bez site a klicu.
+  // Prepinace z nastaveni skutecne ridi chovani vcetne klidneho rezimu.
+  const zvuk = new Zvuk(platformniZvukovyAdapter, () => ({
+    zvuk: stav.nastaveni.zvuk,
+    predcitani: stav.nastaveni.predcitani,
+    klidnyRezim: stav.nastaveni.klidnyRezim,
+  }));
 
   const zmenStav = (novy: StavAplikace) => {
     setStav(novy);
@@ -54,7 +72,8 @@ export default function App() {
 
   if (!nacteno) {
     return (
-      <View style={{ flex: 1, backgroundColor: tokeny.pozadi, alignItems: 'center', justifyContent: 'center', padding: ROZMERY.mezeraVelka }}>
+      <View style={{ flex: 1, backgroundColor: tokeny.pozadi, alignItems: 'center', justifyContent: 'center', padding: ROZMERY.mezeraVelka, paddingTop: HORNI_ODSADENI + ROZMERY.mezeraVelka }}>
+        <StavovyRadek />
         <Text style={{ fontSize: ROZMERY.textDite, color: tokeny.text }}>Sam se probouzí…</Text>
       </View>
     );
@@ -62,7 +81,8 @@ export default function App() {
 
   if (!stav.prvniSpusteniHotovo) {
     return (
-      <View style={{ flex: 1, backgroundColor: tokeny.pozadi, alignItems: 'center' }}>
+      <View style={{ flex: 1, backgroundColor: tokeny.pozadi, alignItems: 'center', paddingTop: HORNI_ODSADENI }}>
+        <StavovyRadek />
         <View style={{ flex: 1, width: '100%', maxWidth: 720 }}>
         <PrvniSpusteni tokeny={tokeny} onHotovo={(v) => {
           const profil = vytvorProfil(v.jmeno, v.rocnik);
@@ -108,6 +128,7 @@ export default function App() {
   let obsah: ReactNode;
   if (otevrenySvet) {
     obsah = <MiseObal tokeny={tokeny} jazyk={jazyk} svetId={otevrenySvet}
+      zvuk={zvuk} predcitaniPovoleno={stav.nastaveni.predcitani}
       zaznamyDovednosti={zaznamyDovednosti}
       pocatecniMiseId={pocatecniMiseId}
       onPokus={zaznamenPokus} onDokonceni={dokonciMisi}
@@ -128,21 +149,25 @@ export default function App() {
   } else {
     obsah = <Domu tokeny={tokeny} jazyk={jazyk} profil={profil}
       onPokracovat={() => {
-        // Pokracovani vede rovnou do doporucene mise Samova lesa
-        // (prototyp 1. tridy); ostatni rocniky zatim na mapu.
-        const doporucena = profil?.rocnik === 1
-          ? doporucenaMise('samuv-les', zaznamyDovednosti)
+        // Pokracovani vede rovnou do doporucene mise sveta rocniku
+        // (1. trida Samuv les, 2. trida mestecko); ostatni na mapu.
+        const svetRocniku = profil?.rocnik === 1
+          ? 'samuv-les'
+          : profil?.rocnik === 2 ? 'mestecko-obchod' : undefined;
+        const doporucena = svetRocniku
+          ? doporucenaMise(svetRocniku, zaznamyDovednosti)
           : undefined;
-        if (doporucena) {
+        if (doporucena && svetRocniku) {
           setPocatecniMiseId(doporucena.id);
-          setOtevrenySvet('samuv-les');
+          setOtevrenySvet(svetRocniku);
         } else setZalozka('mapa');
       }}
       onMapa={() => setZalozka('mapa')} />;
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: tokeny.pozadi, alignItems: 'center' }}>
+    <View style={{ flex: 1, backgroundColor: tokeny.pozadi, alignItems: 'center', paddingTop: HORNI_ODSADENI }}>
+      <StavovyRadek />
       <View style={{ flex: 1, width: '100%', maxWidth: 720 }}>{obsah}</View>
       {!otevrenySvet ? (
         <SpodniNavigace tokeny={tokeny} aktivni={zalozka}

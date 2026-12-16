@@ -9,13 +9,13 @@ export function t(jazyk: Jazyk, klic: KlicTextu): string {
 }
 
 // Dosadi parametry {a}, {b}, ... do sablony textu.
-export function dosad(sablona: string, parametry: Record<string, number>): string {
+export function dosad(sablona: string, parametry: Record<string, number | string>): string {
   return sablona.replace(/\{(\w+)\}/g, (cele, klic: string) =>
     parametry[klic] === undefined ? cele : String(parametry[klic]));
 }
 
 export function tSParametry(
-  jazyk: Jazyk, klic: KlicTextu, parametry: Record<string, number>,
+  jazyk: Jazyk, klic: KlicTextu, parametry: Record<string, number | string>,
 ): string {
   return dosad(t(jazyk, klic), parametry);
 }

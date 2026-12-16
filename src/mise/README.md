@@ -5,4 +5,4 @@ deterministická náhoda ze seedu (`nahoda.ts`), distraktorová pravidla
 (`distraktory.ts`) a výběr doporučené mise podle adaptace (`vyber.ts`).
 Úlohy vznikají jen z ověřených šablon jednotlivých světů, nikdy volnou
 AI generací. Každá mise i dovednost je zvlášť v malém TypeScript
-souboru u svého světa (prototyp: `src/svety/01-samuv-les/`).
+souboru u svého světa (`src/svety/01-samuv-les/`, `src/svety/02-mestecko-a-obchod/`).

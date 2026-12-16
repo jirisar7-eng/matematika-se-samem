@@ -1,7 +1,10 @@
 # Architektura
 
-Stav: verze 0.2.0 — základ aplikace a prototyp misí 1. třídy
-(Samův les, 16. 12. 2026, po auditu základu a vizuální QA misí).
+Stav: verze 0.3.0 (16. 12. 2026) — svět 2. třídy Samovo městečko
+a obchod, předčítání hlasem zařízení a veřejná data; Jiří schválil
+push na Git a APK pro vnitřní test. Nenasazeno na server ani web.
+Stavový řádek Androidu tmavší šedý (#3F454A) se světlými ikonami,
+obsah odsazený pod něj (společný vzhled aplikací se Samem).
 
 ## Technologie: Expo (React Native + React Native Web)
 
@@ -43,10 +46,15 @@ Stav: verze 0.2.0 — základ aplikace a prototyp misí 1. třídy
   úlohy; vždy v oboru mise), výběr doporučené mise podle adaptace
   (`vyber.ts`). Žádná volná AI generace úloh.
 - `src/svety/` — metadata pěti světů a jejich obrázky ve stylu Sama.
-  `01-samuv-les/` je prototyp 1. třídy: 9 misí (každá zvlášť
-  v malém souboru), 8 dovedností, obsahové texty CZ/SK jako
-  samostatné lokalizace (`texty-cs.ts`, `texty-sk.ts` se slovenskou
-  terminologií). Úloha nese strojově ověřitelná kontrolní data,
+  `01-samuv-les/` je prototyp 1. třídy: 9 misí, 8 dovedností.
+  `02-mestecko-a-obchod/` je svět 2. třídy: 27 misí (každá zvlášť
+  v malém souboru), 21 dovedností, šablony v `temata-pocitani.ts`,
+  `temata-geometrie.ts` a `temata-nasobeni.ts`, obsahové texty
+  CZ/SK jako samostatné lokalizace (321 klíčů, SK terminologie
+  a centy/eura). Společný resolver textů misí je `src/svety/texty.ts`,
+  vizuály 2. třídy kreslí `src/komponenty/VizualMestecka.tsx`
+  (desítky, osa, stavby, čáry, hodiny, úsečky, síť, mince, část
+  celku, tělesa). Úloha nese strojově ověřitelná kontrolní data,
   testy z nich přepočítají odpověď i počet předmětů.
 - `src/lokalizace/` — texty rozhraní CZ a SK jako samostatné soubory
   vč. názvů dovedností a slovních stavů pro rodiče, měna CZK/EUR
@@ -85,11 +93,14 @@ Stav: verze 0.2.0 — základ aplikace a prototyp misí 1. třídy
 
 ## Co zbývá
 
-1. Souborový dialog pro zálohu/obnovu, zvukové efekty (soubory),
-   napojení předčítání na UI misí.
+1. Souborový dialog pro zálohu/obnovu, zvukové efekty (soubory).
+   Předčítání je napojené (expo-speech, tlačítko v misi, přepínače
+   včetně klidného režimu řídí chování); veřejná data v `src/data/`
+   (Open-Meteo počasí, kurz EUR/CZK Frankfurter/ECB + záloha ČNB,
+   cache a offline fallback, bez účtů, klíčů a dat dětí).
 2. Ikona aplikace v PNG (teď WebP), potvrzení Android package name.
-3. Mise 2.–5. třídy, obrázky dílny a výpravy (teď zástupný Sam),
-   pedagogická revize prototypu 1. třídy, vizuální QA misí na
-   mobilu/tabletu, doladění řazení podle pracovních sešitů.
+3. Mise 3.–5. třídy, obrázky dílny a výpravy (teď zástupný Sam),
+   pedagogická revize 1. a 2. třídy, test s dítětem na zařízení,
+   doladění řazení podle pracovních sešitů (Didaktis 2. díl).
 4. APK build a ověření na zařízení, nasazení webu a push na Git — jen
    se schválením Jiřího pro konkrétní verzi.

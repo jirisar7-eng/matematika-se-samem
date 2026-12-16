@@ -22,6 +22,7 @@ import { Hlavicka } from '../komponenty/Hlavicka.tsx';
 import { Karta } from '../komponenty/Karta.tsx';
 import { PinKlavesnice } from '../komponenty/PinKlavesnice.tsx';
 import { Tlacitko } from '../komponenty/Tlacitko.tsx';
+import { RodiceData } from './RodiceData.tsx';
 
 // Rodicovska cast je vzdy za PINem. Zalohu bez PINu/hashu lze exportovat;
 // obnova a sdileni souboru doda platforma (souborovy dialog).
@@ -104,6 +105,7 @@ export function Rodice(props: {
             }[vyhodnotLicenci(props.licence)] as KlicTextu)}
           </Text>
         </Karta>
+        <RodiceData tokeny={props.tokeny} jazyk={jazyk} />
         <Tlacitko tokeny={props.tokeny} druh="vedlejsi" popisek={t(jazyk, 'nastaveni')} onPress={props.onNastaveni} />
         <Tlacitko tokeny={props.tokeny} druh="vedlejsi" popisek={t(jazyk, 'exportZalohy')}
           onPress={() => setZalohaText(exportujZalohu(props.stav))} />

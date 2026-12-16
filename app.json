@@ -2,15 +2,29 @@
   "expo": {
     "name": "Matematika se Samem",
     "slug": "matematika-se-samem",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "orientation": "portrait",
     "icon": "./assets/sam.webp",
     "scheme": "matematika-se-samem",
-    "platforms": ["android", "web"],
+    "platforms": [
+      "android",
+      "web"
+    ],
     "android": {
       "package": "cz.tatovacesta.matematikasesamem",
-      "adaptiveIcon": { "foregroundImage": "./assets/sam.webp", "backgroundColor": "#FFF9F0" }
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/sam.webp",
+        "backgroundColor": "#FFF9F0"
+      },
+      "versionCode": 3
     },
-    "web": { "bundler": "metro" }
+    "web": {
+      "bundler": "metro"
+    },
+    "androidStatusBar": {
+      "backgroundColor": "#3F454A",
+      "barStyle": "light-content",
+      "translucent": false
+    }
   }
 }

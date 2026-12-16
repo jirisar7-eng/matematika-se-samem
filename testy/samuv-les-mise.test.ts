@@ -96,10 +96,10 @@ const MAX_OBORU: Record<string, number> = {
 };
 
 test('registr Samova lesa: 9 misí a 8 dovedností v pořadí učiva', () => {
-  assert.equal(pocetRegistrovanychMisi(), 9);
+  assert.equal(pocetRegistrovanychMisi(), 36); // 9 les + 27 mestecko
   const mise = miseProSvet('samuv-les');
   assert.deepEqual(mise.map((m) => m.poradi), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
-  assert.equal(vsechnyDovednosti().length, 8);
+  assert.equal(vsechnyDovednosti().filter((d) => d.svetId === 'samuv-les').length, 8);
   const dovednostIds = new Set(vsechnyDovednosti().map((d) => d.id));
   for (const m of mise) {
     assert.ok(m.pocetKroku >= 4 && m.pocetKroku <= 7);
@@ -120,7 +120,7 @@ test('registr Samova lesa: 9 misí a 8 dovedností v pořadí učiva', () => {
 });
 
 test('všechny variace (200 seedů × 9 misí) mají ověřenou odpověď a počet', () => {
-  for (const mise of vsechnyMise()) {
+  for (const mise of miseProSvet('samuv-les')) {
     for (let seed = 0; seed < 200; seed++) {
       const ulohy = mise.generuj(seed);
       assert.equal(ulohy.length, mise.pocetKroku);
@@ -135,7 +135,7 @@ test('všechny variace (200 seedů × 9 misí) mají ověřenou odpověď a poč
 });
 
 test('generátory jsou deterministické a dávají desítky různých variací', () => {
-  for (const mise of vsechnyMise()) {
+  for (const mise of miseProSvet('samuv-les')) {
     assert.deepEqual(mise.generuj('stejny-seed'), mise.generuj('stejny-seed'));
     const podpisy = new Set<string>();
     for (let seed = 0; seed < 300; seed++) {
@@ -168,7 +168,7 @@ test('lokalizace lesa: shoda klíčů CZ/SK a slovenská terminologie', () => {
 
 test('adaptace: doporučená mise, opakování v příběhu a podpora', () => {
   assert.equal(doporucenaMise('samuv-les', {})?.id, 'jablka-do-pet');
-  assert.equal(doporucenaMise('mestecko-obchod', {}), undefined);
+  assert.equal(doporucenaMise('mestecko-obchod', {})?.id, 'navrat-do-lesa');
 
   const zvladnuta = {
     ...novyZaznam('les-pocitani-do-5'), stav: 'zvlada' as const, pokusy: 6, uspesne: 6,
