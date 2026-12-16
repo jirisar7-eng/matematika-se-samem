@@ -35,6 +35,8 @@ export interface Odmena {
   ziskano: string;
 }
 
+import type { StavOchranyPinu } from './pinOchrana.ts';
+
 export interface PinZaznam {
   sul: string;
   hash: string;
@@ -49,4 +51,5 @@ export interface StavAplikace {
   dovednosti: Record<string, Record<string, ZaznamDovednosti>>;
   sbirka: Record<string, Odmena[]>;
   pin: PinZaznam | null;
+  pinOchrana: StavOchranyPinu;
 }

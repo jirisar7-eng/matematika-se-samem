@@ -146,7 +146,7 @@ export default function App() {
   } else if (zalozka === 'rodice') {
     obsah = <Rodice tokeny={tokeny} stav={stav} licence={licence}
       odemceno={rodiceOdemceno} onOdemceni={() => setRodiceOdemceno(true)}
-      onNastaveni={() => setNastaveniOtevreno(true)} />;
+      onNastaveni={() => setNastaveniOtevreno(true)} onZmenaStavu={zmenStav} />;
   } else {
     obsah = <Domu tokeny={tokeny} jazyk={jazyk} profil={profil}
       onPokracovat={() => {

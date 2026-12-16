@@ -1,5 +1,7 @@
-import { vychoziNastaveni, vychoziStav } from './vychoziStav.ts';
+import { vychoziStav } from './vychoziStav.ts';
 import type { StavAplikace } from './typy.ts';
+import { overStavOchranyPinu } from './pinOchrana.ts';
+import { jeObjekt, overDovednosti, overNastaveni, overProfil, overSbirku } from './validace.ts';
 
 // Rozhrani uloziste: na zarizeni se napoji AsyncStorage, na webu localStorage.
 // Jadro o konkretni technologii nevi.
@@ -18,21 +20,33 @@ export function serializuj(stav: StavAplikace): string {
   return JSON.stringify(stav);
 }
 
-// Migrace: neznama/chybejici verze -> vychozi stav doplneny o to, co lze zachranit.
+// Migrace: kazda polozka se validuje (validace.ts), neplatne se zahodi.
+// Poskozena data nesmi aplikaci shodit ani zmenit PIN.
 export function migruj(surova: unknown): StavAplikace {
   const zaklad = vychoziStav();
-  if (typeof surova !== 'object' || surova === null) return zaklad;
-  const s = surova as Partial<StavAplikace> & { verze?: number };
+  if (!jeObjekt(surova)) return zaklad;
+  const s = surova;
+  const profily = Array.isArray(s.profily)
+    ? s.profily.flatMap((p) => { const c = overProfil(p); return c ? [c] : []; })
+    : [];
+  const aktivniProfilId =
+    typeof s.aktivniProfilId === 'string' && profily.some((p) => p.id === s.aktivniProfilId)
+      ? s.aktivniProfilId
+      : (profily[0]?.id ?? null);
+  const pin = jeObjekt(s.pin) && typeof s.pin.hash === 'string' && s.pin.hash
+    && typeof s.pin.sul === 'string' && s.pin.sul
+    ? { sul: s.pin.sul, hash: s.pin.hash }
+    : null;
   return {
-    ...zaklad,
-    prvniSpusteniHotovo: s.prvniSpusteniHotovo === true,
-    aktivniProfilId: typeof s.aktivniProfilId === 'string' ? s.aktivniProfilId : null,
-    profily: Array.isArray(s.profily) ? s.profily : [],
-    nastaveni: { ...vychoziNastaveni(), ...(s.nastaveni ?? {}) },
-    dovednosti: s.dovednosti ?? {},
-    sbirka: s.sbirka ?? {},
-    pin: s.pin && typeof s.pin.hash === 'string' && typeof s.pin.sul === 'string' ? s.pin : null,
     verze: 1,
+    prvniSpusteniHotovo: s.prvniSpusteniHotovo === true,
+    aktivniProfilId,
+    profily,
+    nastaveni: overNastaveni(s.nastaveni),
+    dovednosti: overDovednosti(s.dovednosti),
+    sbirka: overSbirku(s.sbirka),
+    pin,
+    pinOchrana: overStavOchranyPinu(s.pinOchrana),
   };
 }
 

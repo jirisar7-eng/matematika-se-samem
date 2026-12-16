@@ -1,16 +1,17 @@
 import { migruj } from './uloziste.ts';
 import type { StavAplikace } from './typy.ts';
+import { jeObjekt } from './validace.ts';
 
-// Zaloha nikdy neobsahuje PIN, jeho hash ani sul.
+// Zaloha nikdy neobsahuje PIN, jeho hash, sul ani ochranu PINu.
 export interface Zaloha {
   format: 'matematika-se-samem-zaloha';
   verze: 1;
   exportovano: string;
-  data: Omit<StavAplikace, 'pin'>;
+  data: Omit<StavAplikace, 'pin' | 'pinOchrana'>;
 }
 
 export function vytvorZalohu(stav: StavAplikace, ted: Date = new Date()): Zaloha {
-  const { pin: _pin, ...bezPinu } = stav;
+  const { pin: _pin, pinOchrana: _ochrana, ...bezPinu } = stav;
   return { format: 'matematika-se-samem-zaloha', verze: 1, exportovano: ted.toISOString(), data: bezPinu };
 }
 
@@ -18,12 +19,37 @@ export function exportujZalohu(stav: StavAplikace): string {
   return JSON.stringify(vytvorZalohu(stav), null, 2);
 }
 
-// Obnova zachova soucasny PIN zarizeni; cizi PIN ze zalohy se nikdy neprebira.
+export class ChybaZalohy extends Error {}
+
+// Obnova zachova soucasny PIN i jeho ochranu; cizi PIN ze zalohy se
+// nikdy neprebira. Poskozena zaloha se odmitne chybou, aplikace nespadne
+// a soucasny stav zustane nedotceny (auditni nalez).
 export function obnovZeZalohy(text: string, soucasny: StavAplikace): StavAplikace {
-  const parsed = JSON.parse(text) as Partial<Zaloha>;
-  if (parsed.format !== 'matematika-se-samem-zaloha' || !parsed.data) {
-    throw new Error('Neplatny format zalohy.');
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    throw new ChybaZalohy('Zaloha neni platny JSON.');
   }
-  const obnoveny = migruj(parsed.data);
-  return { ...obnoveny, pin: soucasny.pin };
+  if (!jeObjekt(parsed)) throw new ChybaZalohy('Neplatny format zalohy.');
+  if (parsed.format !== 'matematika-se-samem-zaloha') {
+    throw new ChybaZalohy('Neplatny format zalohy.');
+  }
+  if (parsed.verze !== 1) throw new ChybaZalohy('Nepodporovana verze zalohy.');
+  if (typeof parsed.exportovano !== 'string') {
+    throw new ChybaZalohy('Zalohy chybi datum exportu.');
+  }
+  if (!jeObjekt(parsed.data)) throw new ChybaZalohy('Zalohy chybi data.');
+  const data = parsed.data;
+  if (!Array.isArray(data.profily)) throw new ChybaZalohy('Zaloha ma poskozene profily.');
+  if (data.dovednosti !== undefined && !jeObjekt(data.dovednosti)) {
+    throw new ChybaZalohy('Zaloha ma poskozene dovednosti.');
+  }
+  if (data.sbirka !== undefined && !jeObjekt(data.sbirka)) {
+    throw new ChybaZalohy('Zaloha ma poskozenou sbirku.');
+  }
+  // PIN a ochrana ze zalohy se zahodi jeste pred migraci.
+  const { pin: _ciziPin, pinOchrana: _ciziOchrana, ...bezPinu } = data;
+  const obnoveny = migruj({ ...bezPinu, pin: soucasny.pin });
+  return { ...obnoveny, pin: soucasny.pin, pinOchrana: soucasny.pinOchrana };
 }

@@ -1,4 +1,5 @@
 import type { Jazyk, Nastaveni, StavAplikace } from './typy.ts';
+import { VYCHOZI_OCHRANA_PINU } from './pinOchrana.ts';
 
 export function vychoziNastaveni(jazyk: Jazyk = 'cs'): Nastaveni {
   return {
@@ -21,5 +22,6 @@ export function vychoziStav(): StavAplikace {
     dovednosti: {},
     sbirka: {},
     pin: null,
+    pinOchrana: { ...VYCHOZI_OCHRANA_PINU },
   };
 }

@@ -57,7 +57,7 @@ function vytvor(nahoda: Nahoda, slot: number): Uloha {
     ...ZAKLAD,
     zadaniKlic: 'zadani.m7.vetsi',
     parametry: { a, b, vysledek },
-    vizual: { typ: 'zadny' },
+    vizual: { typ: 'osa', min: 10, max: 20, krok: 1, oznacene: [a, b] },
     vysvetleniKlic: 'vysvetleni.m7.vetsi',
     kontrola: { operace: 'porovnani', a, b, vysledek },
   }, nahoda, 4, 20, [Math.min(a, b)]);
