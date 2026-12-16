@@ -21,10 +21,22 @@ Pro rodiče za PINem, Nastavení), jádro (profily, dovednosti, adaptace,
 odměny, úložiště, záloha, PIN), lokalizace CZ/SK, rozhraní zvuku a
 předčítání a klientské rozhraní licence a Synthesis Controlu.
 
-Samotné matematické úkoly záměrně nevznikly: registr misí je prázdný a
-čeká se na učebnice a pracovní sešity jako hlavní inspiraci učiva. Mapa
-učiva se doladí podle nich a podle českých i slovenských osnov (ověřené
-16. 12. 2026, viz kniha projektu v Notionu).
+Prototyp 1. třídy (16. 12. 2026, po úspěšném auditu základu, kapitola 08
+v Notionu): Samův les má 9 misí a 8 dovedností — počítání do 5, do 10
+a nula, porovnávání, rozklad čísla, sčítání a odčítání do 10, čísla
+do 20 bez přechodu přes desítku, základní tvary a příběhové slovní
+úlohy. Úlohy vznikají z ověřených šablon s deterministickým seedem
+(desítky až stovky variací na misi), žádná volná AI generace; texty
+jsou původní se Samem v češtině i slovenštině jako samostatné
+lokalizace. Tok mise: příběh → Sam ukáže → společně → samostatně →
+oslava s nálepkou, nápověda ve 3 krocích, po chybě povzbuzení a jiná
+cesta. Učivo řazeno podle ověřeného pořadí (obory do 5/10/20, nula po
+pětce; Didaktis hlavní inspirací principu „nejdřív zkušenost, pak
+pravidlo", texty se nekopírují). Ostatní světy (2.–5. třída) zatím
+mise nemají. Verze 0.2.0 (16. 12. 2026): prototyp Samova lesa
+pushnutý na Git po Jiřího schválení; vizuální QA misí hotová
+(157 screenshotů mobil/tablet, všechny mise procházejí, opravené
+porovnávání hromádek vedle sebe a scroll mezi úlohami).
 
 Technologie: Expo (React Native + React Native Web), vše modulární
 v TypeScriptu, žádné HTML jako zdroj, žádná PWA. Detail v
@@ -42,7 +54,7 @@ React Native Web 0.22.0). Nové balíčky oproti původnímu základu:
 - `npm run web` — vývojový web (Expo)
 - `npx expo export --platform web` — statický webový export do `dist/`
   (generovaný výstup, není v Gitu)
-- `npm test` — 17/17 testů logiky (ověřeno 16. 12. 2026)
+- `npm test` — 23/23 testů logiky vč. všech variací misí CZ/SK (ověřeno 16. 12. 2026)
 - `npm run typecheck` — `tsc --noEmit` bez chyb (ověřeno 16. 12. 2026)
 
 Stav aplikace se ukládá perzistentně (AsyncStorage; na webu

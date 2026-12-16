@@ -6,7 +6,18 @@ import type { StavAplikace } from '../jadro/typy.ts';
 import { exportujZalohu } from '../jadro/zaloha.ts';
 import { vyhodnotLicenci } from '../licence/stav.ts';
 import type { StavLicence } from '../licence/typy.ts';
-import { t } from '../lokalizace/index.ts';
+import { t, tSParametry, type KlicTextu } from '../lokalizace/index.ts';
+import { dovednostPodleId } from '../mise/index.ts';
+import type { StavDovednosti } from '../jadro/typy.ts';
+
+// Auditni nalez V6: rodic vidi lokalizovane nazvy dovednosti
+// a slovni stavy, nikdy syrova ID ani enumy.
+const KLIC_STAVU: Record<StavDovednosti, KlicTextu> = {
+  nova: 'stavNova',
+  'uci-se': 'stavUciSe',
+  zvlada: 'stavZvlada',
+  jista: 'stavJista',
+};
 import { Hlavicka } from '../komponenty/Hlavicka.tsx';
 import { Karta } from '../komponenty/Karta.tsx';
 import { PinKlavesnice } from '../komponenty/PinKlavesnice.tsx';
@@ -57,11 +68,18 @@ export function Rodice(props: {
             <Text style={{ fontSize: ROZMERY.textVedlejsi, color: props.tokeny.textZtlumeny }}>
               {t(jazyk, 'zadneDovednosti')}
             </Text>
-          ) : dovednosti.map((d) => (
-            <Text key={d.dovednostId} style={{ fontSize: ROZMERY.textVedlejsi, color: props.tokeny.text }}>
-              {d.dovednostId}: {d.stav} ({d.uspesne}/{d.pokusy})
-            </Text>
-          ))}
+          ) : dovednosti.map((d) => {
+            const definice = dovednostPodleId(d.dovednostId);
+            const nazev = definice
+              ? t(jazyk, definice.nazevKlic as KlicTextu)
+              : t(jazyk, 'dovednostJina');
+            return (
+              <Text key={d.dovednostId} style={{ fontSize: ROZMERY.textVedlejsi, color: props.tokeny.text }}>
+                {nazev}: {t(jazyk, KLIC_STAVU[d.stav])} (
+                {tSParametry(jazyk, 'uspesnychPokusu', { uspesne: d.uspesne, pokusy: d.pokusy })})
+              </Text>
+            );
+          })}
         </Karta>
         <Karta tokeny={props.tokeny}>
           <Text style={{ fontSize: ROZMERY.textDite, fontWeight: '700', color: props.tokeny.text }}>
@@ -78,9 +96,12 @@ export function Rodice(props: {
             {t(jazyk, 'licence')}
           </Text>
           <Text style={{ fontSize: ROZMERY.textVedlejsi, color: props.tokeny.textZtlumeny }}>
-            {vyhodnotLicenci(props.licence) === 'neaktivni'
-              ? t(jazyk, 'licenceNeaktivni')
-              : vyhodnotLicenci(props.licence)}
+            {t(jazyk, {
+              aktivni: 'licenceAktivni',
+              'offline-grace': 'licenceOffline',
+              expirovana: 'licenceExpirovana',
+              neaktivni: 'licenceNeaktivni',
+            }[vyhodnotLicenci(props.licence)] as KlicTextu)}
           </Text>
         </Karta>
         <Tlacitko tokeny={props.tokeny} druh="vedlejsi" popisek={t(jazyk, 'nastaveni')} onPress={props.onNastaveni} />

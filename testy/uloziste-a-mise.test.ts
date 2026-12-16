@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { deserializuj, migruj, PametoveUloziste, nactiStav, ulozStav } from '../src/jadro/uloziste.ts';
 import { vychoziStav } from '../src/jadro/vychoziStav.ts';
-import { miseProSvet, pocetRegistrovanychMisi } from '../src/mise/typy.ts';
+import { miseProSvet, pocetRegistrovanychMisi } from '../src/mise/index.ts';
 import { SVETY } from '../src/svety/svety.ts';
 
 test('stav se ulozi a nacte zpatky', async () => {
@@ -20,9 +20,10 @@ test('migrace poskozeneho a stareho stavu nespadne', () => {
   assert.equal(migrovany.nastaveni.zvuk, true);
 });
 
-test('registr misi je zamerne prazdny a svetu je pet', () => {
-  assert.equal(pocetRegistrovanychMisi(), 0);
-  assert.deepEqual(miseProSvet('samuv-les'), []);
+test('registr misi je naplneny prototypem Samova lesa a svetu je pet', () => {
+  assert.equal(pocetRegistrovanychMisi(), 9);
+  assert.equal(miseProSvet('samuv-les').length, 9);
+  assert.deepEqual(miseProSvet('mestecko-obchod'), []);
   assert.equal(SVETY.length, 5);
   assert.deepEqual(SVETY.map((s) => s.rocnik), [1, 2, 3, 4, 5]);
 });

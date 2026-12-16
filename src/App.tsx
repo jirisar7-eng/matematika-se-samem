@@ -1,7 +1,10 @@
 import React, { useEffect, useState, type ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { ROZMERY, TOKENY } from './design/tokeny.ts';
+import { novyZaznam, zaznamenejPokus } from './jadro/dovednosti.ts';
+import { pridejOdmenu } from './jadro/odmeny.ts';
 import { vytvorPinZaznam } from './jadro/pin.ts';
+import { doporucenaMise, type MiseDefinice } from './mise/index.ts';
 import { aktivniProfil, pridejProfil, vytvorProfil } from './jadro/profily.ts';
 import { nactiStav, ulozStav } from './jadro/uloziste.ts';
 import { platformniUloziste } from './jadro/ulozisteAdapter.ts';
@@ -38,6 +41,7 @@ export default function App() {
   }, []);
   const [zalozka, setZalozka] = useState<Zalozka>('domu');
   const [otevrenySvet, setOtevrenySvet] = useState<string | null>(null);
+  const [pocatecniMiseId, setPocatecniMiseId] = useState<string | null>(null);
   const [nastaveniOtevreno, setNastaveniOtevreno] = useState(false);
   const [rodiceOdemceno, setRodiceOdemceno] = useState(false);
   const tokeny = TOKENY[stav.nastaveni.vzhled];
@@ -76,10 +80,38 @@ export default function App() {
   }
 
   const profil = aktivniProfil(stav);
+  const zaznamyDovednosti = profil ? (stav.dovednosti[profil.id] ?? {}) : {};
+
+  // Prvni pokus u ulohy se zapise do dovednostniho modelu;
+  // dokonceni mise prida nalepku do sbirky (zadna herni mena).
+  const zaznamenPokus = (dovednostId: string, uspesny: boolean) => {
+    if (!profil) return;
+    const dosavadni = zaznamyDovednosti[dovednostId] ?? novyZaznam(dovednostId);
+    zmenStav({
+      ...stav,
+      dovednosti: {
+        ...stav.dovednosti,
+        [profil.id]: {
+          ...zaznamyDovednosti,
+          [dovednostId]: zaznamenejPokus(dosavadni, uspesny),
+        },
+      },
+    });
+  };
+  const dokonciMisi = (mise: MiseDefinice) => {
+    if (!profil) return;
+    zmenStav(pridejOdmenu(stav, profil.id, {
+      id: mise.odmenaId, druh: 'nalepka', ziskano: new Date().toISOString(),
+    }));
+  };
+
   let obsah: ReactNode;
   if (otevrenySvet) {
     obsah = <MiseObal tokeny={tokeny} jazyk={jazyk} svetId={otevrenySvet}
-      onUkoncit={() => setOtevrenySvet(null)} />;
+      zaznamyDovednosti={zaznamyDovednosti}
+      pocatecniMiseId={pocatecniMiseId}
+      onPokus={zaznamenPokus} onDokonceni={dokonciMisi}
+      onUkoncit={() => { setOtevrenySvet(null); setPocatecniMiseId(null); }} />;
   } else if (nastaveniOtevreno) {
     obsah = <Nastaveni tokeny={tokeny} nastaveni={stav.nastaveni}
       onZmena={(nastaveni) => zmenStav({ ...stav, nastaveni })}
@@ -95,7 +127,18 @@ export default function App() {
       onNastaveni={() => setNastaveniOtevreno(true)} />;
   } else {
     obsah = <Domu tokeny={tokeny} jazyk={jazyk} profil={profil}
-      onPokracovat={() => setZalozka('mapa')} onMapa={() => setZalozka('mapa')} />;
+      onPokracovat={() => {
+        // Pokracovani vede rovnou do doporucene mise Samova lesa
+        // (prototyp 1. tridy); ostatni rocniky zatim na mapu.
+        const doporucena = profil?.rocnik === 1
+          ? doporucenaMise('samuv-les', zaznamyDovednosti)
+          : undefined;
+        if (doporucena) {
+          setPocatecniMiseId(doporucena.id);
+          setOtevrenySvet('samuv-les');
+        } else setZalozka('mapa');
+      }}
+      onMapa={() => setZalozka('mapa')} />;
   }
 
   return (
