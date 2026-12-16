@@ -24,10 +24,8 @@ jobs:
         run: |
           npm test
           npm run typecheck
-      - name: Generate icon.png from sam.webp (binary not in repo)
-        run: |
-          pip install --quiet pillow
-          python3 -c "from PIL import Image; im=Image.open('assets/sam.webp').convert('RGB'); im=im.resize((1024,1024)); im.save('assets/icon.png')"
+      - name: Generate icon.png from teacher Sam
+        run: python3 scripts/ikona-ucitele.py
       - name: Expo prebuild (Android)
         run: npx expo prebuild --platform android --no-install
       - name: Build release APK (debug signing, internal test)
