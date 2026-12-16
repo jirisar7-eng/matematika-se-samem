@@ -1,0 +1,41 @@
+name: Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install dependencies
+        run: npm ci
+      - name: Tests and typecheck
+        run: |
+          npm test
+          npm run typecheck
+      - name: Generate icon.png from sam.webp (binary not in repo)
+        run: |
+          pip install --quiet pillow
+          python3 -c "from PIL import Image; im=Image.open('assets/sam.webp').convert('RGB'); im=im.resize((1024,1024)); im.save('assets/icon.png')"
+      - name: Expo prebuild (Android)
+        run: npx expo prebuild --platform android --no-install
+      - name: Build release APK (debug signing, internal test)
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: matematika-se-samem-apk
+          path: android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
