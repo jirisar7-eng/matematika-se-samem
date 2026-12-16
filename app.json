@@ -4,7 +4,7 @@
     "slug": "matematika-se-samem",
     "version": "0.3.0",
     "orientation": "portrait",
-    "icon": "./assets/sam.webp",
+    "icon": "./assets/icon.png",
     "scheme": "matematika-se-samem",
     "platforms": [
       "android",
@@ -13,7 +13,7 @@
     "android": {
       "package": "cz.tatovacesta.matematikasesamem",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/sam.webp",
+        "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#FFF9F0"
       },
       "versionCode": 3
@@ -21,10 +21,8 @@
     "web": {
       "bundler": "metro"
     },
-    "androidStatusBar": {
-      "backgroundColor": "#3F454A",
-      "barStyle": "light-content",
-      "translucent": false
-    }
+    "plugins": [
+      "./plugins/withStatusBar.js"
+    ]
   }
 }

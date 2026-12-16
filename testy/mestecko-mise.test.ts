@@ -308,3 +308,15 @@ test('lokalizace městečka: shoda klíčů CZ/SK, měna a terminologie', () => 
 test('adaptace: doporučená mise městečka začíná opakováním', () => {
   assert.equal(doporucenaMise('mestecko-obchod', {})?.id, 'navrat-do-lesa');
 });
+
+test('nápověda u mincí nevyjmenovává hodnoty, které v úloze nemusí být', () => {
+  // Oprava 16. 12. 2026 (Jiří): mince 10, 5, 1, 2, 1, ale nápověda
+  // tvrdila „padesát, dvacet, deset“. Nápověda smí popisovat jen
+  // postup, ne hodnoty mincí konkrétní varianty.
+  for (const jazyk of ['cs', 'sk'] as const) {
+    for (const klic of ['napoveda.mince.1', 'napoveda.mince.2'] as const) {
+      assert.doesNotMatch(textMestecka(jazyk, klic),
+        /padesát|dvacet|deset|päťdesiat|dvadsať|desať/);
+    }
+  }
+});
