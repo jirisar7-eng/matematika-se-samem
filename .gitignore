@@ -7,3 +7,6 @@ build/
 !.env.example
 .DS_Store
 .expo/
+# generuje scripts/ikona-ucitele.py ze src/komponenty/samUcitel.ts
+assets/icon.png
+assets/sam-ucitel.webp
