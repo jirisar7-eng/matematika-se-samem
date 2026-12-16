@@ -1,3 +1,5 @@
 # Web
 
-Webový obal nad společným TypeScript jádrem. Žádná PWA, web počítá s připojením. Žádné ručně psané HTML.
+Webový obal generuje Expo/Metro ze společného TypeScript zdroje
+(React Native Web). Žádná PWA, žádné ručně psané HTML; web počítá
+s připojením, offline režim patří do APK.

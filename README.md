@@ -15,18 +15,56 @@ Součást rodiny aplikací se Samem (Bezpečně se Samem, Samovy minihry) se spo
 
 ## Stav
 
-Projekt je ve fázi návrhu. Mapa učiva se doladí podle učebnic a pracovních sešitů, které se používají ve škole, a podle českých i slovenských osnov. Zatím tu není spustitelná aplikace.
+Verze 0.1.0 (16. 12. 2026): základ aplikace je postavený — design systém,
+obrazovky (první spuštění, Domů, Mapa světů, Moje sbírka, obal mise,
+Pro rodiče za PINem, Nastavení), jádro (profily, dovednosti, adaptace,
+odměny, úložiště, záloha, PIN), lokalizace CZ/SK, rozhraní zvuku a
+předčítání a klientské rozhraní licence a Synthesis Controlu.
+
+Samotné matematické úkoly záměrně nevznikly: registr misí je prázdný a
+čeká se na učebnice a pracovní sešity jako hlavní inspiraci učiva. Mapa
+učiva se doladí podle nich a podle českých i slovenských osnov (ověřené
+16. 12. 2026, viz kniha projektu v Notionu).
+
+Technologie: Expo (React Native + React Native Web), vše modulární
+v TypeScriptu, žádné HTML jako zdroj, žádná PWA. Detail v
+`docs/architektura.md`.
+
+## Spuštění (ověřeno 16. 12. 2026)
+
+Závislosti jsou nainstalované a připnuté v `package.json` +
+`package-lock.json` (Expo 58.1.3, React 19.3.1, React Native 0.89.1,
+React Native Web 0.22.0). Nové balíčky oproti původnímu základu:
+`react-dom` a `@expo/metro-runtime` (nutné pro web) a `@types/node`
+(dev, typy pro testy).
+
+- `npm install` — instalace podle lockfilu
+- `npm run web` — vývojový web (Expo)
+- `npx expo export --platform web` — statický webový export do `dist/`
+  (generovaný výstup, není v Gitu)
+- `npm test` — 17/17 testů logiky (ověřeno 16. 12. 2026)
+- `npm run typecheck` — `tsc --noEmit` bez chyb (ověřeno 16. 12. 2026)
+
+Stav aplikace se ukládá perzistentně (AsyncStorage; na webu
+localStorage) a po restartu se načítá — ověřeno v prohlížeči vč. toho,
+že PIN je uložený jen jako hash se solí a v záloze není vůbec.
+Obrazovky (první spuštění, Domů, Mapa světů, Moje sbírka, obal mise,
+Pro rodiče/PIN, Nastavení) byly vizuálně zkontrolované ze screenshotů
+v šířkách 390 a 820 px. Předčítání má adapter přes expo-speech, zvukové
+efekty zatím nemají soubory a jsou tiché. APK na zařízení zatím
+neověřené.
 
 ## Struktura
 
-- `src/jadro/` — společné jádro aplikace (mise, adaptace, profily)
+- `src/jadro/` — společné jádro (profily, dovednosti, adaptace, úložiště, záloha, PIN)
+- `src/design/`, `src/komponenty/`, `src/obrazovky/` — design systém, komponenty, obrazovky
+- `src/lokalizace/`, `src/zvuk/`, `assets/` — texty CZ/SK, rozhraní zvuku, obrázky
 - `src/svety/` — herní světy podle ročníku, každý zvlášť
 - `src/mise/` — typy misí a herní mechaniky, každý zvlášť
 - `src/rodice/` — rodičovská část za PINem
 - `src/licence-control/` — licence, přepínače a Synthesis Control
 - `obsah/` — texty a šablony úloh česky a slovensky, oddělené od kódu
-- `web/` — webový obal
-- `android/` — Android APK obal
+- `web/`, `android/` — poznámky k obalům (Expo generuje obojí ze společného zdroje)
 - `testy/` — automatizované testy
 - `docs/` — architektura a rozhodnutí
 

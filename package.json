@@ -1,0 +1,29 @@
+{
+  "name": "matematika-se-samem",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.ts",
+  "scripts": {
+    "start": "expo start",
+    "web": "expo start --web",
+    "android": "expo start --android",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test testy/*.test.ts"
+  },
+  "dependencies": {
+    "@expo/metro-runtime": "^58.0.19",
+    "@react-native-async-storage/async-storage": "^3.2.1",
+    "expo": "^58.1.3",
+    "expo-av": "^16.0.8",
+    "expo-speech": "^58.0.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-native": "^0.89.1",
+    "react-native-web": "^0.22.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "typescript": "^7.0.2"
+  }
+}
