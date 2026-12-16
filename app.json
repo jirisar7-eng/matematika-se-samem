@@ -23,6 +23,9 @@
     },
     "plugins": [
       "./plugins/withStatusBar.js"
-    ]
+    ],
+    "experiments": {
+      "baseUrl": "/app"
+    }
   }
 }
