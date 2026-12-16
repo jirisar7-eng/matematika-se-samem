@@ -4,6 +4,7 @@ import { ROZMERY, TOKENY } from './design/tokeny.ts';
 import { novyZaznam, zaznamenejPokus } from './jadro/dovednosti.ts';
 import { pridejOdmenu } from './jadro/odmeny.ts';
 import { vytvorPinZaznam } from './jadro/pin.ts';
+import { vytvorNahodnouSul } from './jadro/nahoda.ts';
 import { doporucenaMise, type MiseDefinice } from './mise/index.ts';
 import { aktivniProfil, pridejProfil, vytvorProfil } from './jadro/profily.ts';
 import { nactiStav, ulozStav } from './jadro/uloziste.ts';
@@ -90,7 +91,7 @@ export default function App() {
             ...stav,
             prvniSpusteniHotovo: true,
             nastaveni: vychoziNastaveni(v.jazyk),
-            pin: vytvorPinZaznam(v.pin),
+            pin: vytvorPinZaznam(v.pin, vytvorNahodnouSul()),
           };
           zmenStav(pridejProfil(zaklad, profil));
         }} />
