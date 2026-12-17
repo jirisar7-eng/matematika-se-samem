@@ -20,6 +20,12 @@ jobs:
           java-version: 17
       - name: Install dependencies
         run: npm ci
+      - name: Download scene assets from WEDOS hosting
+        run: |
+          curl -fL "http://401295.w95.wedos.ws/subdom/status/matematika-sceny-assets.zip" -o /tmp/matematika-sceny-assets.zip
+          echo "0b1b5bb75d470b046ff761374c081d2ebf39b97f64d6501903496a0556c4e77a  /tmp/matematika-sceny-assets.zip" | sha256sum -c -
+          unzip -o -q /tmp/matematika-sceny-assets.zip
+          test "$(find assets -name '*.webp' -path '*-scena/*' | wc -l)" -eq 173
       - name: Tests and typecheck
         run: |
           npm test
