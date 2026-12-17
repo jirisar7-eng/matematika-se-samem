@@ -7,9 +7,18 @@ import { SVETY } from '../src/svety/svety.ts';
 
 test('stav se ulozi a nacte zpatky', async () => {
   const uloziste = new PametoveUloziste();
-  const stav = { ...vychoziStav(), prvniSpusteniHotovo: true };
+  // Realny stav po prvnim spusteni: PIN i profil (invariant bloku 2).
+  const stav = {
+    ...vychoziStav(),
+    prvniSpusteniHotovo: true,
+    pin: { sul: 'sul', hash: 'hash' },
+    profily: [{ id: 'p1', jmeno: 'Jirik', rocnik: 1 as const, vytvoreno: '' }],
+    aktivniProfilId: 'p1',
+  };
   await ulozStav(uloziste, stav);
-  assert.equal((await nactiStav(uloziste)).prvniSpusteniHotovo, true);
+  const nacteny = await nactiStav(uloziste);
+  assert.equal(nacteny.prvniSpusteniHotovo, true);
+  assert.equal(nacteny.profily[0].jmeno, 'Jirik');
 });
 
 test('migrace poskozeneho a stareho stavu nespadne', () => {
@@ -21,7 +30,7 @@ test('migrace poskozeneho a stareho stavu nespadne', () => {
 });
 
 test('registr misi je naplneny lesem a mesteckem a svetu je pet', () => {
-  assert.equal(pocetRegistrovanychMisi(), 36);
+  assert.equal(pocetRegistrovanychMisi(), 126);
   assert.equal(miseProSvet('samuv-les').length, 9);
   assert.equal(miseProSvet('mestecko-obchod').length, 27);
   assert.equal(SVETY.length, 5);

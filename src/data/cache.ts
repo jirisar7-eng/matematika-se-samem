@@ -54,4 +54,17 @@ export type Stahovac = (url: string) => Promise<{
   json(): Promise<unknown>;
 }>;
 
-export const vychoziStahovac: Stahovac = (url) => fetch(url);
+// Stahovani verejnych dat ma casovy limit (blok 2): bez nej by
+// zavesene spojeni nechalo rodicovskou kartu nacitat donekonecna
+// misto offline fallbacku na cache / vzorova data.
+export const LIMIT_STAHOVANI_MS = 8000;
+
+export const vychoziStahovac: Stahovac = async (url) => {
+  const ovladac = new AbortController();
+  const casovac = setTimeout(() => ovladac.abort(), LIMIT_STAHOVANI_MS);
+  try {
+    return await fetch(url, { signal: ovladac.signal });
+  } finally {
+    clearTimeout(casovac);
+  }
+};

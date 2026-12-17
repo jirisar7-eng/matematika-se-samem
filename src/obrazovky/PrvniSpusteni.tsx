@@ -23,7 +23,11 @@ export function PrvniSpusteni(props: {
   const [rocnik, setRocnik] = useState<Rocnik>(1);
   const [jmeno, setJmeno] = useState('');
   const [pin, setPin] = useState('');
-  const hotovo = jmeno.trim().length > 0 && jePlatnyFormatPinu(pin);
+  const [pinZnovu, setPinZnovu] = useState('');
+  // PIN se potvrzuje i pri prvnim spusteni (audit V1): preklep nesmi
+  // rodice trvale zamknout ven z rodicovske casti.
+  const pinySouhlasi = jePlatnyFormatPinu(pin) && pin === pinZnovu;
+  const hotovo = jmeno.trim().length > 0 && pinySouhlasi;
   const text = { fontSize: ROZMERY.textDite * props.tokeny.meritkoTextu, color: props.tokeny.text, fontWeight: '700' as const };
   return (
     <ScrollView contentContainerStyle={{ padding: ROZMERY.mezeraVelka, gap: ROZMERY.mezeraVelka }}>
@@ -43,7 +47,7 @@ export function PrvniSpusteni(props: {
       ))}
       <Text style={text}>{t(jazyk, 'jmenoDitete')}</Text>
       <TextInput
-        value={jmeno} onChangeText={setJmeno}
+        value={jmeno} onChangeText={setJmeno} maxLength={40}
         accessibilityLabel={t(jazyk, 'jmenoDitete')}
         style={{
           minHeight: ROZMERY.dotykMin, borderWidth: 1, borderColor: props.tokeny.okraj,
@@ -52,6 +56,13 @@ export function PrvniSpusteni(props: {
         }} />
       <Text style={text}>{t(jazyk, 'vytvorPin')}</Text>
       <PinKlavesnice jazyk={jazyk} tokeny={props.tokeny} hodnota={pin} onZmena={setPin} />
+      <Text style={text}>{t(jazyk, 'zopakujPin')}</Text>
+      <PinKlavesnice jazyk={jazyk} tokeny={props.tokeny} hodnota={pinZnovu} onZmena={setPinZnovu} />
+      {pinZnovu.length >= 4 && !pinySouhlasi ? (
+        <Text style={{ fontSize: ROZMERY.textVedlejsi * props.tokeny.meritkoTextu, color: props.tokeny.textZtlumeny }}>
+          {t(jazyk, 'pinNesouhlasiOpakovani')}
+        </Text>
+      ) : null}
       <Tlacitko tokeny={props.tokeny} popisek={t(jazyk, 'hotovo')} zakazano={!hotovo}
         onPress={() => props.onHotovo({ jazyk, rocnik, jmeno: jmeno.trim(), pin })} />
     </ScrollView>

@@ -5,7 +5,9 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const SVETY: Record<string, { img: string; hotovo: boolean }> = {
   'uvod.svet1': { img: 'samuv-les-jablka.webp', hotovo: true },
   'uvod.svet2': { img: 'mestecko-obchod.webp', hotovo: true },
-  'uvod.dalsi': { img: 'samova-dilna.webp', hotovo: false },
+  'uvod.svet3': { img: 'samova-dilna.webp', hotovo: true },
+  'uvod.svet4': { img: 'samova-vyprava.webp', hotovo: true },
+  'uvod.svet5': { img: 'kuchyne-vazeni.webp', hotovo: true },
 };
 
 function blokHtml(b: Blok, koren: string, hotovoPopisek: string, pripravujePopisek: string): string {

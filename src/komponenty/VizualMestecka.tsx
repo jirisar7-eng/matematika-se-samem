@@ -373,9 +373,7 @@ function Cast(props: { celkem: number; zvyrazneno: number; tokeny: Tokeny }) {
           }} />
         ))}
       </View>
-      <Text style={{ fontSize: 16, fontWeight: '700', color: props.tokeny.textZtlumeny }}>
-        {props.zvyrazneno} / {props.celkem}
-      </Text>
+      {/* Bez popisku zlomku: dite dilky pocita, neopisuje odpoved. */}
     </View>
   );
 }

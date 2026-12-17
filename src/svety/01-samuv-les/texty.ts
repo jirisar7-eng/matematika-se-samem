@@ -11,7 +11,7 @@ const texty: Record<Jazyk, Record<KlicTextuLesa, string>> = {
 // Text mise podle klice; neznamy klic vrati klic samotny, aby
 // chybejici lokalizace byla videt v testech i v UI, ne ticho.
 export function textLesa(
-  jazyk: Jazyk, klic: string, parametry: Record<string, number> = {},
+  jazyk: Jazyk, klic: string, parametry: Record<string, number | string> = {},
 ): string {
   const sablona = texty[jazyk][klic as KlicTextuLesa];
   return sablona ? dosad(sablona, parametry) : klic;

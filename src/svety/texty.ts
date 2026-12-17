@@ -4,18 +4,24 @@ import { textyLesCs } from './01-samuv-les/texty-cs.ts';
 import { textyLesSk } from './01-samuv-les/texty-sk.ts';
 import { textyMesteckoCs } from './02-mestecko-a-obchod/texty-cs.ts';
 import { textyMesteckoSk } from './02-mestecko-a-obchod/texty-sk.ts';
+import { textyDilnaCs } from './03-samova-dilna/texty-cs.ts';
+import { textyDilnaSk } from './03-samova-dilna/texty-sk.ts';
+import { textyVypravaCs } from './04-samova-vyprava/texty-cs.ts';
+import { textyVypravaSk } from './04-samova-vyprava/texty-sk.ts';
+import { textyKuchyneCs } from './05-kuchyne-a-laborator/texty-cs.ts';
+import { textyKuchyneSk } from './05-kuchyne-a-laborator/texty-sk.ts';
 
 // Spolecny resolver obsahovych textu vsech svetu pro PrubehMise
 // a seznam misi. Kazdy svet ma vlastni texty-cs/sk; klice misi
 // jsou jedinecne napric svety, spolecne klice (moznost.*, tvar.*)
 // maji v kazdem svete stejny vyznam.
 const texty: Record<Jazyk, Record<string, string>> = {
-  cs: { ...textyLesCs, ...textyMesteckoCs },
-  sk: { ...textyLesSk, ...textyMesteckoSk },
+  cs: { ...textyLesCs, ...textyMesteckoCs, ...textyDilnaCs, ...textyVypravaCs, ...textyKuchyneCs },
+  sk: { ...textyLesSk, ...textyMesteckoSk, ...textyDilnaSk, ...textyVypravaSk, ...textyKuchyneSk },
 };
 
 export function textMise(
-  jazyk: Jazyk, klic: string, parametry: Record<string, number> = {},
+  jazyk: Jazyk, klic: string, parametry: Record<string, number | string> = {},
 ): string {
   const sablona = texty[jazyk][klic];
   return sablona ? dosad(sablona, parametry) : klic;

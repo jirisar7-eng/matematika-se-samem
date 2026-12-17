@@ -6,6 +6,18 @@ import { vychoziNastaveni } from './vychoziStav.ts';
 // Validace dat z uloziste a zalohy (auditni nalez: nevalidovany import
 // mohl aplikaci trvale shodit a obejit PIN). Kazda polozka se overi;
 // neplatne se zahodi, nikdy se nesaha na neoverena pole.
+// Blok 2 (audit 16. 12. 2026): limity velikosti a deduplikace, aby
+// poskozena nebo cizi zaloha nemohla nafouknout stav (obri jmeno,
+// tisice zaznamu, duplicitni profily a nalepky, uspesne > pokusy).
+export const LIMITY_VALIDACE = {
+  maxProfily: 10,
+  maxDelkaJmena: 40,
+  maxDelkaId: 80,
+  maxDovednostiNaProfil: 200,
+  maxOdmenNaProfil: 500,
+  maxPokusy: 1_000_000,
+} as const;
+
 export function jeObjekt(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
 }
@@ -14,17 +26,36 @@ function jeCislo(v: unknown): v is number {
   return typeof v === 'number' && Number.isFinite(v);
 }
 
+function jeKratkyRetezec(v: unknown): v is string {
+  return typeof v === 'string' && v.length > 0 && v.length <= LIMITY_VALIDACE.maxDelkaId;
+}
+
 export function overProfil(v: unknown): Profil | null {
   if (!jeObjekt(v)) return null;
-  if (typeof v.id !== 'string' || !v.id) return null;
+  if (!jeKratkyRetezec(v.id)) return null;
   if (typeof v.jmeno !== 'string' || !v.jmeno.trim()) return null;
   if (!jeCislo(v.rocnik) || ![1, 2, 3, 4, 5].includes(v.rocnik)) return null;
   return {
     id: v.id,
-    jmeno: v.jmeno,
+    jmeno: v.jmeno.trim().slice(0, LIMITY_VALIDACE.maxDelkaJmena),
     rocnik: v.rocnik as Profil['rocnik'],
-    vytvoreno: typeof v.vytvoreno === 'string' ? v.vytvoreno : '',
+    vytvoreno: typeof v.vytvoreno === 'string' ? v.vytvoreno.slice(0, 40) : '',
   };
+}
+
+// Profily: platne, bez duplicitnich ID, s limitem poctu.
+export function overProfily(v: unknown): Profil[] {
+  if (!Array.isArray(v)) return [];
+  const videna = new Set<string>();
+  const vysledek: Profil[] = [];
+  for (const polozka of v) {
+    if (vysledek.length >= LIMITY_VALIDACE.maxProfily) break;
+    const profil = overProfil(polozka);
+    if (!profil || videna.has(profil.id)) continue;
+    videna.add(profil.id);
+    vysledek.push(profil);
+  }
+  return vysledek;
 }
 
 export function overNastaveni(v: unknown): Nastaveni {
@@ -51,18 +82,23 @@ export function overDovednosti(
   if (!jeObjekt(v)) return {};
   const vysledek: StavAplikace['dovednosti'] = {};
   for (const [profilId, zaznamy] of Object.entries(v)) {
-    if (!jeObjekt(zaznamy)) continue;
+    if (!jeKratkyRetezec(profilId) || !jeObjekt(zaznamy)) continue;
     const ciste: Record<string, ZaznamDovednosti> = {};
     for (const [id, z] of Object.entries(zaznamy)) {
-      if (!jeObjekt(z)) continue;
+      if (Object.keys(ciste).length >= LIMITY_VALIDACE.maxDovednostiNaProfil) break;
+      if (!jeKratkyRetezec(id) || !jeObjekt(z)) continue;
       if (typeof z.stav !== 'string' || !STAVY.includes(z.stav)) continue;
       if (!jeCislo(z.pokusy) || !jeCislo(z.uspesne)) continue;
+      const pokusy = Math.min(
+        LIMITY_VALIDACE.maxPokusy, Math.max(0, Math.floor(z.pokusy)));
       ciste[id] = {
         dovednostId: id,
         stav: z.stav as ZaznamDovednosti['stav'],
-        pokusy: Math.max(0, Math.floor(z.pokusy)),
-        uspesne: Math.max(0, Math.floor(z.uspesne)),
-        aktualizovano: typeof z.aktualizovano === 'string' ? z.aktualizovano : '',
+        pokusy,
+        // Uspesne nikdy vic nez pokusy (poskozena zaloha).
+        uspesne: Math.min(pokusy, Math.max(0, Math.floor(z.uspesne))),
+        aktualizovano: typeof z.aktualizovano === 'string'
+          ? z.aktualizovano.slice(0, 40) : '',
       };
     }
     vysledek[profilId] = ciste;
@@ -74,12 +110,21 @@ export function overSbirku(v: unknown): StavAplikace['sbirka'] {
   if (!jeObjekt(v)) return {};
   const vysledek: StavAplikace['sbirka'] = {};
   for (const [profilId, odmeny] of Object.entries(v)) {
-    if (!Array.isArray(odmeny)) continue;
-    vysledek[profilId] = odmeny.flatMap((o): Odmena[] => {
-      if (!jeObjekt(o) || typeof o.id !== 'string' || !o.id) return [];
+    if (!jeKratkyRetezec(profilId) || !Array.isArray(odmeny)) continue;
+    const videna = new Set<string>();
+    const ciste: Odmena[] = [];
+    for (const o of odmeny) {
+      if (ciste.length >= LIMITY_VALIDACE.maxOdmenNaProfil) break;
+      if (!jeObjekt(o) || !jeKratkyRetezec(o.id) || videna.has(o.id)) continue;
+      videna.add(o.id);
       const druh = o.druh === 'cast-mapy' || o.druh === 'stavba' ? o.druh : 'nalepka';
-      return [{ id: o.id, druh, ziskano: typeof o.ziskano === 'string' ? o.ziskano : '' }];
-    });
+      ciste.push({
+        id: o.id,
+        druh,
+        ziskano: typeof o.ziskano === 'string' ? o.ziskano.slice(0, 40) : '',
+      });
+    }
+    vysledek[profilId] = ciste;
   }
   return vysledek;
 }

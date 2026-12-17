@@ -1,5 +1,5 @@
 import React, { useEffect, useState, type ReactNode } from 'react';
-import { Platform, StatusBar, Text, useWindowDimensions, View } from 'react-native';
+import { AppState, Platform, StatusBar, Text, useWindowDimensions, View } from 'react-native';
 import { ROZMERY } from './design/tokeny.ts';
 import { tokenyPro } from './design/pristupnost.ts';
 import { maxSirkaObsahu } from './design/rozlozeni.ts';
@@ -14,6 +14,7 @@ import { platformniUloziste } from './jadro/ulozisteAdapter.ts';
 import type { StavAplikace } from './jadro/typy.ts';
 import { vychoziNastaveni, vychoziStav } from './jadro/vychoziStav.ts';
 import { VYCHOZI_STAV_LICENCE } from './licence/typy.ts';
+import { jeSvetPovoleny } from './licence/stav.ts';
 import { t } from './lokalizace/index.ts';
 import { SpodniNavigace, type Zalozka } from './komponenty/SpodniNavigace.tsx';
 import { Domu } from './obrazovky/Domu.tsx';
@@ -74,6 +75,28 @@ export default function App() {
   const zmenStav = (novy: StavAplikace) => {
     setStav(novy);
     void ulozStav(uloziste, novy);
+  };
+
+  // Rodicovska cast se zamkne, jakmile aplikace odejde na pozadi
+  // (blok 2, audit V1): odemceny PIN nesmi prezit prepnuti aplikace.
+  useEffect(() => {
+    const odber = AppState.addEventListener('change', (novyStav) => {
+      if (novyStav !== 'active') setRodiceOdemceno(false);
+    });
+    return () => odber.remove();
+  }, []);
+
+  // Jedina brana do sveta (blok 2): licencni prepinac sveta vynucuje
+  // kazdy vstup (mapa, Pokracovat i opakovani na Domove), ne jen mapa.
+  // Vypnuty svet dite neotevre; misto toho uvidi mapu.
+  const otevriSvet = (svetId: string, miseId?: string) => {
+    if (!jeSvetPovoleny(licence, svetId)) {
+      setPocatecniMiseId(null);
+      setZalozka('mapa');
+      return;
+    }
+    setPocatecniMiseId(miseId ?? null);
+    setOtevrenySvet(svetId);
   };
 
   if (!nacteno) {
@@ -142,42 +165,40 @@ export default function App() {
       onZmena={(nastaveni) => zmenStav({ ...stav, nastaveni })}
       onZpet={() => setNastaveniOtevreno(false)} />;
   } else if (zalozka === 'mapa') {
-    obsah = <MapaSveta tokeny={tokeny} jazyk={jazyk} licence={licence} onVyberSveta={setOtevrenySvet} />;
+    obsah = <MapaSveta tokeny={tokeny} jazyk={jazyk} licence={licence} onVyberSveta={(svetId) => otevriSvet(svetId)} />;
   } else if (zalozka === 'sbirka') {
     obsah = <Sbirka tokeny={tokeny} jazyk={jazyk}
       odmeny={stav.sbirka[profil?.id ?? ''] ?? []} />;
   } else if (zalozka === 'rodice') {
     obsah = <Rodice tokeny={tokeny} stav={stav} licence={licence}
       odemceno={rodiceOdemceno} onOdemceni={() => setRodiceOdemceno(true)}
+      onZamknuti={() => setRodiceOdemceno(false)}
       onNastaveni={() => setNastaveniOtevreno(true)} onZmenaStavu={zmenStav} />;
   } else {
     const svetRocnikuDomu = profil?.rocnik === 1
       ? 'samuv-les'
-      : profil?.rocnik === 2 ? 'mestecko-obchod' : undefined;
+      : profil?.rocnik === 2 ? 'mestecko-obchod'
+      : profil?.rocnik === 3 ? 'samova-dilna' : undefined;
     const opakovaciMise = svetRocnikuDomu
       ? miseKOpakovani(svetRocnikuDomu, zaznamyDovednosti)
       : null;
     obsah = <Domu tokeny={tokeny} jazyk={jazyk} profil={profil}
       opakovani={opakovaciMise && svetRocnikuDomu ? {
         miseNazev: textMise(jazyk, opakovaciMise.nazevKlic),
-        onZahrat: () => {
-          setPocatecniMiseId(opakovaciMise.id);
-          setOtevrenySvet(svetRocnikuDomu);
-        },
+        onZahrat: () => otevriSvet(svetRocnikuDomu, opakovaciMise.id),
       } : null}
       onPokracovat={() => {
         // Pokracovani vede rovnou do doporucene mise sveta rocniku
         // (1. trida Samuv les, 2. trida mestecko); ostatni na mapu.
         const svetRocniku = profil?.rocnik === 1
           ? 'samuv-les'
-          : profil?.rocnik === 2 ? 'mestecko-obchod' : undefined;
+          : profil?.rocnik === 2 ? 'mestecko-obchod'
+      : profil?.rocnik === 3 ? 'samova-dilna' : undefined;
         const doporucena = svetRocniku
           ? doporucenaMise(svetRocniku, zaznamyDovednosti)
           : undefined;
-        if (doporucena && svetRocniku) {
-          setPocatecniMiseId(doporucena.id);
-          setOtevrenySvet(svetRocniku);
-        } else setZalozka('mapa');
+        if (doporucena && svetRocniku) otevriSvet(svetRocniku, doporucena.id);
+        else setZalozka('mapa');
       }}
       onMapa={() => setZalozka('mapa')} />;
   }

@@ -13,6 +13,12 @@ export const KURZ_URL_CNB =
   'https://www.cnb.cz/cs/financni-trhy/devizovy-trh/kurzy-devizoveho-trhu/'
   + 'kurzy-devizoveho-trhu/denni_kurz.txt';
 
+// Vzorovy kurz pro deterministicke mise (offline fallback, jako
+// VZOROVE_POCASI): zaokrouhleny na cele koruny pro deti a v zadani
+// vzdy oznaceny jako Samuv herni kurz, ne zivy kurz. Ziva data
+// z nactiKurz umi stejny tvar uloh pres ulohyZKurzu v kuchyni.
+export const VZOROVY_KURZ_CZK_ZA_EUR = 25;
+
 export interface KurzEurCzk {
   kurz: number; // kolik CZK za 1 EUR
   datum: string; // datum platnosti kurzu (ISO)

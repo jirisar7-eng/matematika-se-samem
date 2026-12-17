@@ -3,6 +3,9 @@ import { Text, View } from 'react-native';
 import type { Tokeny } from '../design/tokeny.ts';
 import type { PredmetDruh, TvarDruh, Vizual } from '../mise/typy.ts';
 import { VizualMestecka } from './VizualMestecka.tsx';
+import { VizualDilny } from './VizualDilny.tsx';
+import { VizualVypravy } from './VizualVypravy.tsx';
+import { VizualKuchyne } from './VizualKuchyne.tsx';
 
 // Pocitaci vizual kresleny kodem: pocet vykreslenych kusu vzdy
 // presne odpovida zadani ulohy (zadny obrazek s cizim poctem).
@@ -22,6 +25,9 @@ const BARVY: Record<PredmetDruh, [string, string]> = {
   mince: ['#E8A93D', '#C9CFD6'],
   auticko: ['#D64541', '#3E9B4F'],
   kniha: ['#7A5FBF', '#C6536B'],
+  sroubek: ['#8A939E', '#C9CFD6'],
+  prkno: ['#C98F3D', '#A96F28'],
+  hrebik: ['#6E7B8B', '#B9C4D0'],
 };
 
 function Predmet(props: { druh: PredmetDruh; velikost: number; jinaBarva?: boolean }) {
@@ -141,6 +147,29 @@ function Predmet(props: { druh: PredmetDruh; velikost: number; jinaBarva?: boole
       </View>
     );
   }
+  if (props.druh === 'sroubek') {
+    return (
+      <View style={{ width: s, height: s, ...stred }}>
+        <View style={{ width: s * 0.72, height: s * 0.3, backgroundColor: barva, borderRadius: 5, borderWidth: 2, borderColor: 'rgba(0,0,0,0.3)' }} />
+        <View style={{ width: s * 0.3, height: s * 0.52, backgroundColor: barva, borderBottomLeftRadius: s * 0.15, borderBottomRightRadius: s * 0.15 }} />
+      </View>
+    );
+  }
+  if (props.druh === 'prkno') {
+    return (
+      <View style={{ width: s, height: s, ...stred }}>
+        <View style={{ width: s * 0.95, height: s * 0.42, backgroundColor: barva, borderRadius: 6, borderWidth: 2, borderColor: 'rgba(0,0,0,0.25)', transform: [{ rotate: '-8deg' }] }} />
+      </View>
+    );
+  }
+  if (props.druh === 'hrebik') {
+    return (
+      <View style={{ width: s, height: s, ...stred }}>
+        <View style={{ width: s * 0.62, height: s * 0.18, backgroundColor: barva, borderRadius: 4 }} />
+        <View style={{ width: s * 0.16, height: s * 0.66, backgroundColor: barva, borderBottomLeftRadius: s * 0.08, borderBottomRightRadius: s * 0.08 }} />
+      </View>
+    );
+  }
   // kvet: stred a okvetni listky v jednom ohranicenem kusu
   return (
     <View style={{ width: s, height: s, ...stred }}>
@@ -188,7 +217,12 @@ export function PocitaciVizual(props: {
 }) {
   if (props.vizual.typ === 'zadny') return null;
   if (props.vizual.typ !== 'skupiny' && props.vizual.typ !== 'tvary') {
-    return <VizualMestecka tokeny={props.tokeny} vizual={props.vizual} />;
+    const kuchyne = VizualKuchyne({ tokeny: props.tokeny, vizual: props.vizual });
+    if (kuchyne) return kuchyne;
+    const vyprava = VizualVypravy({ tokeny: props.tokeny, vizual: props.vizual });
+    if (vyprava) return vyprava;
+    const dilna = VizualDilny({ tokeny: props.tokeny, vizual: props.vizual });
+    return dilna ?? <VizualMestecka tokeny={props.tokeny} vizual={props.vizual} />;
   }
   if (props.vizual.typ === 'tvary') {
     return (

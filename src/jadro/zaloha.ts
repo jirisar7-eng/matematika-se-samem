@@ -1,6 +1,6 @@
 import { migruj } from './uloziste.ts';
 import type { StavAplikace } from './typy.ts';
-import { jeObjekt } from './validace.ts';
+import { jeObjekt, overProfily } from './validace.ts';
 
 // Zaloha nikdy neobsahuje PIN, jeho hash, sul ani ochranu PINu.
 export interface Zaloha {
@@ -48,8 +48,22 @@ export function obnovZeZalohy(text: string, soucasny: StavAplikace): StavAplikac
   if (data.sbirka !== undefined && !jeObjekt(data.sbirka)) {
     throw new ChybaZalohy('Zaloha ma poskozenou sbirku.');
   }
-  // PIN a ochrana ze zalohy se zahodi jeste pred migraci.
+  // Zaloha bez jedineho platneho profilu se odmitne (blok 2): obnova
+  // nesmi nechat aplikaci bez profilu ani znovu otevrit prvni spusteni,
+  // kde by kdokoli s telefonem nastavil novy PIN a obesel soucasny.
+  if (overProfily(data.profily).length === 0) {
+    throw new ChybaZalohy('Zaloha neobsahuje zadny platny profil.');
+  }
+  // PIN a ochrana ze zalohy se zahodi jeste pred migraci a prvni
+  // spusteni se ze zalohy nikdy neprebira.
   const { pin: _ciziPin, pinOchrana: _ciziOchrana, ...bezPinu } = data;
-  const obnoveny = migruj({ ...bezPinu, pin: soucasny.pin });
-  return { ...obnoveny, pin: soucasny.pin, pinOchrana: soucasny.pinOchrana };
+  const obnoveny = migruj({
+    ...bezPinu, pin: soucasny.pin, prvniSpusteniHotovo: true,
+  });
+  return {
+    ...obnoveny,
+    prvniSpusteniHotovo: soucasny.pin !== null,
+    pin: soucasny.pin,
+    pinOchrana: soucasny.pinOchrana,
+  };
 }

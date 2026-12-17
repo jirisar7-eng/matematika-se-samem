@@ -53,7 +53,48 @@ seznam a mise 12, 14, 18, 23), všechny prohlédnuté; opravené
 vady (značka na číselné ose, lomená čára, číslice 12 na
 hodinách, měřítko úseček, velikost čtvercové sítě, krychle,
 přetečení mnoha skupin) přefotografované a znovu prohlédnuté.
-Screenshoty: `~/workspace/proactivity/matematika-svet2-qa-2026-12-16/`. Světy 3.–5. třídy zatím mise nemají. Verze 0.2.0 (16. 12. 2026): prototyp Samova lesa
+Screenshoty: `~/workspace/proactivity/matematika-svet2-qa-2026-12-16/`.
+Svět 3. třídy Samova dílna (17. 12. 2026, noční blok 3, verze 0.5.0
+lokálně) má 30 misí a 26 dovedností v řazení Matýskovy matematiky
+7. a 8. dílu (řazení kapitol Didaktis Matematika pro život 3 není
+veřejně ověřené, NOT_VERIFIED) a RVP: opakování do 100, peníze,
+písemné sčítání a odčítání, celá malá násobilka po dvojicích
+(2, 3; 0, 1, 10; 4, 5; 6, 7; 8, 9) a dělení, závorky a pořadí,
+čas a kalendář, zkouška správnosti, čísla do 1 000, porovnávání
+a řady, zaokrouhlování na desítky a stovky, počítání do 1 000,
+násobení a dělení mimo násobilku rozkladem a ·/:10 a 100, dělení
+se zbytkem, jednotky délky/hmotnosti/objemu, zlomky jako část
+celku, obvod a plocha ve čtvercové síti, tělesa a stavby, slovní
+úlohy o více krocích a souhrnné mise. Slovenština je samostatná
+lokalizace (centy/eura, terminologie 1. cyklu) a mise 16–18 a 21
+ve slovenštině rozšiřují číselný obor do 10 000. Svět 4. třídy Samova výprava (17. 12. 2026, noční blok 4, verze
+0.6.0 lokálně) má 30 misí a 26 dovedností: velká čísla ve dvou
+krocích do 10 000 a do 1 000 000, písemné násobení a dělení
+jednociferným dělitelem (i dělení se zbytkem a odhad),
+zaokrouhlování a odhady, zlomky (část celku, porovnávání, sčítání
+se stejným jmenovatelem propedeuticky), obvod a obsah, tabulky
+a grafy, jednotky a převody, geometrie (úhly propedeuticky,
+rovnoběžky/kolmice, osová souměrnost ve čtvercové síti,
+trojúhelníková nerovnost), římské číslice, záporná čísla
+propedeuticky na teplotě a počasí z Open-Meteo modulu, rovnice
+a průměr, slovní úlohy a souhrnné mise. Řazení: Didaktis
+Matematika pro život 4 částečně ověřené z ukázek nakladatele
+(zlomky, trojúhelníková nerovnost), jinak náhradní zdroj
+Matýskova matematika 4. ročník a RVP; SK samostatná lokalizace
+(eura/centy, terminologie 2. cyklu). Svět 5. třídy Samova kuchyně a laboratoř (17. 12. 2026, noční
+blok 5, verze 0.7.0 lokálně) má 30 misí a 23 dovedností:
+desetinná čísla (čtení, porovnávání, sčítání a odčítání,
+násobení a dělení 10 a 100 propedeuticky), zlomky se stejným
+jmenovatelem a převod na desetinné, dělení dvojciferným
+dělitelem propedeuticky, velká čísla do miliard
+a zaokrouhlování, tabulky, sloupcový a čárový graf, průměr,
+geometrie (trojúhelník a úhly, kruh a kružnice, souřadnicová
+síť, povrch kvádru propedeuticky), jednotky, finanční
+gramotnost (rozpočet, ceny a sleva, kurz eura z modulu),
+slovní úlohy a souhrnné mise. Didaktis Matematika pro život 5
+neexistuje, řazení podle RVP a Matýskovy matematiky 5. ročník;
+SK eura a centy a terminologie 2. cyklu. Obrázek světa ukazuje
+kuchyň s váhou, laboratoř je v textech měřicí kout kuchyně. Verze 0.2.0 (16. 12. 2026): prototyp Samova lesa
 pushnutý na Git po Jiřího schválení; vizuální QA misí hotová
 (157 screenshotů mobil/tablet, všechny mise procházejí, opravené
 porovnávání hromádek vedle sebe a scroll mezi úlohami).
@@ -65,8 +106,8 @@ v TypeScriptu, žádné HTML jako zdroj, žádná PWA. Detail v
 ## Spuštění (ověřeno 16. 12. 2026)
 
 Závislosti jsou nainstalované a připnuté v `package.json` +
-`package-lock.json` (Expo 58.1.3, React 19.3.1, React Native 0.89.1,
-React Native Web 0.22.0). Nové balíčky oproti původnímu základu:
+`package-lock.json` (Expo 58.1.3, React 19.3.0, React Native 0.88.2,
+React Native Web 0.21.4). Nové balíčky oproti původnímu základu:
 `react-dom` a `@expo/metro-runtime` (nutné pro web) a `@types/node`
 (dev, typy pro testy).
 
@@ -74,7 +115,7 @@ React Native Web 0.22.0). Nové balíčky oproti původnímu základu:
 - `npm run web` — vývojový web (Expo)
 - `npx expo export --platform web` — statický webový export do `dist/`
   (generovaný výstup, není v Gitu)
-- `npm test` — 38/38 testů logiky vč. variací misí lesa i městečka CZ/SK, veřejných dat a přepínačů zvuku (ověřeno 16. 12. 2026)
+- `npm test` — 95/95 testů logiky vč. variací misí všech pěti světů CZ/SK, veřejných dat a přepínačů zvuku (ověřeno 17. 12. 2026)
 - `npm run typecheck` — `tsc --noEmit` bez chyb (ověřeno 16. 12. 2026)
 
 Stav aplikace se ukládá perzistentně (AsyncStorage; na webu

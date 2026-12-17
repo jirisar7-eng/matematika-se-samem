@@ -1,8 +1,10 @@
 # Architektura
 
-Stav: verze 0.3.0 (16. 12. 2026) — svět 2. třídy Samovo městečko
-a obchod, předčítání hlasem zařízení a veřejná data; Jiří schválil
-push na Git a APK pro vnitřní test. Nenasazeno na server ani web.
+Stav: verze 0.7.0 lokálně (17. 12. 2026, závěrečný noční audit) —
+pět světů 1.–5. třídy, 126 misí a 104 dovedností CZ/SK, předčítání
+hlasem zařízení a veřejná data. Na GitHub mainu je 0.4.0
+(commit b9d818aa); bloky 2–5 (0.4.1–0.7.0) čekají lokálně na Jiřího
+schválení pushe. Nic z 0.7.0 není nasazené na server ani vydané.
 Stavový řádek Androidu tmavší šedý (#3F454A) se světlými ikonami,
 obsah odsazený pod něj (společný vzhled aplikací se Samem).
 
@@ -16,8 +18,8 @@ obsah odsazený pod něj (společný vzhled aplikací se Samem).
   souboru. Logika jádra (`src/jadro`, `src/licence`, `src/lokalizace`,
   `src/mise`) nezávisí na platformě a testuje se přes `node:test`.
 - Závislosti jsou nainstalované a připnuté (16. 12. 2026): Expo 58.1.3,
-  React 19.3.1, React Native 0.89.1, React Native Web 0.22.0,
-  AsyncStorage 3.2.1, expo-speech 58.0.4, expo-av 16.0.8,
+  React 19.3.0, React Native 0.88.2, React Native Web 0.21.4,
+  AsyncStorage 2.2.0, expo-speech 58.0.4, expo-audio 58.0.12,
   TypeScript 7.0.2; navíc `react-dom` 19.3.1 a `@expo/metro-runtime`
   58.0.19 pro web a `@types/node` pro testy. Dočasné deklarace
   `src/typy/ambient.d.ts` jsou smazané, používají se skutečné typy.
@@ -54,8 +56,26 @@ obsah odsazený pod něj (společný vzhled aplikací se Samem).
   a centy/eura). Společný resolver textů misí je `src/svety/texty.ts`,
   vizuály 2. třídy kreslí `src/komponenty/VizualMestecka.tsx`
   (desítky, osa, stavby, čáry, hodiny, úsečky, síť, mince, část
-  celku, tělesa). Úloha nese strojově ověřitelná kontrolní data,
-  testy z nich přepočítají odpověď i počet předmětů.
+  celku, tělesa). `03-samova-dilna/` je svět 3. třídy: 30 misí,
+  26 dovedností, šablony v `temata-cisla.ts`, `temata-operace.ts`,
+  `temata-nasobeni-deleni.ts` a `temata-mereni-geometrie.ts`,
+  texty CZ/SK (330 klíčů), vizuály `VizualDilny.tsx` (stovky,
+  písemné pod sebou, obvod, plocha, kalendář). Generátor mise
+  dostává jazyk (`generuj(seed, jazyk)`): SK mise 16–18 a 21
+  rozšiřují obor do 10 000 (1. cyklus), CZ do 1 000.
+  `04-samova-vyprava/` je svět 4. třídy: 30 misí, 26 dovedností,
+  šablony v `temata-velka-cisla.ts`, `temata-nasobeni-deleni.ts`,
+  `temata-zlomky-data.ts` a `temata-mereni-geometrie.ts`, texty
+  CZ/SK (397 klíčů), vizuály `VizualVypravy.tsx` (velké číslo po
+  řádech, písemné násobení/dělení, zlomkové pruhy, tabulka, graf,
+  teploměr, úhly, přímky, osová souměrnost, strany trojúhelníku,
+  římské číslice). Řazení: Didaktis 4 částečně ověřené (zlomky,
+  trojúhelníková nerovnost), jinak Matýskova matematika a RVP;
+  SK 2. cyklus, eura/centy. Počasí v misích 23 a 27 z modulu
+  `src/data/pocasi.ts` (vzorová data pro deterministický
+  generátor, `ulohyZPocasi` pro živá data). Úloha nese strojově
+  ověřitelná kontrolní data, testy z nich přepočítají odpověď
+  i počet předmětů.
 - `src/lokalizace/` — texty rozhraní CZ a SK jako samostatné soubory
   vč. názvů dovedností a slovních stavů pro rodiče, měna CZK/EUR
   podle jazyka.
@@ -99,8 +119,9 @@ obsah odsazený pod něj (společný vzhled aplikací se Samem).
    (Open-Meteo počasí, kurz EUR/CZK Frankfurter/ECB + záloha ČNB,
    cache a offline fallback, bez účtů, klíčů a dat dětí).
 2. Ikona aplikace v PNG (teď WebP), potvrzení Android package name.
-3. Mise 3.–5. třídy, obrázky dílny a výpravy (teď zástupný Sam),
-   pedagogická revize 1. a 2. třídy, test s dítětem na zařízení,
-   doladění řazení podle pracovních sešitů (Didaktis 2. díl).
+3. Pedagogická revize 1.–5. třídy, test s dítětem na zařízení,
+   SK revize rodilým mluvčím, doladění řazení podle pracovních
+   sešitů (Didaktis 2. díl; řazení kapitol Didaktis 3 a 4
+   NOT_VERIFIED, Didaktis 5 neexistuje).
 4. APK build a ověření na zařízení, nasazení webu a push na Git — jen
    se schválením Jiřího pro konkrétní verzi.

@@ -1,4 +1,4 @@
-import type { Rocnik } from '../jadro/typy.ts';
+import type { Jazyk, Rocnik } from '../jadro/typy.ts';
 import type { Seed } from './nahoda.ts';
 
 // Ramec misi a dovednosti. Ulohy vznikaji z overenych sablon
@@ -17,7 +17,8 @@ export interface DovednostDefinice {
 // odpovida zadani (inventura poctu je v testech).
 export type PredmetDruh =
   | 'jablko' | 'houba' | 'list' | 'siska' | 'zalud' | 'kvet'
-  | 'rohlik' | 'balonek' | 'kostka' | 'mince' | 'auticko' | 'kniha';
+  | 'rohlik' | 'balonek' | 'kostka' | 'mince' | 'auticko' | 'kniha'
+  | 'sroubek' | 'prkno' | 'hrebik';
 export type TvarDruh = 'kruh' | 'ctverec' | 'trojuhelnik' | 'obdelnik';
 // Druhy car a teles (2. trida): kreslene kodem, nazev je textovy klic.
 export type CaraDruh = 'prima' | 'krivka' | 'lomena' | 'usecka' | 'poloprima';
@@ -52,6 +53,54 @@ export type Vizual =
   // Cast celku: celkem dilku, z toho zvyrazneno.
   | { typ: 'cast'; celkem: number; zvyrazneno: number }
   | { typ: 'telesa'; telesa: TelesoDruh[] }
+  // Dilna (3. trida): stovkove desky, desitkove svazky a jednotky;
+  // pocet presne = tisice*1000 + stovky*100 + desitky*10 + jednotky
+  // (tisice jen ve slovenskem rozsireni do 10 000).
+  | { typ: 'stovky'; tisice?: number; stovky: number; desitky: number; jednotky: number }
+  // Pisemne scitani/odcitani pod sebou (cisla presne ze zadani).
+  | { typ: 'pisemne'; a: number; b: number; operace: 'plus' | 'minus' }
+  // Obdelnik s delkami stran (obvod); jednotka popisku (cm/m).
+  | { typ: 'obvod'; sirka: number; vyska: number; jednotka?: string }
+  // Plocha ve ctvercove siti: sirka*vyska jednotkovych ctvercu.
+  | { typ: 'plocha'; sirka: number; vyska: number; jednotka?: string }
+  // Vyprava (4. trida): velke cislo po radech (cislice presne),
+  // pisemne nasobeni/deleni pod sebou bez vysledku,
+  // dva zlomky jako pruhy (dilky presne), tabulka a sloupcovy graf
+  // (hodnoty presne), teplomer se zapornymi teplotami, uhly ve
+  // stupnich, dvojice primek, osova soumernost ve ctvercove siti
+  // (vybarvene bunky vlevo od osy) a strany trojuhelnika v meritku.
+  | { typ: 'velkeCislo'; hodnota: number }
+  | { typ: 'pisemneNasobeni'; a: number; b: number }
+  | { typ: 'pisemneDeleni'; a: number; b: number }
+  | { typ: 'zlomkyDva'; a: number; b: number; c: number; d: number }
+  | { typ: 'tabulka'; hodnoty: number[] }
+  | { typ: 'graf'; hodnoty: number[] }
+  | { typ: 'teplomer'; teplota: number; min: number; max: number }
+  | { typ: 'uhly'; uhly: number[] }
+  | { typ: 'primky'; druh: 'rovnobezky' | 'kolmice' | 'ruzne' }
+  | { typ: 'soumernost'; sirka: number; vyska: number; bunky: Array<[number, number]> }
+  | { typ: 'trojuhelnikStrany'; strany: [number, number, number] }
+  | { typ: 'rimske'; zapis: string }
+  // Kuchyne a laborator (5. trida): desetinne cislo jako cele ctverce
+  // a jeden ctverec rozdeleny na desetiny (10 pruhu) nebo setiny
+  // (10x10); vybarvenych dilku presne podle hodnoty v setinach.
+  // mista = pocet desetinnym mist zapisu (1 desetiny, 2 setiny).
+  | { typ: 'desetinne'; setiny: number; mista: 1 | 2 }
+  | { typ: 'desetinneDva'; aSetiny: number; bSetiny: number; mista: 1 | 2 }
+  // Desetinna osa mezi dvema celymi cisly (v setinach), znacka presne.
+  | { typ: 'desetinneOsa'; minSetiny: number; maxSetiny: number; hodnotaSetiny: number }
+  // Carovy graf: body a spojnice, hodnoty presne podle zadani.
+  | { typ: 'carovyGraf'; hodnoty: number[] }
+  // Souradnicova sit: bod [x, y] v siti sirka x vyska, osy od nuly.
+  | { typ: 'souradnice'; sirka: number; vyska: number; x: number; y: number }
+  // Kruh (vyplneny) a kruznice (jen obvod) s polomerem v cm.
+  | { typ: 'kruh'; polomer: number; druh: 'kruh' | 'kruznice' }
+  // Sit kvadru: sest sten s rozmery a x b x c (propedeuticky povrch).
+  | { typ: 'kvadrSit'; a: number; b: number; c: number }
+  // Trojuhelnik s uhly ve stupnich; 0 = hledany uhel (otaznik).
+  | { typ: 'trojuhelnikUhly'; uhly: [number, number, number] }
+  // Kalendarni tyden: zvyraznenych dnu z celkem dnu.
+  | { typ: 'kalendar'; celkem: number; zvyrazneno: number }
   | { typ: 'zadny' };
 
 export interface Moznost {
@@ -60,10 +109,13 @@ export interface Moznost {
   hodnota?: number;
   textKlic?: string;
   // Parametry pro textKlic moznosti (napr. castka, cas, smer).
-  parametry?: Record<string, number>;
+  parametry?: Record<string, number | string>;
   tvar?: TvarDruh;
   cara?: CaraDruh;
   teleso?: TelesoDruh;
+  // Syrovy popisek, kdyz ho nejde slozit z cisla ani klice
+  // (rimske cislice); jinak se nepouziva.
+  popisek?: string;
 }
 
 // Strojove overitelny popis ulohy: testy z nej prepocitaji spravnou
@@ -72,7 +124,10 @@ export interface KontrolaUlohy {
   operace:
     | 'pocet' | 'plus' | 'minus' | 'porovnani' | 'rozklad' | 'tvar'
     | 'krat' | 'deleno' | 'cast' | 'zaokrouhleni' | 'zavorky'
-    | 'geometrie' | 'cas' | 'delka' | 'sit' | 'mince' | 'logika';
+    | 'geometrie' | 'cas' | 'delka' | 'sit' | 'mince' | 'logika'
+    | 'zbytek' | 'jednotky' | 'obvod' | 'plocha'
+    | 'zlomek' | 'data' | 'rimske' | 'zaporne' | 'prumer'
+    | 'desetinne' | 'finance';
   a: number;
   b: number;
   // Treti vstup (zavorky, cas, sit); vyznam podle operace v testech.
@@ -82,13 +137,16 @@ export interface KontrolaUlohy {
   tvar?: TvarDruh;
   cara?: CaraDruh;
   teleso?: TelesoDruh;
+  // Syrovy popisek, kdyz ho nejde slozit z cisla ani klice
+  // (rimske cislice); jinak se nepouziva.
+  popisek?: string;
 }
 
 export interface Uloha {
   id: string;
   dovednostId: string;
   zadaniKlic: string;
-  parametry: Record<string, number>;
+  parametry: Record<string, number | string>;
   vizual: Vizual;
   moznosti: Moznost[];
   spravnaId: string;
@@ -113,9 +171,11 @@ export interface MiseDefinice {
   odmenaId: string;
   // Odhad poctu ruznych variaci sablony (desitky a vic).
   pocetVariaci: number;
-  generuj: (seed: Seed) => Uloha[];
+  // Jazyk muze rozsirit obor (SK 1. cyklus do 10 000); svety 1-2 ho
+  // ignoruji, vychozi je cestina.
+  generuj: (seed: Seed, jazyk?: Jazyk) => Uloha[];
   // Ukazkova uloha, kterou Sam vyresi pred ditetem (stejna sablona).
-  generujUkazku: (seed: Seed) => Uloha;
+  generujUkazku: (seed: Seed, jazyk?: Jazyk) => Uloha;
 }
 
 const registrMisi = new Map<string, MiseDefinice>();

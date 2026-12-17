@@ -96,7 +96,7 @@ const MAX_OBORU: Record<string, number> = {
 };
 
 test('registr Samova lesa: 9 misí a 8 dovedností v pořadí učiva', () => {
-  assert.equal(pocetRegistrovanychMisi(), 36); // 9 les + 27 mestecko
+  assert.equal(pocetRegistrovanychMisi(), 126); // 9+27+30+30+30 svetu 1-5
   const mise = miseProSvet('samuv-les');
   assert.deepEqual(mise.map((m) => m.poradi), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
   assert.equal(vsechnyDovednosti().filter((d) => d.svetId === 'samuv-les').length, 8);

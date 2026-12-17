@@ -24,7 +24,9 @@ function MoznostTlacitko(props: {
   zakazano: boolean; onPress: () => void;
 }) {
   const { moznost } = props;
-  const popisek = moznost.hodnota !== undefined
+  const popisek = moznost.popisek !== undefined
+    ? moznost.popisek
+    : moznost.hodnota !== undefined
     ? String(moznost.hodnota)
     : moznost.textKlic
       ? textMise(props.jazyk, moznost.textKlic, moznost.parametry)
@@ -162,8 +164,8 @@ export function PrubehMise(props: {
   predcitaniPovoleno: boolean;
 }) {
   const { mise, jazyk } = props;
-  const ulohy = useMemo(() => mise.generuj(props.seed), [mise, props.seed]);
-  const ukazka = useMemo(() => mise.generujUkazku(props.seed), [mise, props.seed]);
+  const ulohy = useMemo(() => mise.generuj(props.seed, jazyk), [mise, props.seed, jazyk]);
+  const ukazka = useMemo(() => mise.generujUkazku(props.seed, jazyk), [mise, props.seed, jazyk]);
   const [faze, setFaze] = useState<'pribeh' | 'ukazka' | 'uloha' | 'oslava'>('pribeh');
   const [index, setIndex] = useState(0);
   const posuvnik = useRef<ScrollViewInstance>(null);
@@ -256,7 +258,7 @@ export function PrubehMise(props: {
               {t(jazyk, 'miseHotova')}
             </Text>
             <Text style={{ fontSize: ROZMERY.textDite * props.tokeny.meritkoTextu, color: props.tokeny.text, textAlign: 'center' }}>
-              {textMise(jazyk, mise.svetId === 'mestecko-obchod' ? 'oslava.mestecko' : 'oslava.text')} {t(jazyk, 'ziskalJsiNalepku')}
+              {textMise(jazyk, mise.svetId === 'mestecko-obchod' ? 'oslava.mestecko' : mise.svetId === 'samova-dilna' ? 'oslava.dilna' : mise.svetId === 'samova-vyprava' ? 'oslava.vyprava' : mise.svetId === 'kuchyne-laborator' ? 'oslava.kuchyne' : 'oslava.text')} {t(jazyk, 'ziskalJsiNalepku')}
             </Text>
             {props.onDalsiMise ? (
               <Tlacitko tokeny={props.tokeny} popisek={t(jazyk, 'dalsiMise')} onPress={props.onDalsiMise} />

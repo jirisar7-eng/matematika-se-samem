@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { ROZMERY, type Tokeny } from '../design/tokeny.ts';
 import { jePlatnyFormatPinu, overPin, vytvorPinZaznam } from '../jadro/pin.ts';
 import { vytvorNahodnouSul } from '../jadro/nahoda.ts';
@@ -7,7 +7,7 @@ import {
   VYCHOZI_OCHRANA_PINU, jePinZamceny, zaznamenejNeuspesnyPin, zbyvaZamceniSekund,
 } from '../jadro/pinOchrana.ts';
 import type { StavAplikace } from '../jadro/typy.ts';
-import { exportujZalohu } from '../jadro/zaloha.ts';
+import { exportujZalohu, obnovZeZalohy } from '../jadro/zaloha.ts';
 import { vyhodnotLicenci } from '../licence/stav.ts';
 import type { StavLicence } from '../licence/typy.ts';
 import { t, tSParametry, type KlicTextu } from '../lokalizace/index.ts';
@@ -26,7 +26,7 @@ import { RodiceNapoveda } from './RodiceNapoveda.tsx';
 // obnova a sdileni souboru doda platforma (souborovy dialog).
 export function Rodice(props: {
   tokeny: Tokeny; stav: StavAplikace; licence: StavLicence;
-  odemceno: boolean; onOdemceni: () => void;
+  odemceno: boolean; onOdemceni: () => void; onZamknuti: () => void;
   onNastaveni: () => void;
   onZmenaStavu: (stav: StavAplikace) => void;
 }) {
@@ -35,6 +35,8 @@ export function Rodice(props: {
   const [pin, setPin] = useState('');
   const [chyba, setChyba] = useState(false);
   const [zalohaText, setZalohaText] = useState<string | null>(null);
+  const [obnovaText, setObnovaText] = useState('');
+  const [obnovaStav, setObnovaStav] = useState<'ok' | 'chyba' | null>(null);
   const [ted, setTed] = useState(() => Date.now());
   const [obnova, setObnova] = useState<'skryta' | 'drzeni' | 'novy' | 'opakovani'>('skryta');
   const [novyPin, setNovyPin] = useState('');
@@ -154,7 +156,8 @@ export function Rodice(props: {
   const souhrn = souhrnStavu(skupiny);
   const meritko = props.tokeny.meritkoTextu;
   const svetRocniku = profil?.rocnik === 1 ? 'samuv-les'
-    : profil?.rocnik === 2 ? 'mestecko-obchod' : null;
+    : profil?.rocnik === 2 ? 'mestecko-obchod'
+    : profil?.rocnik === 3 ? 'samova-dilna' : null;
   const miseListu = svetRocniku ? (doporucenaMise(svetRocniku, zaznamy) ?? null) : null;
   return (
     <View style={{ flex: 1 }}>
@@ -223,14 +226,57 @@ export function Rodice(props: {
         <View style={{ width: sirkaPolozky(sirkaOkna) }}>
           <RodiceData tokeny={props.tokeny} jazyk={jazyk} />
         </View>
+        <View style={{ width: '100%' }}>
+          <Karta tokeny={props.tokeny}>
+            <Text accessibilityRole="header" style={{ fontSize: ROZMERY.textDite * meritko, fontWeight: '700', color: props.tokeny.text }}>
+              {t(jazyk, 'zaloha')}
+            </Text>
+            <Text style={{ fontSize: ROZMERY.textVedlejsi * meritko, color: props.tokeny.textZtlumeny }}>
+              {t(jazyk, 'zalohaPopis')}
+            </Text>
+            <Tlacitko tokeny={props.tokeny} druh="vedlejsi" popisek={t(jazyk, 'exportZalohy')}
+              onPress={() => setZalohaText(exportujZalohu(props.stav))} />
+            {zalohaText ? (
+              <Text selectable style={{ fontSize: ROZMERY.textVedlejsi * meritko, color: props.tokeny.textZtlumeny }}>{zalohaText}</Text>
+            ) : null}
+            <Text style={{ fontSize: ROZMERY.textVedlejsi * meritko, color: props.tokeny.textZtlumeny }}>
+              {t(jazyk, 'obnovaZalohyPopis')}
+            </Text>
+            <TextInput
+              value={obnovaText}
+              onChangeText={(h) => { setObnovaText(h); setObnovaStav(null); }}
+              accessibilityLabel={t(jazyk, 'vlozZalohu')}
+              placeholder={t(jazyk, 'vlozZalohu')}
+              placeholderTextColor={props.tokeny.textZtlumeny}
+              multiline
+              style={{
+                minHeight: ROZMERY.dotykMin, borderWidth: 1, borderColor: props.tokeny.okraj,
+                borderRadius: ROZMERY.radiusKarty, padding: ROZMERY.mezera,
+                fontSize: ROZMERY.textVedlejsi * meritko, color: props.tokeny.text,
+                backgroundColor: props.tokeny.povrch,
+              }} />
+            <Tlacitko tokeny={props.tokeny} druh="vedlejsi" popisek={t(jazyk, 'importZalohy')}
+              zakazano={obnovaText.trim().length === 0}
+              onPress={() => {
+                try {
+                  props.onZmenaStavu(obnovZeZalohy(obnovaText, props.stav));
+                  setObnovaText('');
+                  setObnovaStav('ok');
+                } catch {
+                  setObnovaStav('chyba');
+                }
+              }} />
+            {obnovaStav ? (
+              <Text style={{ fontSize: ROZMERY.textVedlejsi * meritko, color: props.tokeny.text }}>
+                {t(jazyk, obnovaStav === 'ok' ? 'zalohaObnovena' : 'zalohaChyba')}
+              </Text>
+            ) : null}
+          </Karta>
+        </View>
         <View style={{ width: '100%', gap: ROZMERY.mezera }}>
           <Tlacitko tokeny={props.tokeny} druh="vedlejsi" popisek={t(jazyk, 'nastaveni')} onPress={props.onNastaveni} />
-          <Tlacitko tokeny={props.tokeny} druh="vedlejsi" popisek={t(jazyk, 'exportZalohy')}
-            onPress={() => setZalohaText(exportujZalohu(props.stav))} />
+          <Tlacitko tokeny={props.tokeny} popisek={t(jazyk, 'zamknout')} onPress={props.onZamknuti} />
         </View>
-        {zalohaText ? (
-          <Text style={{ fontSize: ROZMERY.textVedlejsi * props.tokeny.meritkoTextu, color: props.tokeny.textZtlumeny }}>{zalohaText}</Text>
-        ) : null}
       </ScrollView>
     </View>
   );

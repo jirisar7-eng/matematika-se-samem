@@ -9,7 +9,7 @@ const texty: Record<Jazyk, Record<KlicTextuMestecka, string>> = {
 };
 
 export function textMestecka(
-  jazyk: Jazyk, klic: string, parametry: Record<string, number> = {},
+  jazyk: Jazyk, klic: string, parametry: Record<string, number | string> = {},
 ): string {
   const sablona = texty[jazyk][klic as KlicTextuMestecka];
   return sablona ? dosad(sablona, parametry) : klic;

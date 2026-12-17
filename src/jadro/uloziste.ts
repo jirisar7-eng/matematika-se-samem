@@ -1,7 +1,7 @@
 import { vychoziStav } from './vychoziStav.ts';
 import type { StavAplikace } from './typy.ts';
 import { overStavOchranyPinu } from './pinOchrana.ts';
-import { jeObjekt, overDovednosti, overNastaveni, overProfil, overSbirku } from './validace.ts';
+import { jeObjekt, overDovednosti, overNastaveni, overProfily, overSbirku } from './validace.ts';
 
 // Rozhrani uloziste: na zarizeni se napoji AsyncStorage, na webu localStorage.
 // Jadro o konkretni technologii nevi.
@@ -26,9 +26,7 @@ export function migruj(surova: unknown): StavAplikace {
   const zaklad = vychoziStav();
   if (!jeObjekt(surova)) return zaklad;
   const s = surova;
-  const profily = Array.isArray(s.profily)
-    ? s.profily.flatMap((p) => { const c = overProfil(p); return c ? [c] : []; })
-    : [];
+  const profily = overProfily(s.profily);
   const aktivniProfilId =
     typeof s.aktivniProfilId === 'string' && profily.some((p) => p.id === s.aktivniProfilId)
       ? s.aktivniProfilId
@@ -39,7 +37,12 @@ export function migruj(surova: unknown): StavAplikace {
     : null;
   return {
     verze: 1,
-    prvniSpusteniHotovo: s.prvniSpusteniHotovo === true,
+    // Invariant prvniho spusteni (blok 2): hotovo jen s PINem a aspon
+    // jednim profilem. Jinak by poskozeny stav nechal rodicovskou cast
+    // bez PINu nebo aplikaci bez profilu; prvni spusteni je bezpecna
+    // cesta obnovy (data dovednosti a sbirky zustavaji).
+    prvniSpusteniHotovo: s.prvniSpusteniHotovo === true
+      && pin !== null && profily.length > 0,
     aktivniProfilId,
     profily,
     nastaveni: overNastaveni(s.nastaveni),
