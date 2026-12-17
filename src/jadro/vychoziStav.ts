@@ -25,5 +25,7 @@ export function vychoziStav(): StavAplikace {
     sbirka: {},
     pin: null,
     pinOchrana: { ...VYCHOZI_OCHRANA_PINU },
+    propojeniMiniher: false,
+    odemceni: {},
   };
 }

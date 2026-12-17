@@ -2,7 +2,7 @@
   "expo": {
     "name": "Matematika se Samem",
     "slug": "matematika-se-samem",
-    "version": "0.8.0",
+    "version": "0.8.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "matematika-se-samem",
@@ -16,7 +16,7 @@
         "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#FFF9F0"
       },
-      "versionCode": 10
+      "versionCode": 11
     },
     "web": {
       "bundler": "metro"

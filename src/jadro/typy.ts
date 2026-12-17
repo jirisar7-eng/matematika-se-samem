@@ -41,6 +41,16 @@ export interface Odmena {
 
 import type { StavOchranyPinu } from './pinOchrana.ts';
 
+export interface UdalostOdemceni {
+  id: string;
+  druh: 'prvek' | 'svet';
+  svetId: string;
+  prvekId: string | null;
+  minihraKlic: string;
+  vytvoreno: string;
+  odeslano: boolean;
+}
+
 export interface PinZaznam {
   sul: string;
   hash: string;
@@ -56,4 +66,7 @@ export interface StavAplikace {
   sbirka: Record<string, Odmena[]>;
   pin: PinZaznam | null;
   pinOchrana: StavOchranyPinu;
+  // Propojeni pres ucet: rodicovsky prepinac a offline fronta odemceni.
+  propojeniMiniher: boolean;
+  odemceni: Record<string, UdalostOdemceni[]>;
 }

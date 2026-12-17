@@ -1,5 +1,5 @@
 import type {
-  Nastaveni, Odmena, Profil, StavAplikace, ZaznamDovednosti,
+  Nastaveni, Odmena, Profil, StavAplikace, UdalostOdemceni, ZaznamDovednosti,
 } from './typy.ts';
 import { vychoziNastaveni } from './vychoziStav.ts';
 
@@ -123,6 +123,28 @@ export function overSbirku(v: unknown): StavAplikace['sbirka'] {
         druh,
         ziskano: typeof o.ziskano === 'string' ? o.ziskano.slice(0, 40) : '',
       });
+    }
+    vysledek[profilId] = ciste;
+  }
+  return vysledek;
+}
+
+export function overOdemceni(v: unknown): StavAplikace['odemceni'] {
+  if (!jeObjekt(v)) return {};
+  const vysledek: StavAplikace['odemceni'] = {};
+  for (const [profilId, udalosti] of Object.entries(v)) {
+    if (!jeKratkyRetezec(profilId) || !Array.isArray(udalosti)) continue;
+    const videna = new Set<string>(); const ciste: UdalostOdemceni[] = [];
+    for (const u of udalosti) {
+      if (ciste.length >= 200 || !jeObjekt(u) || !jeKratkyRetezec(u.id) || videna.has(u.id)) continue;
+      if (u.druh !== 'prvek' && u.druh !== 'svet') continue;
+      if (!jeKratkyRetezec(u.svetId) || !jeKratkyRetezec(u.minihraKlic)) continue;
+      videna.add(u.id);
+      ciste.push({ id: u.id, druh: u.druh, svetId: u.svetId,
+        prvekId: jeKratkyRetezec(u.prvekId) ? u.prvekId : null,
+        minihraKlic: u.minihraKlic,
+        vytvoreno: typeof u.vytvoreno === 'string' ? u.vytvoreno.slice(0, 40) : '',
+        odeslano: u.odeslano === true });
     }
     vysledek[profilId] = ciste;
   }

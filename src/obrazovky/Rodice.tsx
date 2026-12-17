@@ -21,6 +21,8 @@ import { Tlacitko } from '../komponenty/Tlacitko.tsx';
 import { RodiceData } from './RodiceData.tsx';
 import { RodiceList } from './RodiceList.tsx';
 import { RodiceNapoveda } from './RodiceNapoveda.tsx';
+import { nastavPropojeni } from '../propojeni/odemceni.ts';
+import { miseProSvet } from '../mise/index.ts';
 
 // Rodicovska cast je vzdy za PINem. Zalohu bez PINu/hashu lze exportovat;
 // obnova a sdileni souboru doda platforma (souborovy dialog).
@@ -215,6 +217,22 @@ export function Rodice(props: {
               neaktivni: 'licenceNeaktivni',
             }[vyhodnotLicenci(props.licence)] as KlicTextu)}
           </Text>
+        </Karta>
+        </View>
+        <View style={{ width: sirkaPolozky(sirkaOkna) }}>
+        <Karta tokeny={props.tokeny}>
+          <Text style={{ fontSize: ROZMERY.textDite * props.tokeny.meritkoTextu, fontWeight: '700', color: props.tokeny.text }}>
+            {t(jazyk, 'propojeniNadpis')}
+          </Text>
+          <Text style={{ fontSize: ROZMERY.textVedlejsi * props.tokeny.meritkoTextu, color: props.tokeny.textZtlumeny }}>
+            {t(jazyk, 'propojeniText')}
+          </Text>
+          <Text style={{ fontSize: ROZMERY.textVedlejsi * props.tokeny.meritkoTextu, fontWeight: '700', color: props.tokeny.text }}>
+            {t(jazyk, props.stav.propojeniMiniher ? 'propojeniZapnuto' : 'propojeniVypnuto')}
+          </Text>
+          <Tlacitko tokeny={props.tokeny} druh="vedlejsi"
+            popisek={t(jazyk, props.stav.propojeniMiniher ? 'propojeniVypnout' : 'propojeniZapnout')}
+            onPress={() => props.onZmenaStavu(nastavPropojeni(props.stav, !props.stav.propojeniMiniher, miseProSvet))} />
         </Karta>
         </View>
         <View style={{ width: sirkaPolozky(sirkaOkna) }}>

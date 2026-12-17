@@ -2,7 +2,7 @@ import React from 'react';
 import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { ROZMERY, type Tokeny } from '../design/tokeny.ts';
 import { sirkaPolozky } from '../design/rozlozeni.ts';
-import type { Jazyk, Odmena } from '../jadro/typy.ts';
+import type { Jazyk, Odmena, UdalostOdemceni } from '../jadro/typy.ts';
 import { polozkySbirky, postupMap } from '../jadro/sbirka.ts';
 import { t, tSParametry, type KlicTextu } from '../lokalizace/index.ts';
 import { svetPodleId } from '../svety/svety.ts';
@@ -14,7 +14,7 @@ import { SamObrazek } from '../komponenty/SamObrazek.tsx';
 
 // Funkcni sbirka: casti mapy podle postupu svetu a nalepky s nazvy
 // misi. Zadna mena, loot boxy, zebricky ani surova ID.
-export function Sbirka(props: { tokeny: Tokeny; jazyk: Jazyk; odmeny: Odmena[] }) {
+export function Sbirka(props: { tokeny: Tokeny; jazyk: Jazyk; odmeny: Odmena[]; odemceni?: UdalostOdemceni[] }) {
   const { width } = useWindowDimensions();
   const meritko = props.tokeny.meritkoTextu;
   const polozky = polozkySbirky(props.odmeny);
@@ -30,6 +30,25 @@ export function Sbirka(props: { tokeny: Tokeny; jazyk: Jazyk; odmeny: Odmena[] }
         <Text style={{ fontSize: ROZMERY.textVedlejsi * meritko, color: props.tokeny.textZtlumeny }}>
           {t(props.jazyk, 'sbirkaUvod')}
         </Text>
+        <Karta tokeny={props.tokeny}>
+          <Text style={{ fontSize: ROZMERY.textDite * meritko, fontWeight: '700', color: props.tokeny.text }}>
+            {t(props.jazyk, 'sbirkaMinihryNadpis')}
+          </Text>
+          {(props.odemceni ?? []).length === 0 ? (
+            <Text style={{ fontSize: ROZMERY.textVedlejsi * meritko, color: props.tokeny.textZtlumeny }}>
+              {t(props.jazyk, 'sbirkaMinihryPrazdne')}
+            </Text>
+          ) : (props.odemceni ?? []).map((u) => (
+            <Text key={u.id} style={{ fontSize: ROZMERY.textDite * meritko, color: props.tokeny.text }}>
+              {t(props.jazyk, u.minihraKlic as KlicTextu)} — {nazevSveta(u.svetId)}
+            </Text>
+          ))}
+          {(props.odemceni ?? []).length > 0 ? (
+            <Text style={{ fontSize: ROZMERY.textVedlejsi * meritko, color: props.tokeny.textZtlumeny }}>
+              {t(props.jazyk, 'sbirkaMinihryText')}
+            </Text>
+          ) : null}
+        </Karta>
         {mapy.map((mapa) => (
           <Karta key={mapa.svetId} tokeny={props.tokeny}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: ROZMERY.mezera }}>

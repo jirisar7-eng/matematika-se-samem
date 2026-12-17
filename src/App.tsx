@@ -5,6 +5,7 @@ import { tokenyPro } from './design/pristupnost.ts';
 import { maxSirkaObsahu } from './design/rozlozeni.ts';
 import { novyZaznam, zaznamenejPokus } from './jadro/dovednosti.ts';
 import { odmenyZaMisi } from './jadro/odmeny.ts';
+import { odemceniPoMisi } from './propojeni/odemceni.ts';
 import { vytvorPinZaznam } from './jadro/pin.ts';
 import { vytvorNahodnouSul } from './jadro/nahoda.ts';
 import { doporucenaMise, miseKOpakovani, miseProSvet, type MiseDefinice } from './mise/index.ts';
@@ -149,7 +150,8 @@ export default function App() {
   };
   const dokonciMisi = (mise: MiseDefinice) => {
     if (!profil) return;
-    zmenStav(odmenyZaMisi(stav, profil.id, mise, miseProSvet(mise.svetId)));
+    const sOdmenami = odmenyZaMisi(stav, profil.id, mise, miseProSvet(mise.svetId));
+    zmenStav(odemceniPoMisi(sOdmenami, profil.id, mise, miseProSvet(mise.svetId)));
   };
 
   let obsah: ReactNode;
@@ -169,7 +171,8 @@ export default function App() {
     obsah = <MapaSveta tokeny={tokeny} jazyk={jazyk} licence={licence} onVyberSveta={(svetId) => otevriSvet(svetId)} />;
   } else if (zalozka === 'sbirka') {
     obsah = <Sbirka tokeny={tokeny} jazyk={jazyk}
-      odmeny={stav.sbirka[profil?.id ?? ''] ?? []} />;
+      odmeny={stav.sbirka[profil?.id ?? ''] ?? []}
+      odemceni={stav.odemceni[profil?.id ?? ''] ?? []} />;
   } else if (zalozka === 'rodice') {
     obsah = <Rodice tokeny={tokeny} stav={stav} licence={licence}
       odemceno={rodiceOdemceno} onOdemceni={() => setRodiceOdemceno(true)}
