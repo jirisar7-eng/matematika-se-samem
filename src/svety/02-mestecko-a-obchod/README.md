@@ -71,3 +71,22 @@ Testy 38/38, typecheck bez chyb (16. 12. 2026).
 
 Chybí: pedagogická revize, test s dítětem na zařízení, APK,
 SK revize rodilým mluvčím.
+
+## Grafické městečko (prototyp 17. 12. 2026, lokálně)
+
+Jiřího návrh: městečko je na začátku staré a rozpadlé a každá hotová
+mise odemkne nový vzhled příslušného domečku. Model: 9 budov po
+3 misích (1–3 Brána z lesa, 4–6 Dílna stavitelů, 7–9 Ulice sta
+čísel, 10–12 Tržnice s věží, 13–15 Měřičský dům, 16–18 Obchůdek,
+19–21 Pekárna, 22–24 Slavnostní radnice, 25–27 Samův obchod).
+Každá budova má 4 vzhledy: 0 rozpadlá, 1 po první misi (střecha),
+2 po druhé (fasáda a okna), 3 po třetí (opraveno, zahrada a výzdoba).
+Stav se odvozuje z nálepek dokončených misí profilu (`budovy.ts`),
+oprava se nikdy neztratí a opakování mise nic neodečítá.
+
+Mapa je výchozí zobrazení světa; ťuknutí na budovu otevře její
+3 mise. Seznam misí zůstává přepínačem jako přístupná alternativa.
+Scéna je jeden obrázek celého městečka (`assets/mestecko-scena/pozadi.webp`)
+a 36 výřezů budov `assets/mestecko-scena/*.webp` (9 budov × 4 stupně)
+na pevných pozicích, generované ve stylu Sama bez textu a čísel.
+Vzhled schválený Jiřím 17. 12. 2026.

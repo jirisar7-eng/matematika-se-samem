@@ -1,10 +1,10 @@
 # Architektura
 
-Stav: verze 0.7.0 lokálně (17. 12. 2026, závěrečný noční audit) —
-pět světů 1.–5. třídy, 126 misí a 104 dovedností CZ/SK, předčítání
-hlasem zařízení a veřejná data. Na GitHub mainu je 0.4.0
-(commit b9d818aa); bloky 2–5 (0.4.1–0.7.0) čekají lokálně na Jiřího
-schválení pushe. Nic z 0.7.0 není nasazené na server ani vydané.
+Stav: verze 0.8.0 (17. 12. 2026) — pět světů 1.–5. třídy, 126 misí
+a 104 dovedností CZ/SK, předčítání hlasem zařízení a veřejná data.
+Každý svět má grafickou scénu jako jeden obrázek; prvky scény se
+mění ve 4 stupních podle hotových misí a pokrok se nikdy neztratí.
+Na server není 0.8.0 nasazená ani veřejně vydaná.
 Stavový řádek Androidu tmavší šedý (#3F454A) se světlými ikonami,
 obsah odsazený pod něj (společný vzhled aplikací se Samem).
 

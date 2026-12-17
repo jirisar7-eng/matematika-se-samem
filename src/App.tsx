@@ -157,6 +157,7 @@ export default function App() {
     obsah = <MiseObal tokeny={tokeny} jazyk={jazyk} svetId={otevrenySvet}
       zvuk={zvuk} predcitaniPovoleno={stav.nastaveni.predcitani}
       zaznamyDovednosti={zaznamyDovednosti}
+      odmeny={stav.sbirka[profil?.id ?? ''] ?? []}
       pocatecniMiseId={pocatecniMiseId}
       onPokus={zaznamenPokus} onDokonceni={dokonciMisi}
       onUkoncit={() => { setOtevrenySvet(null); setPocatecniMiseId(null); }} />;
