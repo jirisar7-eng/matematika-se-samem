@@ -245,9 +245,11 @@ function Souradnice(props: {
   );
 }
 
-function Kruh(props: { polomer: number; druh: 'kruh' | 'kruznice'; tokeny: Tokeny }) {
+function Kruh(props: {
+  polomer: number; druh: 'kruh' | 'kruznice'; skrytPopisek?: boolean; tokeny: Tokeny;
+}) {
   const prumerPx = 190;
-  const { polomer, druh, tokeny } = props;
+  const { polomer, druh, skrytPopisek, tokeny } = props;
   return (
     <View style={{ alignSelf: 'center', width: prumerPx + 40, height: prumerPx + 16 }}>
       <View style={{
@@ -264,10 +266,11 @@ function Kruh(props: { polomer: number; druh: 'kruh' | 'kruznice'; tokeny: Token
         position: 'absolute', left: 20 + prumerPx / 2 - 9, top: 8 + prumerPx / 2 - 9,
         width: 18, height: 18, borderRadius: 9, backgroundColor: tokeny.text,
       }} />
+      {/* Hledany polomer bez popisku hodnoty, jen otaznik. */}
       <Text style={{
         position: 'absolute', left: 20 + prumerPx / 2 + 8, top: 8 + prumerPx / 2 - 34,
         fontSize: 20, fontWeight: '800', color: MODRA,
-      }}>{polomer} cm</Text>
+      }}>{skrytPopisek ? '? cm' : `${polomer} cm`}</Text>
     </View>
   );
 }
@@ -376,7 +379,10 @@ export function VizualKuchyne(props: { tokeny: Tokeny; vizual: Vizual }): React.
           x={vizual.x} y={vizual.y} tokeny={tokeny} />
       );
     case 'kruh':
-      return <Kruh polomer={vizual.polomer} druh={vizual.druh} tokeny={tokeny} />;
+      return (
+        <Kruh polomer={vizual.polomer} druh={vizual.druh}
+          skrytPopisek={vizual.skrytPopisek} tokeny={tokeny} />
+      );
     case 'kvadrSit':
       return <KvadrSit a={vizual.a} b={vizual.b} c={vizual.c} tokeny={tokeny} />;
     case 'trojuhelnikUhly':

@@ -64,7 +64,14 @@ function Stovky(props: {
 }
 
 function Pisemne(props: { a: number; b: number; operace: 'plus' | 'minus'; tokeny: Tokeny }) {
-  const sirka = Math.max(String(props.a).length, String(props.b).length);
+  // Policka '?' podle delky vysledku: pri prenosu je vysledek
+  // o cislici delsi nez delsi scitanec (napr. 95 + 7 = 102),
+  // pri odcitani muze byt kratsi. Sirka sloupcu pokryje vse.
+  const vysledek = props.operace === 'plus' ? props.a + props.b : props.a - props.b;
+  const delkaVysledku = String(Math.abs(vysledek)).length;
+  const sirka = Math.max(
+    String(props.a).length, String(props.b).length, delkaVysledku,
+  );
   const bunka = sirka > 5 ? 38 : sirka > 4 ? 42 : 44;
   const pismo = sirka > 4 ? 27 : 34;
   const radek = (cislo: number, znamenko: string) => (
@@ -94,7 +101,10 @@ function Pisemne(props: { a: number; b: number; operace: 'plus' | 'minus'; token
       </View>
       <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
         <View style={{ width: 34 }} />
-        {Array.from({ length: sirka }, (_, i) => (
+        {Array.from({ length: sirka - delkaVysledku }, (_, i) => (
+          <View key={`mezera-${i}`} style={{ width: bunka, height: 56 }} />
+        ))}
+        {Array.from({ length: delkaVysledku }, (_, i) => (
           <View key={i} style={{
             width: bunka, height: 56, borderRadius: 8, alignItems: 'center', justifyContent: 'center',
             borderWidth: 2, borderStyle: 'dashed', borderColor: FIALOVA,

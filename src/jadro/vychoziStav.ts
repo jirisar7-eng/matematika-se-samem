@@ -27,5 +27,7 @@ export function vychoziStav(): StavAplikace {
     pinOchrana: { ...VYCHOZI_OCHRANA_PINU },
     propojeniMiniher: false,
     odemceni: {},
+    synthesisMapovani: {},
+    synthesisZarizeniId: '',
   };
 }

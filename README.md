@@ -15,6 +15,51 @@ Součást rodiny aplikací se Samem (Bezpečně se Samem, Samovy minihry) se spo
 
 ## Stav
 
+Verze 0.9.2 (18. 12. 2026, lokálně nad 0.9.1, bez pushe
+a nasazení): Účet rodiče (Synthesis ID) srovnaný podle
+společného kontraktu projektů se Samem z 18. 12. 2026. Bez PINu
+stav bez e-mailu, přihlášení, „Zapomněl/a jsem heslo“, popis
+obnovy PINu a věta o registraci podle přepínače serveru
+(„Registrace zatím není otevřená.“). Za PINem v pořadí
+kontraktu: ověřený e-mail ✓ / neověřený s posláním ověření
+znovu, souhlasy (sdílené profily, synchronizace Matematiky,
+propojení projektů), sdílené profily s prázdným stavem,
+synchronizace s lidskými důvody místo surových kódů,
+přihlášená zařízení, odhlásit ostatní zařízení a odhlásit
+všude s heslem, změna hesla (aspoň 12 znaků, ostatní zařízení
+se odhlásí), data účtu — „Stáhnout export účtu bez údajů
+Bezpečně se Samem (JSON)“ přes v1 (údaje Sama se do Matematiky
+nikdy nepřenášejí, úplný export je v Samovi) a „Smazat celý
+účet“ přes v1 s heslem a opsaným e-mailem včetně varování pro
+jediného správce organizace (Jiří 18. 12. 2026 schválil
+smazání celého účtu ve všech třech aplikacích) — a odhlásit se
+na konci. Obnova zapomenutého PINu nově čerstvým přihlášením
+e-mailem a heslem, uložená session nestačí; zámek účtu ukazuje
+dobu čekání. Stavy načítání, offline a vypršelé přihlášení
+mají vlastní text a nesplývají s nepřihlášením. Texty CZ+SK.
+Testy 191/191, typecheck bez chyb. Backendový endpoint
+POST /api/v1/id/account/delete je podmínka smazání z této
+verze; bez něj server smazání odmítne a účet zůstane.
+
+Verze 0.9.1 (18. 12. 2026, lokálně nad drženou 0.9.0, bez pushe
+a nasazení): rodičovská sekce srovnaná podle jednotného návrhu
+projektů se Samem — rozcestník s vyhledáváním v pěti kategoriích
+(Dítě a učení, Nastavení, Účet a propojení, Zabezpečení a data,
+Aplikace), jedno téma na stránku, zpět na rozcestník. Za PINem jen
+chráněné věci: profily dětí (přidat/přepnout/smazat), souhlasy
+a synchronizace Účtu rodiče (Synthesis ID), klíč pracovního listu,
+záloha a obnova, změna PINu a mazání všech dat s potvrzením.
+Instalace aktualizace je bez PINu (Jiří 18. 12. 2026), stažený
+soubor se dál ověřuje SHA-256 a instalaci potvrzuje systém.
+Přidaný kontakt a O aplikaci s verzí, opravené texty CZ/SK
+o PINu u zálohy a klíče listu. Jiří 18. 12. 2026 07:12 rozhodl
+P1 z nočního auditu: obnova zapomenutého PINu jen po přihlášení
+přes Účet rodiče (Synthesis ID), účet se ověří na serveru a teprve
+pak jde nastavit nový PIN; podržení 5 s bez ověření je odstraněné.
+Bez účtu PIN obnovit nelze (registrace zatím není otevřená),
+chráněné nastavení zůstane zamčené a aplikace to pravdivě říká
+CZ/SK. Testy 178/178, typecheck bez chyb.
+
 Verze 0.1.0 (16. 12. 2026): základ aplikace je postavený — design systém,
 obrazovky (první spuštění, Domů, Mapa světů, Moje sbírka, obal mise,
 Pro rodiče za PINem, Nastavení), jádro (profily, dovednosti, adaptace,
@@ -115,7 +160,7 @@ React Native Web 0.21.4). Nové balíčky oproti původnímu základu:
 - `npm run web` — vývojový web (Expo)
 - `npx expo export --platform web` — statický webový export do `dist/`
   (generovaný výstup, není v Gitu)
-- `npm test` — 95/95 testů logiky vč. variací misí všech pěti světů CZ/SK, veřejných dat a přepínačů zvuku (ověřeno 17. 12. 2026)
+- `npm test` — 172/172 testů logiky vč. variací misí všech pěti světů CZ/SK, veřejných dat, přepínačů zvuku a PIN bran rodičovské sekce (ověřeno 18. 12. 2026)
 - `npm run typecheck` — `tsc --noEmit` bez chyb (ověřeno 16. 12. 2026)
 
 Stav aplikace se ukládá perzistentně (AsyncStorage; na webu
@@ -145,7 +190,7 @@ na zařízení zatím neověřené, není to veřejné vydání.
 - `src/lokalizace/`, `src/zvuk/`, `src/data/`, `assets/` — texty CZ/SK, zvuk a předčítání, veřejná data (počasí, kurz), obrázky
 - `src/svety/` — herní světy podle ročníku, každý zvlášť
 - `src/mise/` — typy misí a herní mechaniky, každý zvlášť
-- `src/rodice/` — rodičovská část za PINem
+- `src/rodice/` — logika rodičovské sekce (přehled, nápověda, pracovní list); obrazovka `Rodice.tsx` je rozcestník v pěti kategoriích, za PINem jen chráněné věci
 - `src/licence-control/` — licence, přepínače a Synthesis Control
 - `obsah/` — texty a šablony úloh česky a slovensky, oddělené od kódu
 - `web/`, `android/` — poznámky k obalům (Expo generuje obojí ze společného zdroje)

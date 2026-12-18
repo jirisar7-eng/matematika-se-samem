@@ -8,6 +8,11 @@ export interface Profil {
   id: string;
   jmeno: string;
   rocnik: Rocnik;
+  // Vsechny svety jsou diteti pristupne bez PINu (Jiri 17. 12. 2026);
+  // rodic muze dobrovolne zapnout omezeni jen na vlastni rocnik.
+  // Vychozi (undefined/false) = bez omezeni. Stare pole vsechnySvety
+  // se ignoruje, aby se drivejsi vychozi omezeni nezachovalo.
+  jenVlastniRocnik?: boolean;
   vytvoreno: string;
 }
 
@@ -49,6 +54,8 @@ export interface UdalostOdemceni {
   minihraKlic: string;
   vytvoreno: string;
   odeslano: boolean;
+  // Duvod odmitnuti serverem (faze 5), jen na zarizeni k vyreseni.
+  odmitnuti?: string;
 }
 
 export interface PinZaznam {
@@ -69,4 +76,8 @@ export interface StavAplikace {
   // Propojeni pres ucet: rodicovsky prepinac a offline fronta odemceni.
   propojeniMiniher: boolean;
   odemceni: Record<string, UdalostOdemceni[]>;
+  // Synthesis ID: mapovani lokalni profil -> sdilene jadro a id zarizeni.
+  // Token sem nikdy nepatri (SecureStore), mapovani se nezalohuje.
+  synthesisMapovani: Record<string, string>;
+  synthesisZarizeniId: string;
 }

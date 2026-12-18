@@ -7,11 +7,11 @@ export interface Zaloha {
   format: 'matematika-se-samem-zaloha';
   verze: 1;
   exportovano: string;
-  data: Omit<StavAplikace, 'pin' | 'pinOchrana'>;
+  data: Omit<StavAplikace, 'pin' | 'pinOchrana' | 'synthesisMapovani' | 'synthesisZarizeniId'>;
 }
 
 export function vytvorZalohu(stav: StavAplikace, ted: Date = new Date()): Zaloha {
-  const { pin: _pin, pinOchrana: _ochrana, ...bezPinu } = stav;
+  const { pin: _pin, pinOchrana: _ochrana, synthesisMapovani: _mapovani, synthesisZarizeniId: _zarizeni, ...bezPinu } = stav;
   return { format: 'matematika-se-samem-zaloha', verze: 1, exportovano: ted.toISOString(), data: bezPinu };
 }
 
@@ -56,7 +56,7 @@ export function obnovZeZalohy(text: string, soucasny: StavAplikace): StavAplikac
   }
   // PIN a ochrana ze zalohy se zahodi jeste pred migraci a prvni
   // spusteni se ze zalohy nikdy neprebira.
-  const { pin: _ciziPin, pinOchrana: _ciziOchrana, ...bezPinu } = data;
+  const { pin: _ciziPin, pinOchrana: _ciziOchrana, synthesisMapovani: _ciziMapovani, synthesisZarizeniId: _ciziZarizeni, ...bezPinu } = data;
   const obnoveny = migruj({
     ...bezPinu, pin: soucasny.pin, prvniSpusteniHotovo: true,
   });
@@ -65,5 +65,7 @@ export function obnovZeZalohy(text: string, soucasny: StavAplikace): StavAplikac
     prvniSpusteniHotovo: soucasny.pin !== null,
     pin: soucasny.pin,
     pinOchrana: soucasny.pinOchrana,
+    synthesisMapovani: soucasny.synthesisMapovani,
+    synthesisZarizeniId: soucasny.synthesisZarizeniId,
   };
 }

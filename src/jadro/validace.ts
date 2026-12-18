@@ -39,6 +39,7 @@ export function overProfil(v: unknown): Profil | null {
     id: v.id,
     jmeno: v.jmeno.trim().slice(0, LIMITY_VALIDACE.maxDelkaJmena),
     rocnik: v.rocnik as Profil['rocnik'],
+    jenVlastniRocnik: v.jenVlastniRocnik === true,
     vytvoreno: typeof v.vytvoreno === 'string' ? v.vytvoreno.slice(0, 40) : '',
   };
 }
@@ -144,9 +145,26 @@ export function overOdemceni(v: unknown): StavAplikace['odemceni'] {
         prvekId: jeKratkyRetezec(u.prvekId) ? u.prvekId : null,
         minihraKlic: u.minihraKlic,
         vytvoreno: typeof u.vytvoreno === 'string' ? u.vytvoreno.slice(0, 40) : '',
-        odeslano: u.odeslano === true });
+        odeslano: u.odeslano === true,
+        ...(jeKratkyRetezec(u.odmitnuti) ? { odmitnuti: u.odmitnuti } : {}) });
     }
     vysledek[profilId] = ciste;
+  }
+  return vysledek;
+}
+
+const SDILENY_PROFIL_RE = /^SYN-SAM-PROFILE-[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+
+// Mapovani na sdilene jadro: jen platna SYN-SAM-PROFILE id, bez duplicit.
+export function overSynthesisMapovani(v: unknown): Record<string, string> {
+  if (!jeObjekt(v)) return {};
+  const vysledek: Record<string, string> = {};
+  const pouzita = new Set<string>();
+  for (const [lokalniId, sdileneId] of Object.entries(v)) {
+    if (!jeKratkyRetezec(lokalniId) || typeof sdileneId !== 'string') continue;
+    if (!SDILENY_PROFIL_RE.test(sdileneId) || pouzita.has(sdileneId)) continue;
+    pouzita.add(sdileneId);
+    vysledek[lokalniId] = sdileneId;
   }
   return vysledek;
 }

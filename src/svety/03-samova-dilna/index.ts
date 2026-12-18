@@ -1,7 +1,9 @@
 import {
   registrujDovednost, registrujMisi, type MiseDefinice,
 } from '../../mise/typy.ts';
+import { prirazDovednosti, svetIdProPoradi } from '../svety.ts';
 import { DOVEDNOSTI_DILNY } from './dovednosti.ts';
+import { MISE_DILNY_DOPLNENI } from './mise-doplneni.ts';
 import { miseNavratDoMestecka } from './mise-01-navrat-do-mestecka.ts';
 import { misePocitaniDoSta } from './mise-02-pocitani-do-sta.ts';
 import { misePenizeVDilne } from './mise-03-penize-v-dilne.ts';
@@ -32,6 +34,7 @@ import { miseZlomkyVDilne } from './mise-27-zlomky-v-dilne.ts';
 import { miseObvodAPlocha } from './mise-28-obvod-a-plocha.ts';
 import { miseTelesaASit } from './mise-29-telesa-a-sit.ts';
 import { miseVelkaZakazka } from './mise-30-velka-zakazka.ts';
+import { misePlusMinus } from '../../mise/plus-minus.ts';
 
 // Svet 3. tridy: 30 misi Samovy dilny. Razeni podle nahradniho zdroje
 // Matyskova matematika 7. dil (opakovani do 100 -> penize a pisemne
@@ -42,7 +45,11 @@ import { miseVelkaZakazka } from './mise-30-velka-zakazka.ts';
 // samostatna linie (obvod, plocha, telesa, ctvercova sit). Didaktis
 // Matematika pro zivot 3 je hlavni inspirace principu, ale razani
 // jejich kapitol neni verejne overene (NOT_VERIFIED, kapitola 02).
+// Poradi podle uciva celeho skolniho roku (audit pokryti 17. 12. 2026);
+// doplnene mise jsou zarazene tematicky, poradi se prepocita zde,
+// id a odmeny zustavaji stabilni.
 export const MISE_DILNY: MiseDefinice[] = [
+
   miseNavratDoMestecka,
   misePocitaniDoSta,
   misePenizeVDilne,
@@ -59,12 +66,14 @@ export const MISE_DILNY: MiseDefinice[] = [
   miseHodinyAKalendar,
   miseZkouskaSpravnosti,
   miseCislaDoTisice,
+  MISE_DILNY_DOPLNENI[0],
   misePorovnavaniARady,
   miseZaokrouhlovaniVDilne,
   misePocitaniDoTisice,
   misePisemneDoTisice,
   miseDruhaPolice,
   miseNasobeniRozkladem,
+  MISE_DILNY_DOPLNENI[1],
   miseDeleniRozkladem,
   miseDeleniSeZbytkem,
   miseJednotkyDelky,
@@ -72,11 +81,13 @@ export const MISE_DILNY: MiseDefinice[] = [
   miseZlomkyVDilne,
   miseObvodAPlocha,
   miseTelesaASit,
+  MISE_DILNY_DOPLNENI[2],
   miseVelkaZakazka,
-];
+  misePlusMinus(3, ['dilna-pocitani-1000', 'dilna-zavorky']),
+].map((mise, i) => ({ ...mise, poradi: 200 + i + 1, svetId: svetIdProPoradi(3, i + 1) }));
 
 export function registrujDilnu(): void {
-  for (const dovednost of DOVEDNOSTI_DILNY) registrujDovednost(dovednost);
+  for (const dovednost of prirazDovednosti(DOVEDNOSTI_DILNY, MISE_DILNY)) registrujDovednost(dovednost);
   for (const mise of MISE_DILNY) registrujMisi(mise);
 }
 

@@ -1,7 +1,9 @@
 import {
   registrujDovednost, registrujMisi, type MiseDefinice,
 } from '../../mise/typy.ts';
+import { prirazDovednosti, svetIdProPoradi } from '../svety.ts';
 import { DOVEDNOSTI_KUCHYNE } from './dovednosti.ts';
+import { MISE_KUCHYNE_DOPLNENI } from './mise-doplneni.ts';
 import { miseNavratZVypravy } from './mise-01-navrat-z-vypravy.ts';
 import { miseVahaVKuchyni } from './mise-02-vaha-v-kuchyni.ts';
 import { miseSetinyNaOdmerce } from './mise-03-setiny-na-odmerce.ts';
@@ -32,6 +34,7 @@ import { miseKurzEura } from './mise-27-kurz-eura.ts';
 import { miseSlovniReceptu } from './mise-28-slovni-ulohy-receptu.ts';
 import { miseDruhaHostina } from './mise-29-druha-hostina.ts';
 import { miseVelkaHostina } from './mise-30-velka-hostina.ts';
+import { misePlusMinus } from '../../mise/plus-minus.ts';
 
 // Svet 5. tridy: 30 misi Samovy kuchyne a laboratore. Razeni:
 // opakovani, desetinna cisla (cteni, porovnani, scitani a odcitani,
@@ -45,7 +48,11 @@ import { miseVelkaHostina } from './mise-30-velka-hostina.ts';
 // zivot 5 neexistuje (kapitola 02 v Notionu), proto RVP ZV uzlovy
 // bod konce 5. rocniku a nahradni zdroj Matyskova matematika
 // 5. rocnik; SK podle 2. cyklu, eura a centy.
+// Poradi podle uciva celeho skolniho roku (audit pokryti 17. 12. 2026);
+// doplnene mise jsou zarazene tematicky, poradi se prepocita zde,
+// id a odmeny zustavaji stabilni.
 export const MISE_KUCHYNE: MiseDefinice[] = [
+
   miseNavratZVypravy,
   miseVahaVKuchyni,
   miseSetinyNaOdmerce,
@@ -53,10 +60,12 @@ export const MISE_KUCHYNE: MiseDefinice[] = [
   misePridavameSuroviny,
   miseUbirameZMisy,
   miseDesetkratVic,
+  MISE_KUCHYNE_DOPLNENI[4],
   misePrvniHostina,
   miseKolacNaDilky,
   miseKolikKolaceZbylo,
   miseCastZKosiku,
+  MISE_KUCHYNE_DOPLNENI[1],
   miseZlomkyADesetinne,
   miseBalicky,
   miseZbytekVKrabici,
@@ -65,21 +74,26 @@ export const MISE_KUCHYNE: MiseDefinice[] = [
   miseTabulkaReceptu,
   miseGrafy,
   misePrumernaPorce,
+  MISE_KUCHYNE_DOPLNENI[0],
   miseTrojuhelnikoveUbrousky,
   miseKruhAKruznice,
   miseSouradnice,
+  MISE_KUCHYNE_DOPLNENI[5],
   miseKrabiceNaKolace,
   miseJednotkyVReceptu,
   miseRozpocet,
+  MISE_KUCHYNE_DOPLNENI[3],
   miseCenyASlevy,
   miseKurzEura,
+  MISE_KUCHYNE_DOPLNENI[2],
   miseSlovniReceptu,
   miseDruhaHostina,
   miseVelkaHostina,
-];
+  misePlusMinus(5, ['kuchyne-velka-pocitani', 'kuchyne-finance-rozpocet']),
+].map((mise, i) => ({ ...mise, poradi: 400 + i + 1, svetId: svetIdProPoradi(5, i + 1) }));
 
 export function registrujKuchyni(): void {
-  for (const dovednost of DOVEDNOSTI_KUCHYNE) registrujDovednost(dovednost);
+  for (const dovednost of prirazDovednosti(DOVEDNOSTI_KUCHYNE, MISE_KUCHYNE)) registrujDovednost(dovednost);
   for (const mise of MISE_KUCHYNE) registrujMisi(mise);
 }
 

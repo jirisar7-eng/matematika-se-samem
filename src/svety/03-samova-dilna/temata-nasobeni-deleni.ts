@@ -170,10 +170,20 @@ export function zlomekZapis(nahoda: Nahoda, miseId: string): Uloha {
     { id: `zlomek-${a}-${b + 1}`, textKlic: 'moznost.zlomek', parametry: { a, b: b + 1 } },
     { id: `zlomek-${a + 1}-${b}`, textKlic: 'moznost.zlomek', parametry: { a: a + 1, b } },
   ];
-  return vyber(nahoda, Z(miseId, 'dilna-zlomky',
+  const uloha = vyber(nahoda, Z(miseId, 'dilna-zlomky',
     'zadani.zlomek.zapis', 'zlomek', 'vysvetleni.zlomek.zapis'),
   { a, b, vysledek: a }, { typ: 'cast', celkem: b, zvyrazneno: a },
   { operace: 'cast', a, b, vysledek: a }, moznosti, `zlomek-${a}-${b}`);
+  // Napoveda 3 nesmi rict jen citatele ("odpoved je 2" u 2/5,
+  // audit 17. 12. 2026): sdilena napoveda.zlomek.3 patri
+  // ciselnym uloham, zapis ma vlastni s celym zlomkem.
+  return {
+    ...uloha,
+    napovedyKlice: [
+      uloha.napovedyKlice[0], uloha.napovedyKlice[1],
+      'napoveda.zlomek.zapis3',
+    ],
+  };
 }
 
 export function zlomekZMnozstvi(nahoda: Nahoda, miseId: string): Uloha {

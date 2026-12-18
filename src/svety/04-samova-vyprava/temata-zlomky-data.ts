@@ -350,7 +350,8 @@ export function teplotaUloha(
     return vyber(nahoda, Z(miseId, 'vyprava-zaporna',
       'zadani.v4.teplota.cteni', 'teplota', 'vysvetleni.v4.teplota.cteni'),
     { a: teplota, vysledek: teplota },
-    { typ: 'teplomer', teplota, min: -14, max: 16 },
+    // Cteni teplomeru: cislo u teplomeru by prozradilo odpoved.
+    { typ: 'teplomer', teplota, min: -14, max: 16, skrytPopisek: true },
     { operace: 'zaporne', a: teplota, b: 0, vysledek: teplota },
     cislaMoznosti(nahoda, teplota, [-teplota, teplota + 2, teplota - 2]),
     `cislo-${teplota}`);
@@ -360,10 +361,14 @@ export function teplotaUloha(
     let b = nahoda.cele(-15, 10);
     if (a === b) b += 3;
     const vysledek = Math.min(a, b);
+    // Rozsah osy musi pokryt obe oznacene hodnoty (b muze byt
+    // po dorovnani a === b az 13, pevne max 12 nestacilo).
+    const osaMin = Math.min(-16, Math.floor(Math.min(a, b) / 2) * 2);
+    const osaMax = Math.max(12, Math.ceil(Math.max(a, b) / 2) * 2);
     return vyber(nahoda, Z(miseId, 'vyprava-zaporna',
       'zadani.v4.teplota.nizsi', 'teplota', 'vysvetleni.v4.teplota.nizsi'),
     { a, b, vysledek },
-    { typ: 'osa', min: -16, max: 12, krok: 2, oznacene: [a, b] },
+    { typ: 'osa', min: osaMin, max: osaMax, krok: 2, oznacene: [a, b] },
     { operace: 'zaporne', a, b, vysledek },
     cislaMoznosti(nahoda, vysledek, [Math.max(a, b), vysledek - 2, vysledek + 2]),
     `cislo-${vysledek}`);
@@ -402,7 +407,8 @@ export function ulohyZPocasi(pocasi: Pocasi): Array<{ min: number; max: number; 
 export function penizeUloha(
   nahoda: Nahoda, miseId: string, jazyk: Jazyk, varianta: number,
 ): Uloha {
-  const sk = jazyk === 'sk';
+  // Jazyk meni jen texty (CZ koruny / SK centy), ne cisla.
+  void jazyk;
   if (varianta % 4 === 0) {
     // Prevod: CZ stokoruny -> koruny, SK eura -> centy.
     const a = nahoda.cele(2, 90);
@@ -414,8 +420,9 @@ export function penizeUloha(
     [a * 10, vysledek + 100]);
   }
   if (varianta % 4 === 1) {
-    // Soucet minci: SK centy do 50, CZ koruny vcetne 100/200.
-    const hodnoty = sk ? [1, 2, 5, 10, 20, 50] : [1, 2, 5, 10, 20, 50, 100, 200];
+    // Soucet minci: jen skutecne mince (CZ 1-50 Kc, SK 1-50
+    // centu); 100/200 Kc ani 100/200 centu mince nejsou.
+    const hodnoty = [1, 2, 5, 10, 20, 50];
     const mince = [0, 1, 2, 3].map(() => nahoda.vyber(hodnoty));
     const vysledek = mince.reduce((s, x) => s + x, 0);
     return cislo(nahoda, Z(miseId, 'vyprava-penize',

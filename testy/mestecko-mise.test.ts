@@ -1,3 +1,4 @@
+import { maTextMise, textMise } from '../src/svety/texty.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cs, sk, t } from '../src/lokalizace/index.ts';
@@ -154,18 +155,18 @@ function overUlohu(uloha: Uloha): void {
 
   // Texty CZ i SK existují a parametry se dosadí beze zbytku.
   for (const klic of [uloha.zadaniKlic, ...uloha.napovedyKlice, uloha.vysvetleniKlic]) {
-    assert.ok(maTextMestecka(klic), `klíč ${klic} v CZ i SK`);
+    assert.ok((maTextMestecka(klic) || maTextMise(klic)), `klíč ${klic} v CZ i SK`);
     for (const jazyk of ['cs', 'sk'] as const) {
-      const text = textMestecka(jazyk, klic, uloha.parametry);
+      const text = textMise(jazyk, klic, uloha.parametry);
       assert.ok(!text.includes('{'), `${jazyk} ${klic}: ${text}`);
       assert.notEqual(text, klic);
     }
   }
   for (const moznost of uloha.moznosti) {
     if (moznost.textKlic) {
-      assert.ok(maTextMestecka(moznost.textKlic), moznost.textKlic);
+      assert.ok((maTextMestecka(moznost.textKlic) || maTextMise(moznost.textKlic)), moznost.textKlic);
       for (const jazyk of ['cs', 'sk'] as const) {
-        const text = textMestecka(jazyk, moznost.textKlic, moznost.parametry);
+        const text = textMise(jazyk, moznost.textKlic, moznost.parametry);
         assert.ok(!text.includes('{'), `${jazyk} ${moznost.textKlic}: ${text}`);
       }
     }
@@ -173,32 +174,33 @@ function overUlohu(uloha: Uloha): void {
   assert.equal(uloha.napovedyKlice.length, 3);
 }
 
-test('registr městečka: 27 misí a 21 dovedností v pořadí učiva', () => {
+test('registr městečka: 31 misí a 23 dovedností v pořadí učiva', () => {
   const mise = miseProSvet('mestecko-obchod');
-  assert.equal(mise.length, 27);
+  assert.equal(mise.length, 31);
   assert.deepEqual(mise.map((m) => m.poradi),
-    Array.from({ length: 27 }, (_, i) => 101 + i));
+    Array.from({ length: 31 }, (_, i) => 101 + i));
   assert.deepEqual(mise.map((m) => m.id), [
     'navrat-do-lesa', 'pres-desitku-tam', 'pres-desitku-zpet',
     'stavby-z-krychli', 'zavorky-v-obchode', 'samuv-den-v-mestecku',
     'cary-primka-a-bod', 'ulice-sta-cisel', 'zaokrouhlovani-na-desitky',
     'desitky-v-obchode', 'trh-v-mestecku', 'hodiny-na-vezi',
     'usecky-a-mereni', 'cesta-ctvercovou-siti', 'den-v-mestecku',
-    'do-sta-bez-prechodu', 'dvojciferna-cisla', 'mince-v-obchode',
+    'do-sta-bez-prechodu', 'dvojciferna-cisla', 'pres-desitku-do-sta-tam',
+    'pres-desitku-do-sta-zpet', 'pisemne-pod-sebou', 'mince-v-obchode',
     'nakupni-den', 'jehlan-a-kuzel', 'matematicke-zebry',
     'oslava-mestecka', 'rady-dvojky-a-trojky', 'jedna-a-nula',
-    'ctyrky-petky-desitky', 'velke-rady', 'samuv-obchod',
+    'ctyrky-petky-desitky', 'velke-rady', 'samuv-obchod', 'plus-minus-2',
   ]);
   const dovednosti = vsechnyDovednosti()
-    .filter((d) => d.svetId === 'mestecko-obchod');
-  assert.equal(dovednosti.length, 21);
+    .filter((d) => d.rocnik === 2);
+  assert.equal(dovednosti.length, 23);
   const dovednostIds = new Set(dovednosti.map((d) => d.id));
   for (const m of mise) {
     assert.ok(m.pocetKroku >= 4 && m.pocetKroku <= 7);
     assert.ok(m.pocetVariaci >= 30, `${m.id} má desítky variací`);
     for (const id of m.dovednostIds) assert.ok(dovednostIds.has(id), id);
     for (const klic of [m.nazevKlic, m.pribehKlic, m.cilKlic]) {
-      assert.ok(maTextMestecka(klic), klic);
+      assert.ok((maTextMestecka(klic) || maTextMise(klic)), klic);
     }
   }
   for (const d of dovednosti) {
@@ -211,7 +213,7 @@ test('registr městečka: 27 misí a 21 dovedností v pořadí učiva', () => {
   assert.match(t('sk', 'dovednostMince'), /eurá a centy/);
 });
 
-test('všechny variace (200 seedů × 27 misí) mají ověřenou odpověď a počet', () => {
+test('všechny variace (200 seedů × 31 misí) mají ověřenou odpověď a počet', () => {
   for (const mise of miseProSvet('mestecko-obchod')) {
     for (let seed = 0; seed < 200; seed++) {
       const ulohy = mise.generuj(seed);
@@ -301,8 +303,8 @@ test('lokalizace městečka: shoda klíčů CZ/SK, měna a terminologie', () => 
   const csTexty = Object.values(textyMesteckoCs).join(' ');
   assert.match(csTexty, /Kč/);
   assert.doesNotMatch(csTexty, /centov/);
-  assert.equal(textMestecka('cs', 'moznost.castka', { castka: 50 }), '50 Kč');
-  assert.equal(textMestecka('sk', 'moznost.castka', { castka: 50 }), '50 centov');
+  assert.equal(textMise('cs', 'moznost.castka', { castka: 50 }), '50 Kč');
+  assert.equal(textMise('sk', 'moznost.castka', { castka: 50 }), '50 centov');
 });
 
 test('adaptace: doporučená mise městečka začíná opakováním', () => {
@@ -315,7 +317,7 @@ test('nápověda u mincí nevyjmenovává hodnoty, které v úloze nemusí být'
   // postup, ne hodnoty mincí konkrétní varianty.
   for (const jazyk of ['cs', 'sk'] as const) {
     for (const klic of ['napoveda.mince.1', 'napoveda.mince.2'] as const) {
-      assert.doesNotMatch(textMestecka(jazyk, klic),
+      assert.doesNotMatch(textMise(jazyk, klic),
         /padesát|dvacet|deset|päťdesiat|dvadsať|desať/);
     }
   }

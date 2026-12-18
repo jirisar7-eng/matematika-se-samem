@@ -1,4 +1,5 @@
 import { KONFIGURACE_LICENCE, type StavLicence } from './typy.ts';
+import { svetPodleId } from '../svety/svety.ts';
 
 export type HodnoceniLicence = 'aktivni' | 'offline-grace' | 'expirovana' | 'neaktivni';
 
@@ -17,7 +18,10 @@ export function vyhodnotLicenci(
 // Prepinac vynuceny v aplikaci: explicitni false znamena zakazano,
 // chybejici hodnota znamena povoleno (licence nikdy neblokuje uceni uprostred mise).
 export function jeSvetPovoleny(licence: StavLicence, svetId: string): boolean {
-  return licence.prepinace.svety[svetId] !== false;
+  // Prepinac puvodniho sveta rocniku plati i pro jeho dilci svety.
+  const scenaId = svetPodleId(svetId)?.scenaId;
+  return licence.prepinace.svety[svetId] !== false
+    && (!scenaId || licence.prepinace.svety[scenaId] !== false);
 }
 
 export function jeFunkcePovolena(licence: StavLicence, funkceId: string): boolean {

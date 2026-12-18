@@ -40,9 +40,9 @@ test('prehled dovednosti je v slovech, bez surovych dat a ID', () => {
   // Stavy maji srozumitelne CZ i SK zneni.
   assert.equal(t('cs', 'stavJista'), 'jistá');
   assert.equal(t('sk', 'stavJista'), 'istá');
-  // Do rocniku ditete: prvnak vidi jen Samuv les.
+  // Do rocniku ditete: prvnak ma tri svety lesa.
   const prvni = prehledDovednosti({}, 1);
-  assert.deepEqual(prvni.map((s) => s.svetId), ['samuv-les']);
+  assert.deepEqual(prvni.map((s) => s.svetId), ['les-mytina', 'les-spizirna', 'les-chaloupka']);
 });
 
 test('napoveda pro rodice ma temata v CZ i SK', () => {
@@ -57,18 +57,18 @@ test('napoveda pro rodice ma temata v CZ i SK', () => {
 test('sbirka: nalepky s nazvy misi, cast mapy po celem svete', () => {
   const mise = miseProSvet('samuv-les');
   let stav = vychoziStav();
-  for (const m of mise) stav = odmenyZaMisi(stav, 'p1', m, mise);
+  for (const m of mise) stav = odmenyZaMisi(stav, 'p1', m, miseProSvet(m.svetId));
   const odmeny = stav.sbirka.p1;
   assert.equal(odmeny.filter((o) => o.druh === 'nalepka').length, mise.length);
-  assert.equal(odmeny.filter((o) => o.druh === 'cast-mapy').length, 1);
+  assert.equal(odmeny.filter((o) => o.druh === 'cast-mapy').length, 3);
   const polozky = polozkySbirky(odmeny);
   assert.ok(polozky.every((p) => p.miseNazevKlic || p.druh === 'cast-mapy'));
-  const mapa = postupMap(odmeny).find((m) => m.svetId === 'samuv-les');
+  const mapa = postupMap(odmeny).find((m) => m.svetId === 'les-chaloupka');
   assert.deepEqual(
     { ziskane: mapa?.ziskane, celkem: mapa?.celkem, hotova: mapa?.hotova },
-    { ziskane: mise.length, celkem: mise.length, hotova: true });
+    { ziskane: 7, celkem: 7, hotova: true });
   // Opakovane dokonceni neprida duplikaty (zadna mena).
-  const znovu = odmenyZaMisi(stav, 'p1', mise[0], mise);
+  const znovu = odmenyZaMisi(stav, 'p1', mise[0], miseProSvet(mise[0].svetId));
   assert.equal(znovu.sbirka.p1.length, odmeny.length);
 });
 

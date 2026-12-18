@@ -89,7 +89,7 @@ export const PRVKY_DILNY: PrvekSceny[] = [
   {
     id: 'skrin-na-material',
     nazevKlic: 'prvekDilnaSkrinNaMaterial',
-    poradiMisi: [16, 17, 18],
+    poradiMisi: [16, 17, 18, 19],
     akcent: '#2FA08C',
     pozice: { x: 81, y: 77, sirka: 26 },
     obrazky: [
@@ -102,7 +102,7 @@ export const PRVKY_DILNY: PrvekSceny[] = [
   {
     id: 'dlouhy-ponk',
     nazevKlic: 'prvekDilnaDlouhyPonk',
-    poradiMisi: [19, 20, 21],
+    poradiMisi: [20, 21, 22],
     akcent: '#B7791F',
     pozice: { x: 23, y: 68, sirka: 23 },
     obrazky: [
@@ -115,7 +115,7 @@ export const PRVKY_DILNY: PrvekSceny[] = [
   {
     id: 'strojni-ponk',
     nazevKlic: 'prvekDilnaStrojniPonk',
-    poradiMisi: [22, 23, 24],
+    poradiMisi: [23, 24, 25, 26],
     akcent: '#3E6FA3',
     pozice: { x: 77, y: 68, sirka: 23 },
     obrazky: [
@@ -128,7 +128,7 @@ export const PRVKY_DILNY: PrvekSceny[] = [
   {
     id: 'merici-stul',
     nazevKlic: 'prvekDilnaMericiStul',
-    poradiMisi: [25, 26, 27],
+    poradiMisi: [27, 28, 29],
     akcent: '#D95F4B',
     pozice: { x: 32, y: 61, sirka: 20 },
     obrazky: [
@@ -141,7 +141,7 @@ export const PRVKY_DILNY: PrvekSceny[] = [
   {
     id: 'stul-na-zakazky',
     nazevKlic: 'prvekDilnaStulNaZakazky',
-    poradiMisi: [28, 29, 30],
+    poradiMisi: [30, 31, 32, 33, 34],
     akcent: '#D9A441',
     pozice: { x: 68, y: 61, sirka: 20 },
     obrazky: [

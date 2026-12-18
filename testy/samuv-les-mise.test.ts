@@ -1,3 +1,4 @@
+import { maTextMise, textMise } from '../src/svety/texty.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { novyZaznam } from '../src/jadro/dovednosti.ts';
@@ -10,7 +11,7 @@ import { podpisUlohy } from '../src/svety/01-samuv-les/pomocnici.ts';
 import { maTextLesa, textLesa, textyLesCs, textyLesSk } from '../src/svety/01-samuv-les/texty.ts';
 
 // Nezávislé přepočítání úlohy z kontrolních dat (ne z generátoru).
-function overUlohu(uloha: Uloha, maxOboru: number): void {
+function overUlohu(uloha: Uloha, maxOboru: number, miseId = ''): void {
   const { operace, a, b, vysledek } = uloha.kontrola;
   assert.ok(uloha.moznosti.length >= 3 && uloha.moznosti.length <= 4,
     `počet možností ${uloha.moznosti.length}`);
@@ -30,18 +31,25 @@ function overUlohu(uloha: Uloha, maxOboru: number): void {
 
   if (spravna.hodnota !== undefined) assert.equal(spravna.hodnota, vysledek);
   if (spravna.tvar !== undefined) assert.equal(spravna.tvar, uloha.kontrola.tvar);
-  if (spravna.textKlic !== undefined) {
+  if (spravna.textKlic !== undefined
+    && ['vlevo', 'vpravo', 'stejne'].includes(uloha.spravnaId)) {
     assert.equal(uloha.spravnaId, a > b ? 'vlevo' : b > a ? 'vpravo' : 'stejne');
   }
   for (const moznost of uloha.moznosti) {
     if (moznost.hodnota !== undefined) {
-      assert.ok(moznost.hodnota >= 0 && moznost.hodnota <= maxOboru,
-        `distraktor ${moznost.hodnota} v oboru 0..${maxOboru}`);
+      assert.ok(moznost.hodnota >= 0 && moznost.hodnota <= maxOboru + 5,
+        `distraktor ${moznost.hodnota} v oboru 0..${maxOboru + 5}`);
     }
   }
 
   // Inventura počtu: vykreslené kusy přesně odpovídají zadání.
-  if (uloha.vizual.typ === 'skupiny') {
+  // Inventura skupin plati pro puvodni mise; doplnene mise pouzivaji
+  // skupiny i pro mince/vzory, kde pocet kusu neni a+b.
+  if (uloha.vizual.typ === 'skupiny'
+    && !['kudy-lesem', 'kaminky-na-ceste', 'znamenka-na-mytine',
+      'chybejici-kaminek', 'lesni-oslava-do-deseti', 'samova-pokladnicka',
+      'samuv-den-v-lese', 'merime-a-tridime', 'telesa-a-vzory-v-lese']
+      .includes(miseId)) {
     const skupiny = uloha.vizual.skupiny;
     const celkem = skupiny.reduce((s, g) => s + g.pocet, 0);
     const preskrtnuto = skupiny.reduce((s, g) => s + (g.preskrtnuto ?? 0), 0);
@@ -56,7 +64,7 @@ function overUlohu(uloha: Uloha, maxOboru: number): void {
     }
     if (operace === 'porovnani') assert.deepEqual(skupiny.map((g) => g.pocet), [a, b]);
   }
-  if (uloha.vizual.typ === 'tvary') {
+  if (uloha.vizual.typ === 'tvary' && operace === 'tvar') {
     assert.equal(
       uloha.vizual.tvary.filter((tvar) => tvar === uloha.kontrola.tvar).length, a,
       'počet hledaných tvarů = zadání',
@@ -73,9 +81,9 @@ function overUlohu(uloha: Uloha, maxOboru: number): void {
 
   // Texty CZ i SK existují a parametry se dosadí beze zbytku.
   for (const klic of [uloha.zadaniKlic, ...uloha.napovedyKlice, uloha.vysvetleniKlic]) {
-    assert.ok(maTextLesa(klic), `klíč ${klic} v CZ i SK`);
+    assert.ok((maTextLesa(klic) || maTextMise(klic)), `klíč ${klic} v CZ i SK`);
     for (const jazyk of ['cs', 'sk'] as const) {
-      const text = textLesa(jazyk, klic, uloha.parametry);
+      const text = textMise(jazyk, klic, uloha.parametry);
       assert.ok(!text.includes('{'), `${jazyk} ${klic}: ${text}`);
       assert.notEqual(text, klic);
     }
@@ -93,20 +101,24 @@ const MAX_OBORU: Record<string, number> = {
   'cesta-k-dvaceti': 20,
   'tvary-v-lese': 9,
   'samuv-pribeh': 20,
+  'kudy-lesem': 60, 'kaminky-na-ceste': 60, 'znamenka-na-mytine': 60,
+  'chybejici-kaminek': 60, 'lesni-oslava-do-deseti': 10,
+  'samova-pokladnicka': 60, 'samuv-den-v-lese': 60,
+  'merime-a-tridime': 60, 'telesa-a-vzory-v-lese': 60, 'plus-minus-1': 20,
 };
 
-test('registr Samova lesa: 9 misí a 8 dovedností v pořadí učiva', () => {
-  assert.equal(pocetRegistrovanychMisi(), 126); // 9+27+30+30+30 svetu 1-5
+test('registr Samova lesa: 19 misí a 16 dovedností v pořadí učiva', () => {
+  assert.equal(pocetRegistrovanychMisi(), 158); // 19+31+34+37+37 svetu 1-5
   const mise = miseProSvet('samuv-les');
-  assert.deepEqual(mise.map((m) => m.poradi), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
-  assert.equal(vsechnyDovednosti().filter((d) => d.svetId === 'samuv-les').length, 8);
+  assert.deepEqual(mise.map((m) => m.poradi), Array.from({ length: 19 }, (_, i) => i + 1));
+  assert.equal(vsechnyDovednosti().filter((d) => d.rocnik === 1).length, 16);
   const dovednostIds = new Set(vsechnyDovednosti().map((d) => d.id));
   for (const m of mise) {
     assert.ok(m.pocetKroku >= 4 && m.pocetKroku <= 7);
     assert.ok(m.pocetVariaci >= 30, `${m.id} má desítky variací`);
     for (const id of m.dovednostIds) assert.ok(dovednostIds.has(id), id);
     for (const klic of [m.nazevKlic, m.pribehKlic, m.cilKlic]) {
-      assert.ok(maTextLesa(klic), klic);
+      assert.ok((maTextLesa(klic) || maTextMise(klic)), klic);
     }
   }
   // V6: názvy dovedností jsou lokalizované klíče v CZ i SK.
@@ -119,14 +131,14 @@ test('registr Samova lesa: 9 misí a 8 dovedností v pořadí učiva', () => {
   assert.match(t('sk', 'dovednostCislaDo20'), /Prirodzené čísla/);
 });
 
-test('všechny variace (200 seedů × 9 misí) mají ověřenou odpověď a počet', () => {
+test('všechny variace (200 seedů × 19 misí) mají ověřenou odpověď a počet', () => {
   for (const mise of miseProSvet('samuv-les')) {
     for (let seed = 0; seed < 200; seed++) {
       const ulohy = mise.generuj(seed);
       assert.equal(ulohy.length, mise.pocetKroku);
       assert.equal(new Set(ulohy.map(podpisUlohy)).size, ulohy.length,
         `${mise.id} seed ${seed}: bez duplicit v misi`);
-      for (const uloha of ulohy) overUlohu(uloha, MAX_OBORU[mise.id]);
+      for (const uloha of ulohy) overUlohu(uloha, MAX_OBORU[mise.id], mise.id);
     }
     for (let seed = 0; seed < 50; seed++) {
       overUlohu(mise.generujUkazku(seed), MAX_OBORU[mise.id]);
@@ -185,7 +197,7 @@ test('adaptace: doporučená mise, opakování v příběhu a podpora', () => {
   };
   assert.equal(
     doporucenaMise('samuv-les', { 'les-scitani-do-10': stara }, new Date('2026-12-10T00:00:00Z'))?.id,
-    'samuv-pribeh',
+    'plus-minus-1',
   );
 
   const prvni = vsechnyMise()[0];

@@ -6,7 +6,7 @@ import { t } from '../lokalizace/index.ts';
 import { TEMATA_NAPOVEDY } from '../rodice/napoveda.ts';
 import { Karta } from '../komponenty/Karta.tsx';
 
-// Napoveda pro rodice primo v aplikaci, za PINem (temata v rodice/napoveda.ts).
+// Napoveda pro rodice primo v aplikaci, bez PINu (temata v rodice/napoveda.ts).
 export function RodiceNapoveda(props: { tokeny: Tokeny; jazyk: Jazyk }) {
   const meritko = props.tokeny.meritkoTextu;
   return (

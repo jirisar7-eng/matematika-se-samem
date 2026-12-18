@@ -12,4 +12,12 @@ export const DOVEDNOSTI_LESA: DovednostDefinice[] = [
   { id: 'les-odcitani-do-10', svetId: 'samuv-les', rocnik: 1, nazevKlic: 'dovednostOdcitaniDo10' },
   { id: 'les-cisla-do-20', svetId: 'samuv-les', rocnik: 1, nazevKlic: 'dovednostCislaDo20' },
   { id: 'les-tvary', svetId: 'samuv-les', rocnik: 1, nazevKlic: 'dovednostTvary' },
+  { id: 'les-orientace-poradi', svetId: 'samuv-les', rocnik: 1, nazevKlic: 'dovednostOrientacePoradi' },
+  { id: 'les-ciselna-rada-sousede', svetId: 'samuv-les', rocnik: 1, nazevKlic: 'dovednostCiselnaRadaSousede' },
+  { id: 'les-znamenka-porovnavani', svetId: 'samuv-les', rocnik: 1, nazevKlic: 'dovednostZnamenkaPorovnavani' },
+  { id: 'les-chybejici-cislo', svetId: 'samuv-les', rocnik: 1, nazevKlic: 'dovednostChybejiciCislo' },
+  { id: 'les-penize-do-20', svetId: 'samuv-les', rocnik: 1, nazevKlic: 'dovednostPenizeDo20' },
+  { id: 'les-den-tyden-hodiny', svetId: 'samuv-les', rocnik: 1, nazevKlic: 'dovednostDenTydenHodiny' },
+  { id: 'les-mereni-trideni-data', svetId: 'samuv-les', rocnik: 1, nazevKlic: 'dovednostMereniTrideniData' },
+  { id: 'les-telesa-vzory', svetId: 'samuv-les', rocnik: 1, nazevKlic: 'dovednostTelesaVzory' },
 ];

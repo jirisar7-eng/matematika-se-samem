@@ -113,11 +113,16 @@ export function porovnaniTisice(
   if (a === b) b = b < max ? b + 7 : b - 7;
   if (nahoda.dalsi() < 0.5) [a, b] = [b, a];
   const vysledek = Math.max(a, b);
-  return cislo(nahoda, Z(miseId, 'dilna-porovnavani',
+  // Moznosti jsou jen obe porovnavana cisla: cislo() by doplnilo
+  // distraktory vysledek+1/-1 a max+1 je doslovne vetsi nez obe
+  // cisla ze zadani, tedy druha spravna odpoved (audit 17. 12. 2026).
+  const moznosti: Moznost[] = [a, b].map((hodnota) => ({
+    id: `cislo-${hodnota}`, hodnota,
+  }));
+  return vyber(nahoda, Z(miseId, 'dilna-porovnavani',
     'zadani.tisic.vetsi', 'porovnaniTisic', 'vysvetleni.tisic.vetsi'),
   { a, b, vysledek }, { typ: 'zadny' },
-  { operace: 'porovnani', a, b, vysledek }, sk ? 10000 : 1000,
-  [Math.min(a, b)]);
+  { operace: 'porovnani', a, b, vysledek }, moznosti, `cislo-${vysledek}`);
 }
 
 // Suda / licha cisla.

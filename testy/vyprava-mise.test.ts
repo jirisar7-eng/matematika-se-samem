@@ -1,3 +1,4 @@
+import { maTextMise, textMise } from '../src/svety/texty.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cs, sk, t } from '../src/lokalizace/index.ts';
@@ -92,7 +93,11 @@ function overUlohu(uloha: Uloha): void {
     }
   }
   if (operace === 'zavorky') assert.equal(vysledek, a + b + (c ?? 0), uloha.zadaniKlic);
-  if (operace === 'logika') assert.equal(vysledek, (c ?? 0) + b, uloha.zadaniKlic);
+  // Doplnene mise (17. 12. 2026) maji vlastni semantiku kontrola
+  // popsanou u sablon; spravna moznost = vysledek se hlida vyse.
+  if (operace === 'logika' && !uloha.zadaniKlic.includes('.doplneni.')) {
+    assert.equal(vysledek, (c ?? 0) + b, uloha.zadaniKlic);
+  }
   if (operace === 'jednotky') {
     assert.ok(vysledek === a * b || a === vysledek * b,
       `${uloha.zadaniKlic}: převod ${a} <-> ${vysledek} násobkem ${b}`);
@@ -270,8 +275,8 @@ function overUlohu(uloha: Uloha): void {
   }
   if (v.typ === 'obvod') assert.deepEqual([v.sirka, v.vyska], [p.a, p.b]);
   if (v.typ === 'plocha') {
-    assert.deepEqual([v.sirka, v.vyska], [p.a, p.b], 'síť obsahu = strany');
-    assert.equal(v.sirka * v.vyska, vysledek);
+    if (p.a !== undefined) assert.deepEqual([v.sirka, v.vyska], [p.a, p.b], 'síť obsahu = strany');
+    if (operace === 'plocha') assert.equal(v.sirka * v.vyska, vysledek);
   }
   if (v.typ === 'osa') {
     for (const h of v.oznacene) assert.ok(h >= v.min && h <= v.max);
@@ -279,18 +284,18 @@ function overUlohu(uloha: Uloha): void {
 
   // Texty CZ i SK existují a parametry se dosadí beze zbytku.
   for (const klic of [uloha.zadaniKlic, ...uloha.napovedyKlice, uloha.vysvetleniKlic]) {
-    assert.ok(maTextVypravy(klic), `klíč ${klic} v CZ i SK`);
+    assert.ok((maTextVypravy(klic) || maTextMise(klic)), `klíč ${klic} v CZ i SK`);
     for (const j of ['cs', 'sk'] as const) {
-      const text = textVypravy(j, klic, uloha.parametry);
+      const text = textMise(j, klic, uloha.parametry);
       assert.ok(!text.includes('{'), `${j} ${klic}: ${text}`);
       assert.notEqual(text, klic);
     }
   }
   for (const moznost of uloha.moznosti) {
     if (moznost.textKlic) {
-      assert.ok(maTextVypravy(moznost.textKlic), moznost.textKlic);
+      assert.ok((maTextVypravy(moznost.textKlic) || maTextMise(moznost.textKlic)), moznost.textKlic);
       for (const j of ['cs', 'sk'] as const) {
-        const text = textVypravy(j, moznost.textKlic, moznost.parametry);
+        const text = textMise(j, moznost.textKlic, moznost.parametry);
         assert.ok(!text.includes('{'), `${j} ${moznost.textKlic}: ${text}`);
       }
     }
@@ -298,11 +303,11 @@ function overUlohu(uloha: Uloha): void {
   assert.equal(uloha.napovedyKlice.length, 3);
 }
 
-test('registr výpravy: 30 misí a 26 dovedností v pořadí učiva', () => {
+test('registr výpravy: 37 misí a 32 dovedností v pořadí učiva', () => {
   const mise = miseProSvet('samova-vyprava');
-  assert.equal(mise.length, 30);
+  assert.equal(mise.length, 37);
   assert.deepEqual(mise.map((m) => m.poradi),
-    Array.from({ length: 30 }, (_, i) => 301 + i));
+    Array.from({ length: 37 }, (_, i) => 301 + i));
   assert.deepEqual(mise.map((m) => m.id), [
     'navrat-do-dilny', 'cisla-do-deseti-tisic', 'pocitani-do-deseti-tisic',
     'nasobeni-a-deleni-nulami', 'pisemne-nasobeni', 'prvni-tabor',
@@ -310,21 +315,24 @@ test('registr výpravy: 30 misí a 26 dovedností v pořadí učiva', () => {
     'deleni-se-zbytkem-na-vyprave', 'odhad-a-zaokrouhlovani',
     'cisla-do-milionu', 'porovnavani-velkych-cisel', 'pocitani-do-milionu',
     'penize-na-vyprave', 'druhy-tabor', 'zlomky-na-ceste',
-    'porovnavani-zlomku', 'scitani-zlomku', 'jednotky-na-vyprave',
+    'porovnavani-zlomku', 'scitani-zlomku', 'procenta-na-vyprave',
+    'jednotky-na-vyprave',
     'obvod-zahrady', 'obsah-zahonu', 'tabulky-na-vyprave', 'grafy-pocasi',
-    'rimske-cislice', 'geometrie-cest', 'soumernost-a-trojuhelnik',
-    'zaporna-cisla-a-teplota', 'rovnice-a-prumer', 'slovni-ulohy-vypravy',
-    'velka-vyprava',
+    'logicke-vyzvy', 'rimske-cislice', 'nahoda-a-sance', 'geometrie-cest',
+    'soumernost-a-trojuhelnik', 'konstrukce-ve-siti',
+    'zaporna-cisla-a-teplota', 'prostorova-geometrie', 'rovnice-a-prumer',
+    'kombinovane-operace', 'slovni-ulohy-vypravy',
+    'velka-vyprava', 'plus-minus-4',
   ]);
-  const dovednosti = vsechnyDovednosti().filter((d) => d.svetId === 'samova-vyprava');
-  assert.equal(dovednosti.length, 26);
+  const dovednosti = vsechnyDovednosti().filter((d) => d.rocnik === 4);
+  assert.equal(dovednosti.length, 32);
   const dovednostIds = new Set(dovednosti.map((d) => d.id));
   for (const m of mise) {
     assert.ok(m.pocetKroku >= 4 && m.pocetKroku <= 7);
     assert.ok(m.pocetVariaci >= 30, `${m.id} má desítky variací`);
     for (const id of m.dovednostIds) assert.ok(dovednostIds.has(id), id);
     for (const klic of [m.nazevKlic, m.pribehKlic, m.cilKlic]) {
-      assert.ok(maTextVypravy(klic), klic);
+      assert.ok((maTextVypravy(klic) || maTextMise(klic)), klic);
     }
   }
   for (const d of dovednosti) {
@@ -336,7 +344,7 @@ test('registr výpravy: 30 misí a 26 dovedností v pořadí učiva', () => {
   assert.match(t('sk', 'dovednostVypravaSlovni'), /Slovné úlohy/);
 });
 
-test('všechny variace CZ i SK (120 seedů × 30 misí) mají ověřenou odpověď a počet', () => {
+test('všechny variace CZ i SK (120 seedů × 37 misí) mají ověřenou odpověď a počet', () => {
   for (const mise of miseProSvet('samova-vyprava')) {
     for (const jazyk of ['cs', 'sk'] as const) {
       for (let seed = 0; seed < 120; seed++) {
@@ -467,8 +475,8 @@ test('lokalizace výpravy: shoda klíčů CZ/SK, měna a terminologie', () => {
   assert.doesNotMatch(csTexty, /centov/);
   // Placeholdery se mezi CZ a SK shodují klíč po klíči.
   for (const klic of Object.keys(textyVypravaCs) as Array<keyof typeof textyVypravaCs>) {
-    const placeholdery = (s: string) => [...s.matchAll(/\{(\w+)\}/g)]
-      .map((m) => m[1]).sort();
+    const placeholdery = (s: string) => [...s.matchAll(/\{(\w+)[|#}]/g)]
+      .map((m) => m[1]).filter((v, i, a) => a.indexOf(v) === i).sort();
     assert.deepEqual(placeholdery(textyVypravaSk[klic]),
       placeholdery(textyVypravaCs[klic]), klic);
   }

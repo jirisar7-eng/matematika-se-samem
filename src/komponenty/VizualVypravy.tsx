@@ -142,7 +142,8 @@ function Tabulka(props: { hodnoty: number[]; tokeny: Tokeny }) {
             width: 64, height: 56, alignItems: 'center', justifyContent: 'center',
             backgroundColor: props.tokeny.povrch, borderWidth: 2, borderColor: props.tokeny.okraj,
           }}>
-            <Text style={{ fontSize: 26, fontWeight: '800', color: props.tokeny.text }}>{h}</Text>
+            {/* 0 = hledana hodnota (otaznik), skutecne hodnoty jsou kladne. */}
+            <Text style={{ fontSize: 26, fontWeight: '800', color: props.tokeny.text }}>{h === 0 ? '?' : h}</Text>
           </View>
         ))}
       </View>
@@ -181,7 +182,9 @@ function Graf(props: { hodnoty: number[]; tokeny: Tokeny }) {
   );
 }
 
-function Teplomer(props: { teplota: number; min: number; max: number; tokeny: Tokeny }) {
+function Teplomer(props: {
+  teplota: number; min: number; max: number; skrytPopisek?: boolean; tokeny: Tokeny;
+}) {
   const hodnoty: number[] = [];
   for (let h = props.max; h >= props.min; h -= 2) hodnoty.push(h);
   const vyska = 220;
@@ -207,8 +210,9 @@ function Teplomer(props: { teplota: number; min: number; max: number; tokeny: To
         }} />
       </View>
       <View style={{ height: vyska, justifyContent: 'center' }}>
+        {/* U cteni teploty popisek skryty: dite cte stupnici. */}
         <Text style={{ fontSize: 30, fontWeight: '800', color: props.tokeny.text }}>
-          {props.teplota} °C
+          {props.skrytPopisek ? '? °C' : `${props.teplota} °C`}
         </Text>
       </View>
     </View>
@@ -306,7 +310,9 @@ function Soumernost(props: {
   );
 }
 
-function TrojuhelnikStrany(props: { strany: [number, number, number]; tokeny: Tokeny }) {
+function TrojuhelnikStrany(props: {
+  strany: [number, number, number]; skrytaStrana?: number; tokeny: Tokeny;
+}) {
   const max = Math.max(...props.strany);
   const barvy = [MODRA, ORANZOVA, ZELENA];
   return (
@@ -316,7 +322,10 @@ function TrojuhelnikStrany(props: { strany: [number, number, number]; tokeny: To
           <View style={{
             width: 40 + (s / max) * 180, height: 9, borderRadius: 5, backgroundColor: barvy[i],
           }} />
-          <Text style={{ fontSize: 21, fontWeight: '800', color: props.tokeny.text }}>{s} cm</Text>
+          {/* Hledana strana bez popisku hodnoty, jen otaznik. */}
+          <Text style={{ fontSize: 21, fontWeight: '800', color: props.tokeny.text }}>
+            {i === props.skrytaStrana ? '? cm' : `${s} cm`}
+          </Text>
         </View>
       ))}
     </View>
@@ -344,7 +353,10 @@ export function VizualVypravy(props: { tokeny: Tokeny; vizual: Vizual }): React.
     case 'graf':
       return <Graf hodnoty={vizual.hodnoty} tokeny={tokeny} />;
     case 'teplomer':
-      return <Teplomer teplota={vizual.teplota} min={vizual.min} max={vizual.max} tokeny={tokeny} />;
+      return (
+        <Teplomer teplota={vizual.teplota} min={vizual.min} max={vizual.max}
+          skrytPopisek={vizual.skrytPopisek} tokeny={tokeny} />
+      );
     case 'uhly':
       return (
         <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 18, flexWrap: 'wrap' }}>
@@ -370,7 +382,10 @@ export function VizualVypravy(props: { tokeny: Tokeny; vizual: Vizual }): React.
         </View>
       );
     case 'trojuhelnikStrany':
-      return <TrojuhelnikStrany strany={vizual.strany} tokeny={tokeny} />;
+      return (
+        <TrojuhelnikStrany strany={vizual.strany}
+          skrytaStrana={vizual.skrytaStrana} tokeny={tokeny} />
+      );
     default:
       return null;
   }

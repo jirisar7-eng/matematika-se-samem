@@ -1,10 +1,12 @@
 # Architektura
 
-Stav: verze 0.8.0 (17. 12. 2026) — pět světů 1.–5. třídy, 126 misí
-a 104 dovedností CZ/SK, předčítání hlasem zařízení a veřejná data.
+Stav: lokální 0.9.1 (18. 12. 2026, nad drženou 0.9.0, bez pushe a nasazení) — pět světů
+1.–5. třídy, 158 misí a 129 dovedností CZ/SK (19/31/34/37/37 misí),
+předčítání hlasem zařízení a veřejná data. Pracovní list pro rodiče
+ukazuje přibližný obsah (cíl, témata, typy příkladů, rozsah čísel).
 Každý svět má grafickou scénu jako jeden obrázek; prvky scény se
 mění ve 4 stupních podle hotových misí a pokrok se nikdy neztratí.
-Na server není 0.8.0 nasazená ani veřejně vydaná.
+Na server není 0.9.1 ani 0.9.0 nasazená ani veřejně vydaná. Rodičovská sekce je rozcestník v pěti kategoriích podle jednotného návrhu projektů se Samem; za PINem jen chráněné věci, instalace aktualizace bez PINu (Jiří 18. 12. 2026), klíč pracovního listu za PINem.
 Stavový řádek Androidu tmavší šedý (#3F454A) se světlými ikonami,
 obsah odsazený pod něj (společný vzhled aplikací se Samem).
 

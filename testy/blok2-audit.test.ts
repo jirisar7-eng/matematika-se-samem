@@ -1,12 +1,12 @@
 // Blok 2 nocni prace (16. 12. 2026): rozsirene testy a auditni regrese.
-// Mise CZ/SK (vsech 126), PIN limit/obnova, zaloha validace, licence
+// Mise CZ/SK (vsech 158), PIN limit/obnova, zaloha validace, licence
 // vynuceni, lokalizace parita, opakovani, sbirka, pristupnost tokeny,
 // pracovni list s popisem obrazku a sit bez dat ditete.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { vsechnyDovednosti, vsechnyMise } from '../src/mise/index.ts';
+import { miseProSvet, vsechnyDovednosti, vsechnyMise } from '../src/mise/index.ts';
 import { maTextMise, textMise } from '../src/svety/texty.ts';
 import { textyLesCs } from '../src/svety/01-samuv-les/texty-cs.ts';
 import { textyLesSk } from '../src/svety/01-samuv-les/texty-sk.ts';
@@ -49,16 +49,16 @@ function vsechnySoubory(dir: string, pripona: string): string[] {
   return vysledek;
 }
 
-// --- Mise: vsech 126, CZ i SK ---
+// --- Mise: vsech 158, CZ i SK ---
 
-test('registr: 126 misi, jedinecne poradi/odmeny, dovednosti existuji', () => {
+test('registr: 158 misi, jedinecne poradi/odmeny, dovednosti existuji', () => {
   const mise = vsechnyMise();
-  assert.equal(mise.length, 126);
-  assert.equal(new Set(mise.map((m) => m.id)).size, 126);
-  assert.equal(new Set(mise.map((m) => m.poradi)).size, 126);
-  assert.equal(new Set(mise.map((m) => m.odmenaId)).size, 126);
+  assert.equal(mise.length, 158);
+  assert.equal(new Set(mise.map((m) => m.id)).size, 158);
+  assert.equal(new Set(mise.map((m) => m.poradi)).size, 158);
+  assert.equal(new Set(mise.map((m) => m.odmenaId)).size, 158);
   const dovednosti = new Set(vsechnyDovednosti().map((d) => d.id));
-  assert.equal(dovednosti.size, 104); // 8+21+26+26+23
+  assert.equal(dovednosti.size, 129); // 16+23+29+32+29
   for (const m of mise) {
     assert.ok(m.pocetKroku >= 4 && m.pocetKroku <= 7, m.id);
     assert.ok(m.pocetVariaci >= 30, `${m.id}: malo variaci ${m.pocetVariaci}`);
@@ -73,7 +73,7 @@ test('registr: 126 misi, jedinecne poradi/odmeny, dovednosti existuji', () => {
   }
 });
 
-test('vsech 126 misi CZ/SK: texty, parametry, moznosti a odpovedi (40 seedu)', () => {
+test('vsech 158 misi CZ/SK: texty, parametry, moznosti a odpovedi (40 seedu)', () => {
   for (const mise of vsechnyMise()) {
     for (let seed = 1; seed <= 40; seed++) {
       const ulohy = mise.generuj(seed);
@@ -102,7 +102,7 @@ test('vsech 126 misi CZ/SK: texty, parametry, moznosti a odpovedi (40 seedu)', (
         }
         podpisy.add(`${uloha.zadaniKlic}|${JSON.stringify(uloha.parametry)}|${JSON.stringify(uloha.vizual)}`);
       }
-      assert.ok(podpisy.size >= vse.length - 1, `${mise.id} seed ${seed}: opakovane ulohy`);
+      assert.equal(podpisy.size, vse.length, `${mise.id} seed ${seed}: opakovane ulohy`);
     }
   }
 });
@@ -295,7 +295,7 @@ test('lokalizace parita klicu a placeholderu (UI, les, mestecko)', () => {
   for (const [nazev, cz, skTexty] of sady) {
     assert.deepEqual(Object.keys(skTexty).sort(), Object.keys(cz).sort(), nazev);
     for (const klic of Object.keys(cz)) {
-      const parametry = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort();
+      const parametry = (text: string) => [...new Set([...text.matchAll(/\{(\w+)[|#}]/g)].map((m) => m[1]))].sort();
       assert.deepEqual(parametry(skTexty[klic]), parametry(cz[klic]),
         `${nazev}/${klic}: placeholdery CZ/SK`);
       assert.ok(cz[klic].trim().length > 0 && skTexty[klic].trim().length > 0,
@@ -340,24 +340,24 @@ test('opakovani: navrh bere nejdele neprocvicovanou, mise existuje', () => {
   assert.equal(navrhOpakovani(zaznamy, ted)?.dovednostId, 'les-odcitani-do-10');
   assert.equal(navrhOpakovani({}, ted), null);
   const mise = miseKOpakovani('samuv-les', zaznamy, ted);
-  assert.ok(mise && mise.svetId === 'samuv-les');
+  assert.ok(mise && mise.svetId.startsWith('les-'));
   assert.equal(miseKOpakovani('samova-dilna', zaznamy, ted), null);
 });
 
 test('sbirka: cast mapy az po celem svete, duplicity a nezname odmeny', () => {
-  const miseLesa = vsechnyMise().filter((m) => m.svetId === 'samuv-les');
+  const miseLesa = miseProSvet('samuv-les');
   let stav = soucasnyStav();
   for (const mise of miseLesa.slice(0, -1)) {
-    stav = odmenyZaMisi(stav, 'p1', mise, miseLesa);
+    stav = odmenyZaMisi(stav, 'p1', mise, miseProSvet(mise.svetId));
   }
-  assert.equal(postupMap(stav.sbirka.p1).find((p) => p.svetId === 'samuv-les')?.hotova, false);
-  stav = odmenyZaMisi(stav, 'p1', miseLesa[miseLesa.length - 1], miseLesa);
-  const postup = postupMap(stav.sbirka.p1).find((p) => p.svetId === 'samuv-les');
+  assert.equal(postupMap(stav.sbirka.p1).find((p) => p.svetId === 'les-chaloupka')?.hotova, false);
+  stav = odmenyZaMisi(stav, 'p1', miseLesa[miseLesa.length - 1], miseProSvet(miseLesa[miseLesa.length - 1].svetId));
+  const postup = postupMap(stav.sbirka.p1).find((p) => p.svetId === 'les-chaloupka');
   assert.deepEqual(
     { ziskane: postup?.ziskane, celkem: postup?.celkem, hotova: postup?.hotova },
-    { ziskane: 9, celkem: 9, hotova: true });
+    { ziskane: 7, celkem: 7, hotova: true });
   // Opakovane dokonceni neprida duplicitni nalepku ani cast mapy.
-  const znovu = odmenyZaMisi(stav, 'p1', miseLesa[0], miseLesa);
+  const znovu = odmenyZaMisi(stav, 'p1', miseLesa[0], miseProSvet(miseLesa[0].svetId));
   assert.equal(znovu.sbirka.p1.length, stav.sbirka.p1.length);
   const polozky = polozkySbirky([
     { id: 'cast-mapy-samuv-les', druh: 'cast-mapy', ziskano: '' },
@@ -425,7 +425,7 @@ test('pracovni list: kazda polozka vsech misi ma cisla nebo popis obrazku', () =
 
 // --- Bezpecnost a soukromi: staticke kontroly ---
 
-test('zadna sit s daty ditete: fetch jen ve verejnych datech, bez http', () => {
+test('sit jen verejna data a ucet Synthesis ID, bez http', () => {
   const soubory = [
     ...vsechnySoubory(SRC, '.ts'), ...vsechnySoubory(SRC, '.tsx'),
   ];
@@ -434,7 +434,7 @@ test('zadna sit s daty ditete: fetch jen ve verejnych datech, bez http', () => {
     assert.doesNotMatch(text, /http:\/\//, `${soubor}: nebezpecne http`);
     assert.doesNotMatch(text, /console\.(log|warn|error)/, `${soubor}: console`);
     if (/fetch\(/.test(text)) {
-      assert.match(soubor, /src\/data\/cache\.ts$/, `${soubor}: fetch mimo data/cache`);
+      assert.match(soubor, /src\/(data\/cache|synthesis-id\/klient)\.ts$/, `${soubor}: fetch mimo data/cache a synthesis-id/klient`);
     }
     // Zadna analytics ani reklamni SDK v kodu.
     assert.doesNotMatch(text, /analytics|admob|firebase|segment|sentry/i, soubor);

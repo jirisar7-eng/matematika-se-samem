@@ -1,7 +1,9 @@
 import {
   registrujDovednost, registrujMisi, type MiseDefinice,
 } from '../../mise/typy.ts';
+import { prirazDovednosti, svetIdProPoradi } from '../svety.ts';
 import { DOVEDNOSTI_MESTECKA } from './dovednosti.ts';
+import { MISE_MESTECKA_DOPLNENI } from './mise-doplneni.ts';
 import { miseNavratDoLesa } from './mise-01-navrat-do-lesa.ts';
 import { misePresDesitkuTam } from './mise-02-pres-desitku-tam.ts';
 import { misePresDesitkuZpet } from './mise-03-pres-desitku-zpet.ts';
@@ -29,6 +31,7 @@ import { miseJednaANula } from './mise-24-jedna-a-nula.ts';
 import { miseCtyrkyPetkyDesitky } from './mise-25-ctyrky-petky-desitky.ts';
 import { miseVelkeRady } from './mise-26-velke-rady.ts';
 import { miseSamuvObchod } from './mise-27-samuv-obchod.ts';
+import { misePlusMinus } from '../../mise/plus-minus.ts';
 
 // Svet 2. tridy: 27 misi Samova mestecka a obchodu v poradi uciva
 // Didaktis Matematika pro zivot 2, 1. dil (opakovani -> prechod pres
@@ -37,7 +40,11 @@ import { miseSamuvObchod } from './mise-27-samuv-obchod.ts';
 // souhrn -> do 100 bez prechodu -> dvojciferna -> mince -> souhrn ->
 // jehlan a kuzel -> zebry -> souhrn) a na zaver nasobeni a deleni
 // podle Matyskove matematiky (2, 3, 1, 0, 4, 5, 10, 6-9).
+// Poradi podle uciva celeho skolniho roku (audit pokryti 17. 12. 2026);
+// doplnene mise jsou zarazene tematicky, poradi se prepocita zde,
+// id a odmeny zustavaji stabilni.
 export const MISE_MESTECKA: MiseDefinice[] = [
+
   miseNavratDoLesa,
   misePresDesitkuTam,
   misePresDesitkuZpet,
@@ -55,6 +62,9 @@ export const MISE_MESTECKA: MiseDefinice[] = [
   miseDenVMestecku,
   miseDoStaBezPrechodu,
   miseDvojcifernaCisla,
+  MISE_MESTECKA_DOPLNENI[0],
+  MISE_MESTECKA_DOPLNENI[1],
+  MISE_MESTECKA_DOPLNENI[2],
   miseMinceVObchode,
   miseNakupniDen,
   miseJehlanAKuzel,
@@ -65,10 +75,11 @@ export const MISE_MESTECKA: MiseDefinice[] = [
   miseCtyrkyPetkyDesitky,
   miseVelkeRady,
   miseSamuvObchod,
-];
+  misePlusMinus(2, ['mestecko-zavorky', 'mestecko-do-100-bez-prechodu', 'mestecko-prechod-do-sta']),
+].map((mise, i) => ({ ...mise, poradi: 100 + i + 1, svetId: svetIdProPoradi(2, i + 1) }));
 
 export function registrujMestecko(): void {
-  for (const dovednost of DOVEDNOSTI_MESTECKA) registrujDovednost(dovednost);
+  for (const dovednost of prirazDovednosti(DOVEDNOSTI_MESTECKA, MISE_MESTECKA)) registrujDovednost(dovednost);
   for (const mise of MISE_MESTECKA) registrujMisi(mise);
 }
 

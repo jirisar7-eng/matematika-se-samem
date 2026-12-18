@@ -11,10 +11,10 @@ import type { Odmena } from '../src/jadro/typy.ts';
 // neumi nacist; proto se data prvku ctou ze zdrojoveho textu a existence
 // obrazku se overuje na disku.
 const SVETY_SCEN: Array<[string, string, number]> = [
-  ['samuv-les', 'src/svety/01-samuv-les/scena.ts', 9],
-  ['samova-dilna', 'src/svety/03-samova-dilna/scena.ts', 30],
-  ['samova-vyprava', 'src/svety/04-samova-vyprava/scena.ts', 30],
-  ['kuchyne-laborator', 'src/svety/05-kuchyne-a-laborator/scena.ts', 30],
+  ['samuv-les', 'src/svety/01-samuv-les/scena.ts', 19],
+  ['samova-dilna', 'src/svety/03-samova-dilna/scena.ts', 34],
+  ['samova-vyprava', 'src/svety/04-samova-vyprava/scena.ts', 37],
+  ['kuchyne-laborator', 'src/svety/05-kuchyne-a-laborator/scena.ts', 37],
 ];
 
 function nactiPrvky(cesta: string): PrvekSceny[] {
@@ -73,8 +73,15 @@ for (const [svetId, cesta, pocetMisi] of SVETY_SCEN) {
     });
     assert.ok(stavPrvku(prvky, mise, []).every((s) => s.stupen === 0));
     assert.equal(stavPrvku(prvky, mise, [odmena(0)])[0].stupen, 1);
-    assert.equal(stavPrvku(prvky, mise, [odmena(0), odmena(1)])[0].stupen, 2);
-    assert.equal(stavPrvku(prvky, mise, [odmena(0), odmena(1), odmena(2)])[0].stupen, 3);
+    // Stupen roste umerne poctu hotovych misi ve skupine prvku
+    // (skupina muze mit vic nez 3 mise) a nikdy neklesa.
+    const prvni = prvky[0].poradiMisi.length;
+    const stupne = Array.from({ length: prvni + 1 }, (_, k) =>
+      stavPrvku(prvky, mise,
+        Array.from({ length: k }, (_, i) => odmena(i)))[0].stupen);
+    assert.equal(stupne[0], 0);
+    assert.equal(stupne[prvni], 3);
+    for (let k = 1; k <= prvni; k++) assert.ok(stupne[k] >= stupne[k - 1]);
     const vsechny = mise.map((_, i) => odmena(i));
     assert.ok(stavPrvku(prvky, mise, vsechny).every((s) => s.stupen === 3));
   });

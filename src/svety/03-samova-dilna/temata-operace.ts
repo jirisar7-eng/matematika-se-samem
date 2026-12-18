@@ -186,13 +186,16 @@ export function chybejiciCislo(nahoda: Nahoda, miseId: string, druh: 'plus' | 'm
     { operace: 'deleno', a: n, b, vysledek }, 12, [b, vysledek + 1]);
   }
   if (druh === 'minus') {
-    const vysledek = nahoda.cele(18, 76);
+    // ? - b = n: chybejici cislo (vysledek) je n + b, ne samotny
+    // rozdil n. Audit 17. 12. 2026: u "? - 31 = 50" byla oznacena
+    // odpoved 50 a spravnych 81 v moznostech chybelo.
+    const n = nahoda.cele(18, 76);
     const b = nahoda.cele(15, 64);
-    const a = vysledek + b;
+    const vysledek = n + b;
     return cislo(nahoda, Z(miseId, 'dilna-zkouska',
       'zadani.zkouska.minus', 'zkouska', 'vysvetleni.zkouska.minus'),
-    { a, b, vysledek }, { typ: 'zadny' },
-    { operace: 'minus', a, b, vysledek }, 150, [a + b, b]);
+    { a: vysledek, b, n, vysledek }, { typ: 'zadny' },
+    { operace: 'plus', a: n, b, vysledek }, 150, [n, b]);
   }
   const a = nahoda.cele(24, 79);
   const vysledek = nahoda.cele(16, 68);

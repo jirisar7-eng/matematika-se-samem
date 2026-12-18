@@ -41,4 +41,13 @@ export const DOVEDNOSTI_VYPRAVY: DovednostDefinice[] = [
   D('vyprava-zaporna', 'dovednostVypravaZaporna'),
   D('vyprava-rovnice-prumer', 'dovednostVypravaRovnicePrumer'),
   D('vyprava-slovni', 'dovednostVypravaSlovni'),
+  // Doplneni (mise-doplneni.ts): procenta propedeuticky,
+  // kombinovane operace, konstrukce ve siti, logika,
+  // pravdepodobnost propedeuticky, prostorova geometrie.
+  D('vyprava-procenta', 'dovednostVypravaProcenta'),
+  D('vyprava-kombinovane-operace', 'dovednostVypravaKombinovaneOperace'),
+  D('vyprava-konstrukce-sit', 'dovednostVypravaKonstrukceSit'),
+  D('vyprava-logika', 'dovednostVypravaLogika'),
+  D('vyprava-pravdepodobnost', 'dovednostVypravaPravdepodobnost'),
+  D('vyprava-prostorova-geometrie', 'dovednostVypravaProstorovaGeometrie'),
 ];

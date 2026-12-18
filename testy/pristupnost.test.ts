@@ -50,7 +50,7 @@ test('dotykove cile: kazdy Pressable ma minHeight aspon 56', () => {
     for (const shoda of text.matchAll(/<Pressable/g)) {
       pressable += 1;
       const blok = text.slice(shoda.index, shoda.index + 900);
-      assert.match(blok, /minHeight: (ROZMERY\.dotykMin|72)/,
+      assert.match(blok, /minHeight: (Math\.max\(ROZMERY\.dotykMin|ROZMERY\.dotykMin|72)/,
         `${soubor}: Pressable bez dotykoveho cile 56+`);
       assert.match(blok, /accessibilityRole=/, `${soubor}: Pressable bez role`);
       assert.match(blok, /accessibilityLabel=/, `${soubor}: Pressable bez popisku`);
@@ -66,4 +66,30 @@ test('tabletove rozlozeni od 768 px, mobil jeden sloupec', () => {
   assert.equal(sirkaPolozky(390), '100%');
   assert.equal(sirkaPolozky(1024), '48%');
   assert.ok(maxSirkaObsahu(1024) > maxSirkaObsahu(390));
+});
+
+import { prodlevaPoSpravneOdpovedi, rozlozeniMise } from '../src/design/rozlozeni.ts';
+
+test('adaptivni mise: mensi vyska displeje znamena kompaktnejsi prvky', () => {
+  const maly = rozlozeniMise(640);
+  const poco = rozlozeniMise(873);
+  const tablet = rozlozeniMise(1180);
+  assert.equal(maly.rezim, 'velmiKompaktni');
+  assert.equal(poco.rezim, 'stredni');
+  assert.equal(tablet.rezim, 'velke');
+  assert.ok(maly.odsazeni < poco.odsazeni && poco.odsazeni < tablet.odsazeni);
+  assert.ok(maly.meritkoVizualu < poco.meritkoVizualu);
+  assert.ok(maly.vyskaOdpovedi < tablet.vyskaOdpovedi);
+  // Bezpecnostni minima plati v kazdem rezimu.
+  for (const r of [maly, rozlozeniMise(740), poco, tablet]) {
+    assert.ok(r.textDite >= 17, r.rezim);
+    assert.ok(r.vyskaOdpovedi >= 56 && r.vyskaTlacitka >= 56, r.rezim);
+  }
+});
+
+test('po spravne odpovedi klidna prodleva, v klidnem rezimu delsi', () => {
+  assert.ok(prodlevaPoSpravneOdpovedi(20, false) >= 2400);
+  assert.ok(prodlevaPoSpravneOdpovedi(20, true) > prodlevaPoSpravneOdpovedi(20, false));
+  assert.ok(prodlevaPoSpravneOdpovedi(160, false) > prodlevaPoSpravneOdpovedi(20, false));
+  assert.ok(prodlevaPoSpravneOdpovedi(1000, true) <= 5200);
 });

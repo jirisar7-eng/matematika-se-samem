@@ -4,7 +4,7 @@ import { ROZMERY, type Tokeny } from '../design/tokeny.ts';
 
 export function Tlacitko(props: {
   tokeny: Tokeny; popisek: string; onPress: () => void;
-  druh?: 'primarni' | 'vedlejsi'; zakazano?: boolean;
+  druh?: 'primarni' | 'vedlejsi'; zakazano?: boolean; vyska?: number;
 }) {
   const primarni = props.druh !== 'vedlejsi';
   return (
@@ -15,7 +15,7 @@ export function Tlacitko(props: {
       disabled={props.zakazano === true}
       onPress={props.onPress}
       style={{
-        minHeight: ROZMERY.dotykMin, borderRadius: ROZMERY.radiusTlacitka,
+        minHeight: Math.max(ROZMERY.dotykMin, props.vyska ?? 0), borderRadius: ROZMERY.radiusTlacitka,
         paddingHorizontal: ROZMERY.mezeraVelka, justifyContent: 'center', alignItems: 'center',
         backgroundColor: primarni ? props.tokeny.primarni : props.tokeny.povrchZtlumeny,
         opacity: props.zakazano ? 0.45 : 1,

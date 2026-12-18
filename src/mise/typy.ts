@@ -1,4 +1,5 @@
 import type { Jazyk, Rocnik } from '../jadro/typy.ts';
+import { SVETY } from '../svety/svety.ts';
 import type { Seed } from './nahoda.ts';
 
 // Ramec misi a dovednosti. Ulohy vznikaji z overenych sablon
@@ -73,13 +74,20 @@ export type Vizual =
   | { typ: 'pisemneNasobeni'; a: number; b: number }
   | { typ: 'pisemneDeleni'; a: number; b: number }
   | { typ: 'zlomkyDva'; a: number; b: number; c: number; d: number }
+  // Tabulka: hodnoty presne podle zadani; 0 = hledana hodnota,
+  // vykresli se jako otaznik (skutecne hodnoty jsou kladne).
   | { typ: 'tabulka'; hodnoty: number[] }
   | { typ: 'graf'; hodnoty: number[] }
-  | { typ: 'teplomer'; teplota: number; min: number; max: number }
+  // skrytPopisek: u cteni teploty se cislo u teplomeru nekresli
+  // (jen '? °C'), jinak by prozradilo odpoved. Bez priznaku se
+  // popisek kresli jako driv (zpetna kompatibilita).
+  | { typ: 'teplomer'; teplota: number; min: number; max: number; skrytPopisek?: boolean }
   | { typ: 'uhly'; uhly: number[] }
   | { typ: 'primky'; druh: 'rovnobezky' | 'kolmice' | 'ruzne' }
   | { typ: 'soumernost'; sirka: number; vyska: number; bunky: Array<[number, number]> }
-  | { typ: 'trojuhelnikStrany'; strany: [number, number, number] }
+  // skrytaStrana: index strany, jejiz delka je hledana; popisek
+  // se kresli jako '? cm', ne skutecna hodnota.
+  | { typ: 'trojuhelnikStrany'; strany: [number, number, number]; skrytaStrana?: number }
   | { typ: 'rimske'; zapis: string }
   // Kuchyne a laborator (5. trida): desetinne cislo jako cele ctverce
   // a jeden ctverec rozdeleny na desetiny (10 pruhu) nebo setiny
@@ -94,7 +102,8 @@ export type Vizual =
   // Souradnicova sit: bod [x, y] v siti sirka x vyska, osy od nuly.
   | { typ: 'souradnice'; sirka: number; vyska: number; x: number; y: number }
   // Kruh (vyplneny) a kruznice (jen obvod) s polomerem v cm.
-  | { typ: 'kruh'; polomer: number; druh: 'kruh' | 'kruznice' }
+  // skrytPopisek: polomer je hledany, popisek je jen '? cm'.
+  | { typ: 'kruh'; polomer: number; druh: 'kruh' | 'kruznice'; skrytPopisek?: boolean }
   // Sit kvadru: sest sten s rozmery a x b x c (propedeuticky povrch).
   | { typ: 'kvadrSit'; a: number; b: number; c: number }
   // Trojuhelnik s uhly ve stupnich; 0 = hledany uhel (otaznik).
@@ -127,7 +136,7 @@ export interface KontrolaUlohy {
     | 'geometrie' | 'cas' | 'delka' | 'sit' | 'mince' | 'logika'
     | 'zbytek' | 'jednotky' | 'obvod' | 'plocha'
     | 'zlomek' | 'data' | 'rimske' | 'zaporne' | 'prumer'
-    | 'desetinne' | 'finance';
+    | 'desetinne' | 'finance' | 'plusMinus';
   a: number;
   b: number;
   // Treti vstup (zavorky, cas, sit); vyznam podle operace v testech.
@@ -194,6 +203,11 @@ export function vsechnyMise(): MiseDefinice[] {
 }
 
 export function miseProSvet(svetId: string): MiseDefinice[] {
+  // Puvodni id sveta rocniku vraci mise vsech jeho dilcich svetu.
+  const dilci = SVETY.filter((s) => s.scenaId === svetId).map((s) => s.id);
+  if (dilci.length > 0 && !SVETY.some((s) => s.id === svetId)) {
+    return vsechnyMise().filter((m) => dilci.includes(m.svetId));
+  }
   return vsechnyMise().filter((m) => m.svetId === svetId);
 }
 

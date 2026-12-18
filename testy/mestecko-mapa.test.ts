@@ -13,12 +13,12 @@ const odmena = (index: number): Odmena => ({
   id: mise[index].odmenaId, druh: 'nalepka', ziskano: '2026-12-17T12:00:00.000Z',
 });
 
-test('mestecko: 9 budov pokryva vsech 27 misi prave jednou a v poradi', () => {
-  assert.equal(mise.length, 27);
+test('mestecko: 9 budov pokryva vsech 31 misi prave jednou a v poradi', () => {
+  assert.equal(mise.length, 31);
   assert.equal(BUDOVY_MESTECKA.length, 9);
   assert.deepEqual(
     BUDOVY_MESTECKA.flatMap((b) => b.poradiMisi),
-    Array.from({ length: 27 }, (_, i) => i + 1));
+    Array.from({ length: 31 }, (_, i) => i + 1));
   for (const budova of BUDOVY_MESTECKA) {
     assert.ok(cs[budova.nazevKlic as keyof typeof cs].length > 3);
     assert.ok(sk[budova.nazevKlic as keyof typeof sk].length > 3);
@@ -37,12 +37,12 @@ test('mestecko: kazda hotova mise zvedne stupen opravy budovy', () => {
 });
 
 test('mestecko: oprava se neztraci duplicitou ani misi mimo poradi', () => {
-  const stav = stavBudov(mise, [odmena(2), odmena(2), odmena(26)]);
+  const stav = stavBudov(mise, [odmena(2), odmena(2), odmena(29)]);
   assert.equal(stav[0].stupen, 1);
   assert.equal(stav[0].dalsiMise?.id, mise[0].id);
   assert.equal(stav[8].stupen, 1);
   assert.deepEqual(postupMestecka(mise, [odmena(0), odmena(1), odmena(2)]),
-    { hotovo: 3, celkem: 27, opravenychBudov: 1 });
+    { hotovo: 3, celkem: 31, opravenychBudov: 1 });
 });
 
 test('mestecko scena: kazda budova ma pozici a 4 obrazky ve scene', async () => {

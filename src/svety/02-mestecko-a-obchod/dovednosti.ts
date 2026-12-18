@@ -31,4 +31,6 @@ export const DOVEDNOSTI_MESTECKA: DovednostDefinice[] = [
   D('mestecko-nasobeni-4-5-10', 'dovednostNasobeni4510'),
   D('mestecko-nasobeni-6-9', 'dovednostNasobeni69'),
   D('mestecko-cast-celku', 'dovednostCastCelku'),
+  D('mestecko-prechod-do-sta', 'dovednostPrechodDoSta'),
+  D('mestecko-pisemne-bez-prechodu', 'dovednostPisemneBezPrechodu'),
 ];

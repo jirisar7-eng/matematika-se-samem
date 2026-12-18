@@ -9,8 +9,8 @@ import type { MiseDefinice } from '../../mise/typy.ts';
 export interface BudovaMestecka {
   id: string;
   nazevKlic: string;
-  // Poradi misi uvnitr sveta (1-27), vzdy tri po sobe jdoucí.
-  poradiMisi: [number, number, number];
+  // Poradi misi uvnitr sveta (1-30); skupina muze mit vic misi.
+  poradiMisi: number[];
   akcent: string;
 }
 
@@ -20,10 +20,10 @@ export const BUDOVY_MESTECKA: BudovaMestecka[] = [
   { id: 'ulice-sta-cisel', nazevKlic: 'budovaUliceStaCisel', poradiMisi: [7, 8, 9], akcent: '#3E9B6F' },
   { id: 'trznice-s-vezou', nazevKlic: 'budovaTrzniceSVezou', poradiMisi: [10, 11, 12], akcent: '#D97742' },
   { id: 'mericsky-dum', nazevKlic: 'budovaMericskyDum', poradiMisi: [13, 14, 15], akcent: '#7A5FBF' },
-  { id: 'obchudek', nazevKlic: 'budovaObchudek', poradiMisi: [16, 17, 18], akcent: '#C6536B' },
-  { id: 'pekarna', nazevKlic: 'budovaPekarna', poradiMisi: [19, 20, 21], akcent: '#B7791F' },
-  { id: 'slavnostni-radnice', nazevKlic: 'budovaSlavnostniRadnice', poradiMisi: [22, 23, 24], akcent: '#D9A441' },
-  { id: 'samuv-obchod', nazevKlic: 'budovaSamuvObchod', poradiMisi: [25, 26, 27], akcent: '#1F6FB2' },
+  { id: 'obchudek', nazevKlic: 'budovaObchudek', poradiMisi: [16, 17, 18, 19, 20, 21], akcent: '#C6536B' },
+  { id: 'pekarna', nazevKlic: 'budovaPekarna', poradiMisi: [22, 23, 24], akcent: '#B7791F' },
+  { id: 'slavnostni-radnice', nazevKlic: 'budovaSlavnostniRadnice', poradiMisi: [25, 26, 27], akcent: '#D9A441' },
+  { id: 'samuv-obchod', nazevKlic: 'budovaSamuvObchod', poradiMisi: [28, 29, 30, 31], akcent: '#1F6FB2' },
 ];
 
 export type StupenOpravy = 0 | 1 | 2 | 3;
@@ -39,15 +39,16 @@ export interface StavBudovy {
 export function stavBudov(
   miseSveta: MiseDefinice[],
   odmeny: Odmena[],
+  budovy: BudovaMestecka[] = BUDOVY_MESTECKA,
 ): StavBudovy[] {
   const ziskane = new Set(odmeny.map((o) => o.id));
-  return BUDOVY_MESTECKA.map((budova) => {
+  return budovy.map((budova) => {
     const serazene = [...miseSveta].sort((a, b) => a.poradi - b.poradi);
     const mise = budova.poradiMisi
       .map((poradi) => serazene[poradi - 1])
       .filter((m): m is MiseDefinice => Boolean(m));
     const hotoveMise = mise.filter((m) => ziskane.has(m.odmenaId));
-    const stupen = Math.min(3, hotoveMise.length) as StupenOpravy;
+    const stupen = (hotoveMise.length === 0 ? 0 : Math.min(3, Math.ceil((hotoveMise.length * 3) / mise.length))) as StupenOpravy;
     return {
       budova,
       mise,
@@ -61,12 +62,13 @@ export function stavBudov(
 export function postupMestecka(
   miseSveta: MiseDefinice[],
   odmeny: Odmena[],
+  budovy: BudovaMestecka[] = BUDOVY_MESTECKA,
 ): { hotovo: number; celkem: number; opravenychBudov: number } {
   const ziskane = new Set(odmeny.map((o) => o.id));
   return {
     hotovo: miseSveta.filter((m) => ziskane.has(m.odmenaId)).length,
     celkem: miseSveta.length,
-    opravenychBudov: stavBudov(miseSveta, odmeny)
+    opravenychBudov: stavBudov(miseSveta, odmeny, budovy)
       .filter((s) => s.stupen === 3).length,
   };
 }

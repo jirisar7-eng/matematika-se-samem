@@ -53,7 +53,7 @@ export const PRVKY_KUCHYNE: PrvekSceny[] = [
   {
     id: 'varny-blok',
     nazevKlic: 'prvekKuchyneVarnyBlok',
-    poradiMisi: [7, 8, 9],
+    poradiMisi: [7, 8, 9, 10],
     akcent: '#C6533B',
     pozice: { x: 84, y: 79, sirka: 28 },
     obrazky: [
@@ -66,7 +66,7 @@ export const PRVKY_KUCHYNE: PrvekSceny[] = [
   {
     id: 'chladici-zona',
     nazevKlic: 'prvekKuchyneChladiciZona',
-    poradiMisi: [10, 11, 12],
+    poradiMisi: [11, 12, 13, 14],
     akcent: '#4A90C2',
     pozice: { x: 87, y: 62, sirka: 22 },
     obrazky: [
@@ -79,7 +79,7 @@ export const PRVKY_KUCHYNE: PrvekSceny[] = [
   {
     id: 'sklad-balicku-a-zasob',
     nazevKlic: 'prvekKuchyneSkladBalickuAZasob',
-    poradiMisi: [13, 14, 15],
+    poradiMisi: [15, 16, 17],
     akcent: '#B7791F',
     pozice: { x: 13, y: 62, sirka: 22 },
     obrazky: [
@@ -92,7 +92,7 @@ export const PRVKY_KUCHYNE: PrvekSceny[] = [
   {
     id: 'merici-a-datovy-kout',
     nazevKlic: 'prvekKuchyneMericiADatovyKout',
-    poradiMisi: [16, 17, 18],
+    poradiMisi: [18, 19, 20],
     akcent: '#7A5FBF',
     pozice: { x: 38, y: 62, sirka: 22 },
     obrazky: [
@@ -105,7 +105,7 @@ export const PRVKY_KUCHYNE: PrvekSceny[] = [
   {
     id: 'servirovaci-stanice',
     nazevKlic: 'prvekKuchyneServirovaciStanice',
-    poradiMisi: [19, 20, 21],
+    poradiMisi: [21, 22, 23, 24],
     akcent: '#C6536B',
     pozice: { x: 50, y: 78, sirka: 28 },
     obrazky: [
@@ -118,7 +118,7 @@ export const PRVKY_KUCHYNE: PrvekSceny[] = [
   {
     id: 'skladovy-regal',
     nazevKlic: 'prvekKuchyneSkladovyRegal',
-    poradiMisi: [22, 23, 24],
+    poradiMisi: [25, 26, 27, 28],
     akcent: '#8A6D3B',
     pozice: { x: 62, y: 62, sirka: 22 },
     obrazky: [
@@ -131,7 +131,7 @@ export const PRVKY_KUCHYNE: PrvekSceny[] = [
   {
     id: 'nakupni-a-rozpoctovy-pult',
     nazevKlic: 'prvekKuchyneNakupniARozpoctovyPult',
-    poradiMisi: [25, 26, 27],
+    poradiMisi: [29, 30, 31, 32],
     akcent: '#2F8F83',
     pozice: { x: 84, y: 97, sirka: 30 },
     obrazky: [
@@ -144,7 +144,7 @@ export const PRVKY_KUCHYNE: PrvekSceny[] = [
   {
     id: 'hostinovy-stul',
     nazevKlic: 'prvekKuchyneHostinovyStul',
-    poradiMisi: [28, 29, 30],
+    poradiMisi: [33, 34, 35, 36, 37],
     akcent: '#D97742',
     pozice: { x: 50, y: 98, sirka: 36 },
     obrazky: [

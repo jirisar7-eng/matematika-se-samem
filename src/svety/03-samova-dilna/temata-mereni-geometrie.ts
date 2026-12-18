@@ -13,12 +13,26 @@ export function hodinyCtvrt(nahoda: Nahoda, miseId: string): Uloha {
     textKlic: `moznost.cas.${m}`,
     parametry: { hodina },
   }));
-  return vyber(nahoda, Z(miseId, 'dilna-cas-kalendar',
+  const uloha = vyber(nahoda, Z(miseId, 'dilna-cas-kalendar',
     'zadani.casDilna.hodiny', 'casDilna', 'vysvetleni.casDilna.hodiny'),
   { a: hodina, hodina, minuta, vysledek: minuta },
   { typ: 'hodiny', hodina, minuta },
   { operace: 'cas', a: hodina, b: minuta, vysledek: minuta },
   moznosti, `cas-${hodina}-${minuta}`);
+  // Napoveda 3 nesmi rict jen minuty ("odpoved je 30" u 11:30,
+  // audit 17. 12. 2026): sdilena napoveda.casDilna.3 patri
+  // prevodum, hodiny maji vlastni s celym casem.
+  return {
+    ...uloha,
+    parametry: {
+      ...uloha.parametry,
+      casText: `${hodina}:${String(minuta).padStart(2, '0')}`,
+    },
+    napovedyKlice: [
+      uloha.napovedyKlice[0], uloha.napovedyKlice[1],
+      'napoveda.casDilna.hodiny3',
+    ],
+  };
 }
 
 export function casPrevod(nahoda: Nahoda, miseId: string, druh: number): Uloha {

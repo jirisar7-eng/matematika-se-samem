@@ -298,25 +298,38 @@ function Sit(props: {
   sirka: number; vyska: number; start: [number, number]; kroky: string; tokeny: Tokeny;
 }) {
   const bunka = props.sirka > 6 ? 36 : 40;
-  const cesta = new Set<string>();
+  // Cesta jako souvisla cara se sipkou v kazdem kroku: samotne
+  // tecky nesly zkratky a prvni krok nebyl jednoznacny, text
+  // pritom rika 'podle sipek'. Sipka v cilovem policku kroku
+  // ukazuje smer, cara spojuje stredy policek po porade kroku.
+  const sipky: Record<string, string> = { R: '→', L: '←', D: '↓', U: '↑' };
+  const posuny: Record<string, [number, number]> = {
+    R: [1, 0], L: [-1, 0], D: [0, 1], U: [0, -1],
+  };
+  const body: Array<[number, number]> = [props.start];
+  const sipkaVPolicku = new Map<string, string>();
   let [x, y] = props.start;
-  cesta.add(`${x},${y}`);
   for (const krok of props.kroky) {
-    if (krok === 'R') x += 1;
-    if (krok === 'L') x -= 1;
-    if (krok === 'D') y += 1;
-    if (krok === 'U') y -= 1;
-    cesta.add(`${x},${y}`);
+    const [dx, dy] = posuny[krok] ?? [0, 0];
+    x += dx;
+    y += dy;
+    body.push([x, y]);
+    sipkaVPolicku.set(`${x},${y}`, sipky[krok] ?? '');
   }
+  const cesta = new Set(body.map(([bx, by]) => `${bx},${by}`));
   const cil = `${x},${y}`;
   const startKlic = `${props.start[0]},${props.start[1]}`;
+  const stred = (hodnota: number) => (hodnota + 0.5) * bunka;
   return (
-    <View style={{ alignSelf: 'center', borderWidth: 2, borderColor: props.tokeny.okraj, borderRadius: 10, overflow: 'hidden' }}>
+    <View style={{
+      alignSelf: 'center', borderWidth: 2, borderColor: props.tokeny.okraj,
+      borderRadius: 10, overflow: 'hidden', position: 'relative',
+      width: props.sirka * bunka, height: props.vyska * bunka,
+    }}>
       {Array.from({ length: props.vyska }, (_, radek) => (
         <View key={radek} style={{ flexDirection: 'row' }}>
           {Array.from({ length: props.sirka }, (_, sloupec) => {
             const klic = `${sloupec},${radek}`;
-            const jeStart = klic === startKlic;
             const jeCil = klic === cil && cil !== startKlic;
             const jeCesta = cesta.has(klic);
             return (
@@ -325,14 +338,43 @@ function Sit(props: {
                 alignItems: 'center', justifyContent: 'center',
                 backgroundColor: jeCil ? '#E4F2E6' : jeCesta ? '#FDEBD2' : props.tokeny.povrch,
               }}>
-                <Text style={{ fontSize: 22, fontWeight: '800', color: props.tokeny.text }}>
-                  {jeStart ? 'S' : jeCil ? '★' : jeCesta ? '•' : ''}
-                </Text>
               </View>
             );
           })}
         </View>
       ))}
+      {/* Spojnice mezi stredy policek v poradi kroku. */}
+      {body.slice(1).map(([bx, by], i) => {
+        const [ax, ay] = body[i];
+        const vodorovna = ay === by;
+        return (
+          <View key={`cara-${i}`} style={{
+            position: 'absolute',
+            left: vodorovna ? Math.min(stred(ax), stred(bx)) : stred(ax) - 3,
+            top: vodorovna ? stred(ay) - 3 : Math.min(stred(ay), stred(by)),
+            width: vodorovna ? bunka : 6,
+            height: vodorovna ? 6 : bunka,
+            borderRadius: 3, backgroundColor: AKCENT, opacity: 0.55,
+          }} />
+        );
+      })}
+      {/* Sipky az nad carou, aby je cara neprekryvala. */}
+      {body.map(([bx, by], i) => (
+        <Text key={`sipka-${i}`} style={{
+          position: 'absolute', left: bx * bunka, top: by * bunka,
+          width: bunka, height: bunka, lineHeight: bunka, textAlign: 'center',
+          fontSize: i === 0 ? 22 : 24, fontWeight: '800',
+          color: i === 0 ? props.tokeny.text : AKCENT,
+        }}>
+          {i === 0 ? 'S' : sipkaVPolicku.get(`${bx},${by}`) ?? ''}
+        </Text>
+      ))}
+      {cil !== startKlic ? (
+        <Text style={{
+          position: 'absolute', left: x * bunka + bunka - 17, top: y * bunka,
+          fontSize: 15, fontWeight: '800', color: ZELENA,
+        }}>★</Text>
+      ) : null}
     </View>
   );
 }

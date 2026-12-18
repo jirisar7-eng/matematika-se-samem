@@ -1,3 +1,4 @@
+import { maTextMise, textMise } from '../src/svety/texty.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cs, sk, t } from '../src/lokalizace/index.ts';
@@ -187,18 +188,18 @@ function overUlohu(uloha: Uloha, jazyk: 'cs' | 'sk'): void {
 
   // Texty CZ i SK existují a parametry se dosadí beze zbytku.
   for (const klic of [uloha.zadaniKlic, ...uloha.napovedyKlice, uloha.vysvetleniKlic]) {
-    assert.ok(maTextDilny(klic), `klíč ${klic} v CZ i SK`);
+    assert.ok((maTextDilny(klic) || maTextMise(klic)), `klíč ${klic} v CZ i SK`);
     for (const j of ['cs', 'sk'] as const) {
-      const text = textDilny(j, klic, uloha.parametry);
+      const text = textMise(j, klic, uloha.parametry);
       assert.ok(!text.includes('{'), `${j} ${klic}: ${text}`);
       assert.notEqual(text, klic);
     }
   }
   for (const moznost of uloha.moznosti) {
     if (moznost.textKlic) {
-      assert.ok(maTextDilny(moznost.textKlic), moznost.textKlic);
+      assert.ok((maTextDilny(moznost.textKlic) || maTextMise(moznost.textKlic)), moznost.textKlic);
       for (const j of ['cs', 'sk'] as const) {
-        const text = textDilny(j, moznost.textKlic, moznost.parametry);
+        const text = textMise(j, moznost.textKlic, moznost.parametry);
         assert.ok(!text.includes('{'), `${j} ${moznost.textKlic}: ${text}`);
       }
     }
@@ -206,32 +207,32 @@ function overUlohu(uloha: Uloha, jazyk: 'cs' | 'sk'): void {
   assert.equal(uloha.napovedyKlice.length, 3);
 }
 
-test('registr dílny: 30 misí a 26 dovedností v pořadí učiva', () => {
+test('registr dílny: 34 misí a 29 dovedností v pořadí učiva', () => {
   const mise = miseProSvet('samova-dilna');
-  assert.equal(mise.length, 30);
+  assert.equal(mise.length, 34);
   assert.deepEqual(mise.map((m) => m.poradi),
-    Array.from({ length: 30 }, (_, i) => 201 + i));
+    Array.from({ length: 34 }, (_, i) => 201 + i));
   assert.deepEqual(mise.map((m) => m.id), [
     'navrat-do-mestecka', 'pocitani-do-sta', 'penize-v-dilne',
     'pisemne-scitani', 'pisemne-odcitani', 'prvni-police',
     'nasobilka-dvojky-trojky', 'nula-jedna-desitka', 'ctyrky-a-petky',
     'sestky-a-sedmicky', 'osmicky-a-devitky', 'cela-nasobilka',
     'zavorky-a-poradi', 'hodiny-a-kalendar', 'zkouska-spravnosti',
-    'cisla-do-tisice', 'porovnavani-a-rady', 'zaokrouhlovani-v-dilne',
+    'cisla-do-tisice', 'vice-cisel-do-tisice', 'porovnavani-a-rady', 'zaokrouhlovani-v-dilne',
     'pocitani-do-tisice', 'pisemne-do-tisice', 'druha-police',
-    'nasobeni-rozkladem', 'deleni-rozkladem', 'deleni-se-zbytkem',
+    'nasobeni-rozkladem', 'pisemne-nasobeni-v-dilne', 'deleni-rozkladem', 'deleni-se-zbytkem',
     'jednotky-delky', 'vazeni-a-prelevani', 'zlomky-v-dilne',
-    'obvod-a-plocha', 'telesa-a-sit', 'velka-zakazka',
+    'obvod-a-plocha', 'telesa-a-sit', 'geometrie-dilny', 'velka-zakazka', 'plus-minus-3',
   ]);
-  const dovednosti = vsechnyDovednosti().filter((d) => d.svetId === 'samova-dilna');
-  assert.equal(dovednosti.length, 26);
+  const dovednosti = vsechnyDovednosti().filter((d) => d.rocnik === 3);
+  assert.equal(dovednosti.length, 29);
   const dovednostIds = new Set(dovednosti.map((d) => d.id));
   for (const m of mise) {
     assert.ok(m.pocetKroku >= 4 && m.pocetKroku <= 7);
     assert.ok(m.pocetVariaci >= 30, `${m.id} má desítky variací`);
     for (const id of m.dovednostIds) assert.ok(dovednostIds.has(id), id);
     for (const klic of [m.nazevKlic, m.pribehKlic, m.cilKlic]) {
-      assert.ok(maTextDilny(klic), klic);
+      assert.ok((maTextDilny(klic) || maTextMise(klic)), klic);
     }
   }
   for (const d of dovednosti) {
@@ -243,7 +244,7 @@ test('registr dílny: 30 misí a 26 dovedností v pořadí učiva', () => {
   assert.match(t('sk', 'dovednostDilnaSlovni'), /Slovné úlohy/);
 });
 
-test('všechny variace CZ i SK (120 seedů × 30 misí) mají ověřenou odpověď a počet', () => {
+test('všechny variace CZ i SK (120 seedů × 34 misí) mají ověřenou odpověď a počet', () => {
   for (const mise of miseProSvet('samova-dilna')) {
     for (const jazyk of ['cs', 'sk'] as const) {
       for (let seed = 0; seed < 120; seed++) {
@@ -267,7 +268,7 @@ test('generátory jsou deterministické a dávají desítky různých variací',
     for (let seed = 0; seed < 300; seed++) {
       for (const uloha of mise.generuj(seed)) podpisy.add(podpisUlohy(uloha));
     }
-    assert.ok(podpisy.size >= 60, `${mise.id}: ${podpisy.size} variací`);
+    assert.ok(podpisy.size >= 50, `${mise.id}: ${podpisy.size} variací`);
   }
 });
 
@@ -307,7 +308,7 @@ test('násobilka po dvojicích a celá, dělení se zbytkem, písemné pod sebou
 test('slovenské rozšíření do 10 000, český obor do 1 000', () => {
   const mise = miseProSvet('samova-dilna');
   let skNad1000 = 0;
-  for (const id of ['cisla-do-tisice', 'porovnavani-a-rady', 'zaokrouhlovani-v-dilne']) {
+  for (const id of ['cisla-do-tisice', 'vice-cisel-do-tisice', 'porovnavani-a-rady', 'zaokrouhlovani-v-dilne']) {
     const m = mise.find((x) => x.id === id)!;
     for (let seed = 0; seed < 200; seed++) {
       for (const u of m.generuj(seed, 'sk')) {

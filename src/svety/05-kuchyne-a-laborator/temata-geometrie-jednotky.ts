@@ -82,10 +82,13 @@ export function kruh5(
   }
   if (varianta % 4 === 1) {
     const prumer = polomer * 2;
+    // Text rika "Kruh ma prumer...", vizual proto musi byt kruh
+    // (vyplneny), ne kruznice; popisek polomeru se skryva, protoze
+    // polomer je hledana odpoved (audit 17. 12. 2026).
     return cislo(nahoda, Z(miseId, dovednost,
       'zadani.v5.kruh.polomerZprumeru', 'kruh', 'vysvetleni.v5.kruh.polomer'),
     { a: prumer, vysledek: polomer },
-    { typ: 'kruh', polomer, druh: 'kruznice' },
+    { typ: 'kruh', polomer, druh: 'kruh', skrytPopisek: true },
     { operace: 'geometrie', a: prumer, b: 2, vysledek: polomer }, 40,
     [prumer]);
   }
@@ -128,10 +131,15 @@ export function souradnice5(
     { operace: 'geometrie', a: x, b: y, vysledek: y }, 10, [x]);
   }
   if (varianta % 4 === 3) {
-    const dx = nahoda.vyber([-2, -1, 1, 2]);
-    const dy = nahoda.vyber([-1, 1]);
-    const nx = Math.min(sirka, Math.max(0, x + dx));
-    const ny = Math.min(vyska, Math.max(0, y + dy));
+    // Posun se vybira jen takovy, aby bod zustal v siti cely:
+    // zadny clamp, text posunu pak vzdy odpovida skutecnemu posunu
+    // (vcetne smeru dy nahoru/dolu podle znamenka).
+    const dx = nahoda.vyber([-2, -1, 1, 2]
+      .filter((krok) => x + krok >= 0 && x + krok <= sirka));
+    const dy = nahoda.vyber([-1, 1]
+      .filter((krok) => y + krok >= 0 && y + krok <= vyska));
+    const nx = x + dx;
+    const ny = y + dy;
     const kandidati: Array<[number, number]> = [
       [nx, ny], [ny, nx], [x, y], [nx, y],
     ];
@@ -139,16 +147,22 @@ export function souradnice5(
     const moznosti: Moznost[] = [];
     for (const [mx, my] of kandidati) {
       const id = `bod-${mx}-${my}`;
-      if (!videne.has(id) && mx <= sirka && my <= vyska) {
+      if (!videne.has(id) && mx >= 0 && mx <= sirka && my >= 0 && my <= vyska) {
         videne.add(id);
         moznosti.push({ id, popisek: `[${mx}, ${my}]`, parametry: { x: mx, y: my } });
       }
     }
     return vyber(nahoda, Z(miseId, dovednost,
-      dx > 0 ? 'zadani.v5.souradnice.posunVpravo' : 'zadani.v5.souradnice.posunVlevo',
+      dx > 0
+        ? (dy > 0
+          ? 'zadani.v5.souradnice.posunVpravo'
+          : 'zadani.v5.souradnice.posunVpravoDolu')
+        : (dy > 0
+          ? 'zadani.v5.souradnice.posunVlevo'
+          : 'zadani.v5.souradnice.posunVlevoDolu'),
       'souradnice', 'vysvetleni.v5.souradnice.posun'),
     {
-      a: x, b: y, c: Math.abs(dx), d: dy > 0 ? 1 : 0,
+      a: x, b: y, c: Math.abs(dx), d: dy, e: Math.abs(dy),
       mezivysledek: nx, vysledek: ny,
     },
     vizual,

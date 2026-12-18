@@ -2,7 +2,8 @@ import React from 'react';
 import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { ROZMERY, type Tokeny } from '../design/tokeny.ts';
 import { sirkaPolozky } from '../design/rozlozeni.ts';
-import type { Jazyk } from '../jadro/typy.ts';
+import type { Jazyk, Profil } from '../jadro/typy.ts';
+import { jeDoporucenySvet, viditelneSvety } from '../jadro/svetyRocniku.ts';
 import { jeSvetPovoleny } from '../licence/stav.ts';
 import type { StavLicence } from '../licence/typy.ts';
 import { t, type KlicTextu } from '../lokalizace/index.ts';
@@ -12,7 +13,7 @@ import { Hlavicka } from '../komponenty/Hlavicka.tsx';
 import { SamObrazek } from '../komponenty/SamObrazek.tsx';
 
 export function MapaSveta(props: {
-  tokeny: Tokeny; jazyk: Jazyk; licence: StavLicence;
+  tokeny: Tokeny; jazyk: Jazyk; licence: StavLicence; profil: Profil | null;
   onVyberSveta: (svetId: string) => void;
 }) {
   const { width } = useWindowDimensions();
@@ -21,8 +22,9 @@ export function MapaSveta(props: {
       <Hlavicka tokeny={props.tokeny} nadpis={t(props.jazyk, 'vyberSvet')} />
       <ScrollView contentContainerStyle={{ padding: ROZMERY.mezeraVelka }}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: ROZMERY.mezera }}>
-        {SVETY.map((svet) => {
+        {viditelneSvety(props.profil).map((svet) => {
           const povoleny = jeSvetPovoleny(props.licence, svet.id);
+          const doporuceny = jeDoporucenySvet(props.profil, svet.id);
           return (
             <Pressable
               key={svet.id}
@@ -33,7 +35,7 @@ export function MapaSveta(props: {
               style={{
                 width: sirkaPolozky(width), minHeight: ROZMERY.dotykMin,
                 flexDirection: 'row', alignItems: 'center', gap: ROZMERY.mezera,
-                backgroundColor: props.tokeny.povrch, borderWidth: 2,
+                backgroundColor: props.tokeny.povrch, borderWidth: doporuceny ? 4 : 2,
                 borderColor: svet.akcent, borderRadius: ROZMERY.radiusKarty,
                 padding: ROZMERY.mezera, opacity: povoleny ? 1 : 0.45,
               }}>
@@ -43,7 +45,9 @@ export function MapaSveta(props: {
                   {t(props.jazyk, svet.nazevKlic as KlicTextu)}
                 </Text>
                 <Text style={{ fontSize: ROZMERY.textVedlejsi * props.tokeny.meritkoTextu, color: props.tokeny.textZtlumeny }}>
-                  {povoleny ? `${svet.rocnik}. ${t(props.jazyk, 'trida')}` : t(props.jazyk, 'svetZamceny')}
+                  {povoleny
+                    ? `${svet.rocnik}. ${t(props.jazyk, 'trida')}${doporuceny ? ` · ${t(props.jazyk, 'doporucenyRocnik')}` : ''}`
+                    : t(props.jazyk, 'svetZamceny')}
                 </Text>
               </View>
             </Pressable>

@@ -1,7 +1,7 @@
 import { vychoziStav } from './vychoziStav.ts';
 import type { StavAplikace } from './typy.ts';
 import { overStavOchranyPinu } from './pinOchrana.ts';
-import { jeObjekt, overDovednosti, overNastaveni, overProfily, overSbirku, overOdemceni } from './validace.ts';
+import { jeObjekt, overDovednosti, overNastaveni, overProfily, overSbirku, overOdemceni, overSynthesisMapovani } from './validace.ts';
 
 // Rozhrani uloziste: na zarizeni se napoji AsyncStorage, na webu localStorage.
 // Jadro o konkretni technologii nevi.
@@ -52,6 +52,8 @@ export function migruj(surova: unknown): StavAplikace {
     pinOchrana: overStavOchranyPinu(s.pinOchrana),
     propojeniMiniher: s.propojeniMiniher === true,
     odemceni: overOdemceni(s.odemceni),
+    synthesisMapovani: overSynthesisMapovani(s.synthesisMapovani),
+    synthesisZarizeniId: typeof s.synthesisZarizeniId === 'string' && s.synthesisZarizeniId.length <= 128 ? s.synthesisZarizeniId : '',
   };
 }
 

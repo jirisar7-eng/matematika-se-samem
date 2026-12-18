@@ -19,6 +19,7 @@ import { POZADI_LESA, PRVKY_LESA } from '../svety/01-samuv-les/scena.ts';
 import { POZADI_DILNY, PRVKY_DILNY } from '../svety/03-samova-dilna/scena.ts';
 import { POZADI_VYPRAVY, PRVKY_VYPRAVY } from '../svety/04-samova-vyprava/scena.ts';
 import { POZADI_KUCHYNE, PRVKY_KUCHYNE } from '../svety/05-kuchyne-a-laborator/scena.ts';
+import { BUDOVY_MESTECKA } from '../svety/02-mestecko-a-obchod/budovy.ts';
 import type { ImageSourcePropType } from 'react-native';
 
 // Graficke sceny svetu 1, 3, 4 a 5 (svet 2 ma vlastni mestecko).
@@ -57,10 +58,23 @@ export function MiseObal(props: {
   onUkoncit: () => void;
   zvuk: Zvuk;
   predcitaniPovoleno: boolean;
+  klidnyRezim?: boolean;
 }) {
   const { width } = useWindowDimensions();
   const svet = svetPodleId(props.svetId);
   const miseSveta = miseProSvet(props.svetId);
+  // Dilci svet ukazuje jen sve prvky sceny rocniku; poradi misi prvku
+  // se prepocita na mise dilciho sveta, stav zustava z nalepek.
+  const vRozsahu = (poradiMisi: number[]) => svet
+    && poradiMisi.every((p) => p >= svet.miseOd && p <= svet.miseDo);
+  const posun = (poradiMisi: number[]) => poradiMisi.map((p) => p - (svet?.miseOd ?? 1) + 1);
+  const scena = svet ? SCENY[svet.scenaId] : undefined;
+  const prvkySceny = scena?.prvky
+    .filter((prvek) => vRozsahu(prvek.poradiMisi))
+    .map((prvek) => ({ ...prvek, poradiMisi: posun(prvek.poradiMisi) }));
+  const budovyMestecka = BUDOVY_MESTECKA
+    .filter((budova) => vRozsahu(budova.poradiMisi))
+    .map((budova) => ({ ...budova, poradiMisi: posun(budova.poradiMisi) }));
   const [vybranaId, setVybranaId] = useState<string | null>(props.pocatecniMiseId ?? null);
   const [seed, setSeed] = useState(() => `${props.svetId}-${Date.now()}`);
   const vybrana = vybranaId ? misePodleId(vybranaId) : undefined;
@@ -73,7 +87,7 @@ export function MiseObal(props: {
         mise={vybrana} seed={`${seed}-${vybrana.id}`}
         podpora={podporaProMisi(vybrana, props.zaznamyDovednosti)}
         onPokus={props.onPokus} onDokonceni={props.onDokonceni}
-        zvuk={props.zvuk} predcitaniPovoleno={props.predcitaniPovoleno}
+        zvuk={props.zvuk} predcitaniPovoleno={props.predcitaniPovoleno} klidnyRezim={props.klidnyRezim}
         onUkoncit={props.onUkoncit}
         onDalsiMise={dalsi ? () => {
           setSeed(`${props.svetId}-${Date.now()}`);
@@ -96,21 +110,21 @@ export function MiseObal(props: {
             {t(props.jazyk, 'miseZatimNeni')}
           </Text>
         </View>
-      ) : props.svetId === 'mestecko-obchod' ? (
+      ) : svet?.scenaId === 'mestecko-obchod' ? (
         <Mestecko tokeny={props.tokeny} jazyk={props.jazyk}
-          miseSveta={miseSveta} odmeny={props.odmeny ?? []}
+          miseSveta={miseSveta} odmeny={props.odmeny ?? []} budovy={budovyMestecka}
           doporucenaId={doporucena?.id}
           onVyberMise={(mise) => {
             setSeed(`${props.svetId}-${Date.now()}`);
             setVybranaId(mise.id);
           }} />
-      ) : SCENY[props.svetId] ? (
+      ) : scena && prvkySceny ? (
         <ScenaSveta tokeny={props.tokeny} jazyk={props.jazyk}
           miseSveta={miseSveta} odmeny={props.odmeny ?? []}
           doporucenaId={doporucena?.id}
-          pozadi={SCENY[props.svetId].pozadi}
-          prvky={SCENY[props.svetId].prvky}
-          texty={SCENY[props.svetId].texty}
+          pozadi={scena.pozadi}
+          prvky={prvkySceny}
+          texty={scena.texty}
           onVyberMise={(mise) => {
             setSeed(`${props.svetId}-${Date.now()}`);
             setVybranaId(mise.id);

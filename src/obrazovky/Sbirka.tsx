@@ -2,7 +2,8 @@ import React from 'react';
 import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { ROZMERY, type Tokeny } from '../design/tokeny.ts';
 import { sirkaPolozky } from '../design/rozlozeni.ts';
-import type { Jazyk, Odmena, UdalostOdemceni } from '../jadro/typy.ts';
+import type { Jazyk, Odmena, Profil, UdalostOdemceni } from '../jadro/typy.ts';
+import { jeSvetViditelny } from '../jadro/svetyRocniku.ts';
 import { polozkySbirky, postupMap } from '../jadro/sbirka.ts';
 import { t, tSParametry, type KlicTextu } from '../lokalizace/index.ts';
 import { svetPodleId } from '../svety/svety.ts';
@@ -14,14 +15,25 @@ import { SamObrazek } from '../komponenty/SamObrazek.tsx';
 
 // Funkcni sbirka: casti mapy podle postupu svetu a nalepky s nazvy
 // misi. Zadna mena, loot boxy, zebricky ani surova ID.
-export function Sbirka(props: { tokeny: Tokeny; jazyk: Jazyk; odmeny: Odmena[]; odemceni?: UdalostOdemceni[] }) {
+export function Sbirka(props: { tokeny: Tokeny; jazyk: Jazyk; profil: Profil | null; odmeny: Odmena[]; odemceni?: UdalostOdemceni[] }) {
   const { width } = useWindowDimensions();
   const meritko = props.tokeny.meritkoTextu;
-  const polozky = polozkySbirky(props.odmeny);
-  const mapy = postupMap(props.odmeny);
+  const odemceniViditelne = (props.odemceni ?? []).filter((u) => jeSvetViditelny(props.profil, u.svetId));
+  const polozky = polozkySbirky(props.odmeny)
+    .filter((x) => !x.svetId || jeSvetViditelny(props.profil, x.svetId));
+  const mapy = postupMap(props.odmeny)
+    .filter((x) => jeSvetViditelny(props.profil, x.svetId));
   const nazevSveta = (svetId: string | null) => {
     const svet = svetId ? svetPodleId(svetId) : undefined;
-    return svet ? t(props.jazyk, svet.nazevKlic as KlicTextu) : '';
+    if (svet) return t(props.jazyk, svet.nazevKlic as KlicTextu);
+    // Stare odmeny a udalosti nesou puvodni id sveta rocniku.
+    const puvodni: Record<string, string> = {
+      'samuv-les': 'svetLes', 'mestecko-obchod': 'svetMestecko',
+      'samova-dilna': 'svetDilna', 'samova-vyprava': 'svetVyprava',
+      'kuchyne-laborator': 'svetKuchyne',
+    };
+    return svetId && puvodni[svetId]
+      ? t(props.jazyk, puvodni[svetId] as KlicTextu) : '';
   };
   return (
     <View style={{ flex: 1 }}>
@@ -34,16 +46,16 @@ export function Sbirka(props: { tokeny: Tokeny; jazyk: Jazyk; odmeny: Odmena[]; 
           <Text style={{ fontSize: ROZMERY.textDite * meritko, fontWeight: '700', color: props.tokeny.text }}>
             {t(props.jazyk, 'sbirkaMinihryNadpis')}
           </Text>
-          {(props.odemceni ?? []).length === 0 ? (
+          {odemceniViditelne.length === 0 ? (
             <Text style={{ fontSize: ROZMERY.textVedlejsi * meritko, color: props.tokeny.textZtlumeny }}>
               {t(props.jazyk, 'sbirkaMinihryPrazdne')}
             </Text>
-          ) : (props.odemceni ?? []).map((u) => (
+          ) : odemceniViditelne.map((u) => (
             <Text key={u.id} style={{ fontSize: ROZMERY.textDite * meritko, color: props.tokeny.text }}>
               {t(props.jazyk, u.minihraKlic as KlicTextu)} — {nazevSveta(u.svetId)}
             </Text>
           ))}
-          {(props.odemceni ?? []).length > 0 ? (
+          {odemceniViditelne.length > 0 ? (
             <Text style={{ fontSize: ROZMERY.textVedlejsi * meritko, color: props.tokeny.textZtlumeny }}>
               {t(props.jazyk, 'sbirkaMinihryText')}
             </Text>

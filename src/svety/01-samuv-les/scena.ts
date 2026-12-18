@@ -25,7 +25,7 @@ export const PRVKY_LESA: PrvekSceny[] = [
     // obrazi listim a kvety a nakonec je plna zralych jablek.
     id: 'jablonova-mytina',
     nazevKlic: 'prvekLesJablonovaMytina',
-    poradiMisi: [1, 2, 3],
+    poradiMisi: [1, 2, 3, 4, 5, 6],
     akcent: '#C93B2E',
     pozice: { x: 28, y: 95, sirka: 48 },
     obrazky: [
@@ -40,7 +40,7 @@ export const PRVKY_LESA: PrvekSceny[] = [
     // Prazdna spizirna v parezu se postupne plni zasobami.
     id: 'lesni-spizirna',
     nazevKlic: 'prvekLesLesniSpizirna',
-    poradiMisi: [4, 5, 6],
+    poradiMisi: [7, 8, 9, 10, 11, 12],
     akcent: '#B7791F',
     pozice: { x: 73, y: 67, sirka: 46 },
     obrazky: [
@@ -56,7 +56,7 @@ export const PRVKY_LESA: PrvekSceny[] = [
     // se rozsviti a nakonec vita s vlajeckami a rozkvetlou zahradkou.
     id: 'samova-chaloupka',
     nazevKlic: 'prvekLesSamovaChaloupka',
-    poradiMisi: [7, 8, 9],
+    poradiMisi: [13, 14, 15, 16, 17, 18, 19],
     akcent: '#2E7FB8',
     pozice: { x: 32, y: 47, sirka: 44 },
     obrazky: [

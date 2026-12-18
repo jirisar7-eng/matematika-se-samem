@@ -1,3 +1,4 @@
+import { maTextMise, textMise } from '../src/svety/texty.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cs, sk, t } from '../src/lokalizace/index.ts';
@@ -55,7 +56,7 @@ function overUlohu(uloha: Uloha): void {
   if (spravna.parametry?.hodnota !== undefined) {
     assert.equal(spravna.parametry.hodnota, vysledek, klic);
     // Velka cisla v moznostech jsou formatovana po trojicich.
-    assert.equal(spravna.popisek,
+    assert.equal(spravna.popisek?.replace('−', '-'),
       String(vysledek).replace(/\B(?=(\d{3})+(?!\d))/g, ' '), klic);
   }
 
@@ -74,8 +75,12 @@ function overUlohu(uloha: Uloha): void {
   if (operace === 'zbytek') {
     const samotny = klic === 'zadani.v5.deleni.zbytekSamotny'
       || klic === 'zadani.v5.slovni.krabice';
-    const podil = samotny ? c ?? 0 : vysledek;
+    // Krabice celkem: vysledek je strop podilu (plne + jedna na
+    // zbytek), podil samotny je o jedna mensi (audit 17. 12. 2026).
+    const krabiceCelkem = klic === 'zadani.v5.deleni.krabice';
+    const podil = samotny ? c ?? 0 : krabiceCelkem ? vysledek - 1 : vysledek;
     const zbytek = samotny ? vysledek : c ?? 0;
+    if (krabiceCelkem) assert.equal(vysledek, Math.ceil(a / b), klic);
     assert.equal(a, b * podil + zbytek, 'a = b*podíl + zbytek');
     assert.ok(zbytek >= 1 && zbytek < b, 'zbytek menší než dělitel');
     if (spravna.parametry?.podil !== undefined) {
@@ -88,7 +93,10 @@ function overUlohu(uloha: Uloha): void {
   }
   if (operace === 'plocha') assert.equal(vysledek, a * b, klic);
   if (operace === 'porovnani') assert.equal(vysledek, Math.max(a, b), klic);
-  if (operace === 'logika') assert.equal(vysledek, (c ?? 0) + b, klic);
+  if (operace === 'logika' && !klic.includes('v5.logika.')
+    && !klic.includes('v5.pravdepodobnost.')) {
+    assert.equal(vysledek, (c ?? 0) + b, klic);
+  }
   if (operace === 'pocet') {
     assert.ok(vysledek >= 0 && vysledek <= 9, 'číslice řádu');
     assert.equal(vysledek, a);
@@ -108,7 +116,9 @@ function overUlohu(uloha: Uloha): void {
       else assert.equal(vysledek, aSetiny + bSetiny, klic);
     } else if (klic.includes('.minus')) {
       assert.equal(vysledek, aSetiny - cisloParametru(uloha, 'bSetiny'), klic);
-    } else if (klic.endsWith('.krat10')) assert.equal(vysledek, aSetiny * 10);
+    } else if (klic.endsWith('.kratCele')) assert.equal(vysledek, aSetiny * b, klic);
+    else if (klic.endsWith('.delenoCele')) assert.equal(aSetiny, vysledek * b, klic);
+    else if (klic.endsWith('.krat10')) assert.equal(vysledek, aSetiny * 10);
     else if (klic.endsWith('.krat100')) assert.equal(vysledek, aSetiny * 100);
     else if (klic.endsWith('.deleno10')) assert.equal(aSetiny, vysledek * 10);
     else if (klic.endsWith('.deleno100')) assert.equal(aSetiny, vysledek * 100);
@@ -163,8 +173,14 @@ function overUlohu(uloha: Uloha): void {
       || uloha.vizual.typ === 'graf' || uloha.vizual.typ === 'carovyGraf'
       ? uloha.vizual.hodnoty : [];
     assert.equal(hodnoty.length, 4, 'tabulka/graf má 4 dny');
-    assert.deepEqual(hodnoty,
-      [p.a, p.b, p.c, p.d].map(Number), 'hodnoty = parametry');
+    if (klic === 'zadani.v5.tabulka.chybejici') {
+      // Chybejici hodnota se ve vizualu ukazuje jako ? (0), ne prozrazena.
+      assert.deepEqual(hodnoty, [Number(p.a), Number(p.b), Number(p.c), 0]);
+      assert.equal(p.d, undefined, 'chybejici hodnota neni v parametrech');
+    } else {
+      assert.deepEqual(hodnoty,
+        [p.a, p.b, p.c, p.d].map(Number), 'hodnoty = parametry');
+    }
     if (klic.endsWith('.cteni') || klic.endsWith('Cteni')) {
       assert.equal(vysledek, hodnoty[a - 1]);
     }
@@ -177,7 +193,7 @@ function overUlohu(uloha: Uloha): void {
     }
     if (klic === 'zadani.v5.tabulka.chybejici') {
       assert.equal(a - b, vysledek);
-      assert.equal(hodnoty[3], vysledek);
+      assert.equal(hodnoty[3], 0, 'chybejici hodnota skryta');
     }
     if (klic === 'zadani.v5.graf.carovyMaxDen') {
       assert.equal(hodnoty[vysledek - 1], Math.max(...hodnoty));
@@ -270,7 +286,7 @@ function overUlohu(uloha: Uloha): void {
       assert.equal(spravna.parametry.setiny, vysledek, klic);
     }
   }
-  assert.ok(vysledek >= 0 && vysledek <= 10000000000,
+  assert.ok(vysledek >= -20 && vysledek <= 10000000000,
     `${klic}: výsledek ${vysledek} v oboru`);
 
   // Inventura vizuálu: vykreslené kusy přesně odpovídají zadání.
@@ -324,20 +340,20 @@ function overUlohu(uloha: Uloha): void {
   }
 }
 
-test('registr kuchyně: 30 misí a 23 dovedností v pořadí učiva', () => {
+test('registr kuchyně: 37 misí a 29 dovedností v pořadí učiva', () => {
   const mise = miseProSvet('kuchyne-laborator');
-  assert.equal(mise.length, 30);
+  assert.equal(mise.length, 37);
   assert.deepEqual(mise.map((m) => m.poradi),
-    Array.from({ length: 30 }, (_, i) => 401 + i));
+    Array.from({ length: 37 }, (_, i) => 401 + i));
   const dovednosti = vsechnyDovednosti()
-    .filter((d) => d.svetId === 'kuchyne-laborator');
-  assert.equal(dovednosti.length, 23);
+    .filter((d) => d.rocnik === 5);
+  assert.equal(dovednosti.length, 29);
   const dovednostIds = new Set(dovednosti.map((d) => d.id));
   for (const m of mise) {
     assert.ok(m.pocetVariaci >= 50, `${m.id}: variace`);
     for (const d of m.dovednostIds) assert.ok(dovednostIds.has(d), d);
     for (const klic of [m.nazevKlic, m.pribehKlic, m.cilKlic]) {
-      assert.ok(maTextKuchyne(klic), `${m.id}: ${klic}`);
+      assert.ok((maTextKuchyne(klic) || maTextMise(klic)), `${m.id}: ${klic}`);
     }
   }
   for (const d of dovednosti) {
@@ -365,8 +381,8 @@ test('mise kuchyně CZ/SK: přepočet, vizuál a texty (60 seedů)', () => {
             `${mise.id}/${uloha.dovednostId}`);
           for (const klic of [uloha.zadaniKlic, ...uloha.napovedyKlice,
             uloha.vysvetleniKlic]) {
-            assert.ok(maTextKuchyne(klic), `${mise.id}: chybí ${klic}`);
-            const text = textKuchyne(jazyk, klic, uloha.parametry);
+            assert.ok((maTextKuchyne(klic) || maTextMise(klic)), `${mise.id}: chybí ${klic}`);
+            const text = textMise(jazyk, klic, uloha.parametry);
             assert.doesNotMatch(text, /\{\w+\}/,
               `${mise.id} ${jazyk} ${klic}: ${text}`);
           }
@@ -412,7 +428,7 @@ test('kurz eura: vzorový kurz v misích, živý kurz stejným tvarem', () => {
   assert.equal(zive.length, 4);
   for (const uloha of zive) {
     assert.equal(uloha.parametry.kurz, 25, 'kurz zaokrouhlený pro děti');
-    assert.match(textKuchyne('cs', uloha.zadaniKlic, uloha.parametry),
+    assert.match(textMise('cs', uloha.zadaniKlic, uloha.parametry),
       /1 € = 25 Kč/, 'kurz je v zadání nahlas');
   }
   const jiny = kurzUloha(new Nahoda('kurz-2'), 'm5-27', 0, 30);

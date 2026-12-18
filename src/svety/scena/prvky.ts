@@ -40,7 +40,7 @@ export function stavPrvku(
       .map((poradi) => serazene[poradi - 1])
       .filter((m): m is MiseDefinice => Boolean(m));
     const hotoveMise = mise.filter((m) => ziskane.has(m.odmenaId));
-    const stupen = Math.min(3, hotoveMise.length) as StupenPrvku;
+    const stupen = (hotoveMise.length === 0 ? 0 : Math.min(3, Math.ceil((hotoveMise.length * 3) / mise.length))) as StupenPrvku;
     return {
       prvek,
       mise,

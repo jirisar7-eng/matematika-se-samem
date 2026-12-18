@@ -34,8 +34,10 @@ export function jednotkyUloha(
   }
   const vysledek = nahoda.cele(2, druh.nasobek === 1000 ? 90 : 400);
   const a = vysledek * druh.nasobek;
+  // Vysvetleni musi mit vlastni Zpet sablonu: dopredna by tvrdila
+  // opacny prevod (a je v mensi jednotce, vysledek ve vetsi).
   return cislo(nahoda, Z(miseId, 'vyprava-jednotky',
-    `zadani.v4.jednotky.${druh.klic}Zpet`, 'jednotky', `vysvetleni.v4.jednotky.${druh.klic}`),
+    `zadani.v4.jednotky.${druh.klic}Zpet`, 'jednotky', `vysvetleni.v4.jednotky.${druh.klic}Zpet`),
   { a, vysledek }, { typ: 'zadny' },
   { operace: 'jednotky', a, b: druh.nasobek, vysledek }, 100000,
   [vysledek * 10, vysledek + 10]);
@@ -206,7 +208,8 @@ export function trojuhelnikUloha(
     return cislo(nahoda, Z(miseId, 'vyprava-soumernost-trojuhelnik',
       'zadani.v4.trojuhelnik.nejdelsi', 'trojuhelnik', 'vysvetleni.v4.trojuhelnik.nejdelsi'),
     { a, b, vysledek },
-    { typ: 'trojuhelnikStrany', strany: [a, b, vysledek] },
+    // Treti strana je hledana: jeji popisek se nekresli.
+    { typ: 'trojuhelnikStrany', strany: [a, b, vysledek], skrytaStrana: 2 },
     { operace: 'geometrie', a, b, vysledek }, 60,
     [a + b, Math.abs(a - b) + 1]);
   }

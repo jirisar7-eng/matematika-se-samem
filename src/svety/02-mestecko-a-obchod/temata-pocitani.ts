@@ -291,7 +291,9 @@ export function minceSoucet(nahoda: Nahoda): Uloha {
 }
 
 export function minceZaplat(nahoda: Nahoda): Uloha {
-  const b = nahoda.vyber([20, 50, 100]);
+  // Jen skutecne mince: 100 Kc ani 100 centu mince neni,
+  // text rika 'plati minci' (CZ) / 'plati mincou' (SK).
+  const b = nahoda.vyber([20, 50]);
   const a = nahoda.cele(3, b - 2);
   const vysledek = b - a;
   return vyber(nahoda, Z('m2-17', 'mestecko-mince',

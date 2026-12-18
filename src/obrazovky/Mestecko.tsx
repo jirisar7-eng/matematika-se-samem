@@ -7,7 +7,7 @@ import { t, tSParametry, type KlicTextu } from '../lokalizace/index.ts';
 import type { MiseDefinice } from '../mise/index.ts';
 import { textMise } from '../svety/texty.ts';
 import {
-  postupMestecka, stavBudov, type StavBudovy,
+  postupMestecka, stavBudov, type BudovaMestecka, type StavBudovy,
 } from '../svety/02-mestecko-a-obchod/budovy.ts';
 import { OBRAZKY_BUDOV, POZADI_MESTECKA, POZICE_BUDOV } from '../svety/02-mestecko-a-obchod/obrazkyBudov.ts';
 import { SamObrazek } from '../komponenty/SamObrazek.tsx';
@@ -21,6 +21,7 @@ export function Mestecko(props: {
   miseSveta: MiseDefinice[];
   odmeny: Odmena[];
   doporucenaId?: string;
+  budovy?: BudovaMestecka[];
   onVyberMise: (mise: MiseDefinice) => void;
 }) {
   const { width } = useWindowDimensions();
@@ -28,8 +29,8 @@ export function Mestecko(props: {
   const [rezim, setRezim] = useState<'mapa' | 'seznam'>('mapa');
   const [sirkaSceny, setSirkaSceny] = useState(0);
   const [vybranaId, setVybranaId] = useState<string | null>(null);
-  const budovy = stavBudov(props.miseSveta, props.odmeny);
-  const postup = postupMestecka(props.miseSveta, props.odmeny);
+  const budovy = stavBudov(props.miseSveta, props.odmeny, props.budovy);
+  const postup = postupMestecka(props.miseSveta, props.odmeny, props.budovy);
   const vybrana = budovy.find((b) => b.budova.id === vybranaId) ?? null;
   const ziskane = new Set(props.odmeny.map((o) => o.id));
   const doporucenaObj = props.miseSveta.find((m) => m.id === props.doporucenaId);

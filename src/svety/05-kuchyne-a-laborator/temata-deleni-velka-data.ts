@@ -52,13 +52,16 @@ export function deleniDvojcifernyZbytek(
   const zbytek = nahoda.cele(1, b - 1);
   const a = b * podil + zbytek;
   if (varianta % 4 === 2) {
-    // Kolik krabic je treba: podil + 1 kvuli zbytku.
-    const vysledek = podil + 1;
+    // Kolik krabic je treba celkem: strop podilu, tedy plne
+    // krabice (podil) + jedna na zbytek. Kontrola.vysledek musi
+    // byt strop, jinak cislo() oznaci za spravny jen pocet
+    // plnych krabic (audit 17. 12. 2026: 18 misto 19).
+    const vysledek = Math.ceil(a / b);
     return cislo(nahoda, Z(miseId, dovednost,
       'zadani.v5.deleni.krabice', 'deleniZbytek', 'vysvetleni.v5.deleni.krabice'),
     { a, b, mezivysledek: podil, zbytek, vysledek },
     { typ: 'pisemneDeleni', a, b },
-    { operace: 'zbytek', a, b, c: zbytek, vysledek: podil }, 200,
+    { operace: 'zbytek', a, b, c: zbytek, vysledek }, 200,
     [podil, vysledek + 1]);
   }
   if (varianta % 4 === 3) {
@@ -229,10 +232,13 @@ export function tabulky5(
     }, 60, [Math.max(...hodnoty)]);
   }
   const soucet = a + b + c + d;
+  // Chybejici hodnota se nesmi prozradit: parametry bez d a vizual
+  // ma na jejim miste 0, kterou Tabulka vykresli jako otaznik
+  // (hodnoty mereni jsou vzdy >= 3, 0 tedy neni skutecna hodnota).
   return cislo(nahoda, Z(miseId, dovednost,
     'zadani.v5.tabulka.chybejici', 'tabulka', 'vysvetleni.v5.tabulka.chybejici'),
-  { ...parametry, mezivysledek: soucet, vysledek: d },
-  { typ: 'tabulka', hodnoty },
+  { a, b, c, mezivysledek: soucet, vysledek: d },
+  { typ: 'tabulka', hodnoty: [a, b, c, 0] },
   { operace: 'data', a: soucet, b: a + b + c, vysledek: d }, 60,
   [a, b, c].filter((h) => h !== d));
 }

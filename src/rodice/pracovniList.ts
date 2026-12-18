@@ -1,6 +1,6 @@
 import type { Jazyk } from '../jadro/typy.ts';
 import { t, tSParametry } from '../lokalizace/index.ts';
-import type { MiseDefinice, Moznost, Uloha, Vizual } from '../mise/typy.ts';
+import { dovednostPodleId, type MiseDefinice, type Moznost, type Uloha, type Vizual } from '../mise/typy.ts';
 import { textMise } from '../svety/texty.ts';
 
 // Pracovni list k tisku pro rodice: ulohy z overenych sablon mise
@@ -14,8 +14,18 @@ export interface PolozkaListu {
   odpoved: string;
 }
 
+export interface ObsahListu {
+  cil: string;
+  temata: string[];
+  typyPrikladu: string[];
+  rozsah: string;
+  pocetUloh: number;
+  pocetVariaci: number;
+}
+
 export interface PracovniList {
   miseNazev: string;
+  obsah: ObsahListu;
   polozky: PolozkaListu[];
 }
 
@@ -114,11 +124,14 @@ export function popisVizualu(jazyk: Jazyk, vizual: Vizual): string | null {
         a: vizual.a, b: vizual.b, c: vizual.c, d: vizual.d,
       });
     case 'tabulka':
-      return tSParametry(jazyk, 'listTabulka', { hodnoty: vizual.hodnoty.join(', ') });
+      return tSParametry(jazyk, 'listTabulka', { hodnoty: vizual.hodnoty.map((h) => (h === 0 ? '?' : h)).join(', ') });
     case 'graf':
       return tSParametry(jazyk, 'listGraf', { hodnoty: vizual.hodnoty.join(', ') });
     case 'teplomer':
-      return tSParametry(jazyk, 'listTeplomer', { teplota: vizual.teplota });
+      // Skryty popisek (cteni teploty) nesmi prozradit ani list.
+      return tSParametry(jazyk, 'listTeplomer', {
+        teplota: vizual.skrytPopisek ? '?' : vizual.teplota,
+      });
     case 'uhly':
       return tSParametry(jazyk, 'listUhly', { uhly: vizual.uhly.join(', ') });
     case 'primky':
@@ -128,28 +141,29 @@ export function popisVizualu(jazyk: Jazyk, vizual: Vizual): string | null {
         sirka: vizual.sirka, vyska: vizual.vyska, pocet: vizual.bunky.length,
       });
     case 'trojuhelnikStrany':
-      return tSParametry(jazyk, 'listTrojuhelnik', { strany: vizual.strany.join(', ') });
+      return tSParametry(jazyk, 'listTrojuhelnik', {
+        strany: vizual.strany
+          .map((s, i) => (i === vizual.skrytaStrana ? '?' : s)).join(', '),
+      });
     case 'rimske':
       return vizual.zapis;
     case 'desetinne':
-      return tSParametry(jazyk, 'listDesetinne', {
-        hodnota: (vizual.setiny / 100).toFixed(vizual.mista).replace('.', ','),
-      });
+      return t(jazyk, 'listDesetinneBezHodnoty');
     case 'desetinneDva':
       return tSParametry(jazyk, 'listDesetinneDva', {
         a: (vizual.aSetiny / 100).toFixed(vizual.mista).replace('.', ','),
         b: (vizual.bSetiny / 100).toFixed(vizual.mista).replace('.', ','),
       });
     case 'desetinneOsa':
-      return tSParametry(jazyk, 'listDesetinneOsa', {
-        hodnota: (vizual.hodnotaSetiny / 100).toFixed(1).replace('.', ','),
-      });
+      return t(jazyk, 'listDesetinneOsaBezHodnoty');
     case 'carovyGraf':
       return tSParametry(jazyk, 'listCarovyGraf', { hodnoty: vizual.hodnoty.join(', ') });
     case 'souradnice':
-      return tSParametry(jazyk, 'listSouradnice', { x: vizual.x, y: vizual.y });
+      return t(jazyk, 'listSouradniceBezHodnoty');
     case 'kruh':
-      return tSParametry(jazyk, 'listKruh', { polomer: vizual.polomer });
+      return tSParametry(jazyk, vizual.druh === 'kruh' ? 'listKruhVyplneny' : 'listKruznice', {
+        polomer: vizual.skrytPopisek ? '?' : vizual.polomer,
+      });
     case 'kvadrSit':
       return tSParametry(jazyk, 'listKvadrSit', {
         a: vizual.a, b: vizual.b, c: vizual.c,
@@ -173,14 +187,65 @@ function polozka(jazyk: Jazyk, uloha: Uloha): PolozkaListu {
   };
 }
 
+const TYPY_OPERACI: Record<Uloha['kontrola']['operace'], string> = {
+  pocet: 'listTypPocet', plus: 'listTypPlus', minus: 'listTypMinus',
+  porovnani: 'listTypPorovnani', rozklad: 'listTypRozklad', tvar: 'listTypTvar',
+  krat: 'listTypKrat', deleno: 'listTypDeleno', cast: 'listTypCast',
+  zaokrouhleni: 'listTypZaokrouhleni', zavorky: 'listTypZavorky',
+  geometrie: 'listTypGeometrie', cas: 'listTypCas', delka: 'listTypDelka',
+  sit: 'listTypSit', mince: 'listTypMince', logika: 'listTypLogika',
+  zbytek: 'listTypZbytek', jednotky: 'listTypJednotky', obvod: 'listTypObvod',
+  plocha: 'listTypPlocha', zlomek: 'listTypZlomek', data: 'listTypData',
+  rimske: 'listTypRimske', zaporne: 'listTypZaporne', prumer: 'listTypPrumer',
+  desetinne: 'listTypDesetinne', finance: 'listTypFinance', plusMinus: 'listTypPlusMinus',
+};
+
+// Priblizny obsah listu pro rodice, odvozeny z cilu mise, dovednosti
+// a skutecnych uloh tohoto listu (typy a ciselny rozsah), ne z odhadu.
+function obsahListu(mise: MiseDefinice, jazyk: Jazyk, ulohy: Uloha[]): ObsahListu {
+  const temata = mise.dovednostIds
+    .map((id) => dovednostPodleId(id)?.nazevKlic)
+    .filter((klic): klic is string => Boolean(klic))
+    .map((klic) => t(jazyk, klic as never));
+  const pocty = new Map<string, number>();
+  for (const uloha of ulohy) {
+    const typ = t(jazyk, TYPY_OPERACI[uloha.kontrola.operace] as never);
+    pocty.set(typ, (pocty.get(typ) ?? 0) + 1);
+  }
+  const desetinne = ulohy.some((u) => u.kontrola.operace === 'desetinne'
+    || u.kontrola.operace === 'finance');
+  const hodnoty = ulohy.flatMap((u) => [u.kontrola.a, u.kontrola.b, u.kontrola.c, u.kontrola.vysledek])
+    .filter((v): v is number => typeof v === 'number' && Number.isFinite(v))
+    .map((v) => (desetinne && Math.abs(v) >= 100 ? v / 100 : v));
+  const min = Math.min(...hodnoty);
+  const max = Math.max(...hodnoty);
+  const format = (v: number) => (Number.isInteger(v)
+    ? String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
+    : v.toFixed(2).replace('.', ','));
+  return {
+    cil: textMise(jazyk, mise.cilKlic),
+    temata,
+    typyPrikladu: [...pocty.entries()].map(([typ, pocet]) =>
+      tSParametry(jazyk, 'listTypSPoctem', { typ, pocet })),
+    rozsah: min === max
+      ? tSParametry(jazyk, 'listRozsahJedna', { hodnota: format(min) })
+      : tSParametry(jazyk, 'listRozsah', { min: format(min), max: format(max) }),
+    pocetUloh: ulohy.length,
+    pocetVariaci: mise.pocetVariaci,
+  };
+}
+
 // List z ukazky a uloh mise; opakovane generovani s jinym seedem
 // da jine cisla ze stejne overene sablony.
 export function sestavPracovniList(
   mise: MiseDefinice, jazyk: Jazyk, seed: string,
 ): PracovniList {
-  const ulohy = [mise.generujUkazku(`${seed}-ukazka`, jazyk), ...mise.generuj(seed, jazyk)];
+  // Stejny seed jako v misi: generujSloty podpis ukazky rezervuje,
+  // takze se ukazka s zadnym ukolem listu neshoduje.
+  const ulohy = [mise.generujUkazku(seed, jazyk), ...mise.generuj(seed, jazyk)];
   return {
     miseNazev: textMise(jazyk, mise.nazevKlic),
+    obsah: obsahListu(mise, jazyk, ulohy),
     polozky: ulohy.map((u) => polozka(jazyk, u)),
   };
 }

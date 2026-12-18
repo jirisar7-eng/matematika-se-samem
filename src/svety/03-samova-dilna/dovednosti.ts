@@ -36,4 +36,9 @@ export const DOVEDNOSTI_DILNY: DovednostDefinice[] = [
   D('dilna-obvod-plocha', 'dovednostDilnaObvod'),
   D('dilna-telesa-sit', 'dovednostDilnaTelesa'),
   D('dilna-slovni', 'dovednostDilnaSlovni'),
+  // Doplneni (mise-doplneni.ts): vice cisel do 1 000, pisemne
+  // nasobeni jednocifernym cinitelem, cary a primky v dilne.
+  D('dilna-vice-cisel-1000', 'dovednostDilnaViceCisel1000'),
+  D('dilna-pisemne-nasobeni', 'dovednostDilnaPisemneNasobeni'),
+  D('dilna-geometrie-cary', 'dovednostDilnaGeometrieCary'),
 ];

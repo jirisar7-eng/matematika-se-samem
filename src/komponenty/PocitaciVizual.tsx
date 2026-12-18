@@ -214,6 +214,8 @@ export function PocitaciVizual(props: {
   tokeny: Tokeny;
   vizual: Vizual;
   pocitaniPoJednom?: boolean;
+  // Adaptivni meritko podle vysky displeje (mise bez rolovani).
+  meritko?: number;
 }) {
   if (props.vizual.typ === 'zadny') return null;
   if (props.vizual.typ !== 'skupiny' && props.vizual.typ !== 'tvary') {
@@ -228,10 +230,10 @@ export function PocitaciVizual(props: {
     return (
       <View style={{
         flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center',
-        gap: 14, maxWidth: 360,
+        gap: Math.round(14 * (props.meritko ?? 1)), maxWidth: 360,
       }}>
         {props.vizual.tvary.map((tvar, i) => (
-          <TvarObrazek key={i} tvar={tvar} velikost={52} />
+          <TvarObrazek key={i} tvar={tvar} velikost={Math.round(52 * (props.meritko ?? 1))} />
         ))}
       </View>
     );
@@ -242,15 +244,16 @@ export function PocitaciVizual(props: {
   // proto mensi predmety a zadne zalomeni skupin pod sebe.
   const viceSkupin = skupiny.length > 1;
   const hodneSkupin = skupiny.length > 2;
-  const velikost = skupiny.length > 4 ? 20
+  const zakladniVelikost = skupiny.length > 4 ? 20
     : hodneSkupin ? (celkem > 24 ? 22 : 26)
     : viceSkupin ? (celkem > 24 ? 24 : celkem > 14 ? 30 : 36)
     : celkem > 20 ? 28 : celkem > 10 ? 36 : 50;
+  const velikost = Math.max(16, Math.round(zakladniVelikost * (props.meritko ?? 1)));
   let poradi = 0;
   return (
     <View style={{
       flexDirection: 'row', flexWrap: skupiny.length === 2 ? 'nowrap' : 'wrap',
-      justifyContent: 'center', alignItems: 'flex-start', gap: viceSkupin ? 12 : 20,
+      justifyContent: 'center', alignItems: 'flex-start', gap: Math.round((viceSkupin ? 12 : 20) * (props.meritko ?? 1)),
     }}>
       {skupiny.map((skupina, gi) => (
         <View key={gi} style={{
@@ -262,7 +265,7 @@ export function PocitaciVizual(props: {
             : hodneSkupin ? '30%' : undefined,
           maxWidth: viceSkupin ? undefined : velikost * 5 + 24,
           borderWidth: 2, borderStyle: skupina.pocet === 0 ? 'dashed' : 'solid',
-          borderColor: props.tokeny.okraj, borderRadius: 18, padding: 10,
+          borderColor: props.tokeny.okraj, borderRadius: 18, padding: Math.max(6, Math.round(10 * (props.meritko ?? 1))),
           minWidth: hodneSkupin ? velikost + 12 : velikost + 20, minHeight: velikost + 20,
           alignItems: 'center',
         }}>

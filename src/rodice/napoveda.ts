@@ -1,6 +1,6 @@
 import type { KlicTextu } from '../lokalizace/index.ts';
 
-// Temata napovedy pro rodice v aplikaci (za PINem); texty jsou
+// Temata napovedy pro rodice v aplikaci (bez PINu); texty jsou
 // lokalizovane klice CZ/SK, stejny obsah je na webu pro rodice.
 export interface TemaNapovedy {
   nadpisKlic: KlicTextu;

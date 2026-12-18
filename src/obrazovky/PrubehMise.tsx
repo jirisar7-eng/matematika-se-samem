@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, Text, View, type ScrollViewInstance } from 'react-native';
+import { Pressable, ScrollView, Text, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
 import { ROZMERY, type Tokeny } from '../design/tokeny.ts';
+import { prodlevaPoSpravneOdpovedi, rozlozeniMise, type RozlozeniMise } from '../design/rozlozeni.ts';
 import type { UrovenPodpory } from '../jadro/adaptace.ts';
 import type { Jazyk } from '../jadro/typy.ts';
 import { t } from '../lokalizace/index.ts';
@@ -21,7 +22,7 @@ import type { Zvuk } from '../zvuk/zvuk.ts';
 function MoznostTlacitko(props: {
   tokeny: Tokeny; jazyk: Jazyk; moznost: Moznost;
   stav: 'bezna' | 'spravna' | 'vybranaSpatne';
-  zakazano: boolean; onPress: () => void;
+  zakazano: boolean; onPress: () => void; rozlozeni: RozlozeniMise;
 }) {
   const { moznost } = props;
   const popisek = moznost.popisek !== undefined
@@ -42,7 +43,7 @@ function MoznostTlacitko(props: {
       disabled={props.zakazano}
       onPress={props.onPress}
       style={{
-        flexGrow: 1, flexBasis: '40%', minHeight: 72,
+        flexGrow: 1, flexBasis: '40%', minHeight: Math.max(ROZMERY.dotykMin, props.rozlozeni.vyskaOdpovedi),
         alignItems: 'center', justifyContent: 'center',
         borderRadius: ROZMERY.radiusKarty, borderWidth: 3,
         borderColor: props.stav === 'spravna'
@@ -52,14 +53,14 @@ function MoznostTlacitko(props: {
         padding: ROZMERY.mezera,
       }}>
       {moznost.tvar ? (
-        <TvarObrazek tvar={moznost.tvar} velikost={52} />
+        <TvarObrazek tvar={moznost.tvar} velikost={Math.round(52 * props.rozlozeni.meritkoVizualu)} />
       ) : moznost.cara ? (
-        <CaraObrazek cara={moznost.cara} sirka={120} />
+        <CaraObrazek cara={moznost.cara} sirka={Math.round(120 * props.rozlozeni.meritkoVizualu)} />
       ) : moznost.teleso ? (
-        <TelesoObrazek teleso={moznost.teleso} velikost={64} />
+        <TelesoObrazek teleso={moznost.teleso} velikost={Math.round(64 * props.rozlozeni.meritkoVizualu)} />
       ) : (
         <Text style={{
-          fontSize: (moznost.hodnota !== undefined ? 32 : ROZMERY.textDiteVelky) * props.tokeny.meritkoTextu,
+          fontSize: (moznost.hodnota !== undefined ? Math.round(32 * props.rozlozeni.meritkoVizualu) : props.rozlozeni.zadani) * props.tokeny.meritkoTextu,
           fontWeight: '800', color: props.tokeny.text,
         }}>{popisek}</Text>
       )}
@@ -70,7 +71,8 @@ function MoznostTlacitko(props: {
 function UlohaKrok(props: {
   tokeny: Tokeny; jazyk: Jazyk; uloha: Uloha;
   spolecne: boolean; podpora: UrovenPodpory;
-  zvuk: Zvuk; predcitaniPovoleno: boolean;
+  zvuk: Zvuk; predcitaniPovoleno: boolean; klidnyRezim: boolean;
+  rozlozeni: RozlozeniMise;
   onPokus: (dovednostId: string, uspesny: boolean) => void;
   onDalsi: () => void;
 }) {
@@ -81,6 +83,24 @@ function UlohaKrok(props: {
     props.spolecne && props.podpora >= 2 ? 1 : 0,
   );
   const [pokusZaznamenan, setPokusZaznamenan] = useState(false);
+
+  const vysvetleni = textMise(jazyk, uloha.vysvetleniKlic, uloha.parametry);
+  const pokracovano = useRef(false);
+  const pokracuj = () => {
+    if (pokracovano.current) return;
+    pokracovano.current = true;
+    props.onDalsi();
+  };
+  // Po spravne odpovedi kratka pochvala a automaticky dalsi ukol:
+  // dite nemusi hledat tlacitko Další ani rolovat (POCO, 17. 12. 2026).
+  // Tuknuti na pochvalu pokracuje hned, casovac se pri odchodu rusi.
+  useEffect(() => {
+    if (!spravne) return;
+    const casovac = setTimeout(
+      pokracuj, prodlevaPoSpravneOdpovedi(vysvetleni.length, props.klidnyRezim));
+    return () => clearTimeout(casovac);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [spravne]);
 
   const odpovez = (moznost: Moznost) => {
     if (spravne) return;
@@ -100,53 +120,69 @@ function UlohaKrok(props: {
   };
 
   return (
-    <View style={{ gap: ROZMERY.mezeraVelka }}>
+    <View style={{ gap: props.rozlozeni.mezera }}>
       <Text style={{ fontSize: ROZMERY.textVedlejsi * props.tokeny.meritkoTextu, fontWeight: '700', color: props.tokeny.textZtlumeny }}>
         {t(jazyk, props.spolecne ? 'tedSpolu' : 'tedTy')}
       </Text>
-      <Text style={{ fontSize: ROZMERY.textDiteVelky * props.tokeny.meritkoTextu, fontWeight: '700', color: props.tokeny.text }}>
+      <Text style={{ fontSize: props.rozlozeni.zadani * props.tokeny.meritkoTextu, fontWeight: '700', color: props.tokeny.text }}>
         {textMise(jazyk, uloha.zadaniKlic, uloha.parametry)}
       </Text>
       {props.predcitaniPovoleno ? (
-        <Tlacitko tokeny={props.tokeny} druh="vedlejsi"
+        <Tlacitko tokeny={props.tokeny} druh="vedlejsi" vyska={props.rozlozeni.vyskaTlacitka}
           popisek={t(jazyk, 'precistZadani')}
           onPress={() => props.zvuk.precti(
             textMise(jazyk, uloha.zadaniKlic, uloha.parametry), jazyk)} />
       ) : null}
       <PocitaciVizual tokeny={props.tokeny} vizual={uloha.vizual}
+        meritko={props.rozlozeni.meritkoVizualu}
         pocitaniPoJednom={napoveda >= 2 && !spravne} />
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: ROZMERY.mezera }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: props.rozlozeni.mezera }}>
         {uloha.moznosti.map((moznost) => (
           <MoznostTlacitko key={moznost.id} tokeny={props.tokeny} jazyk={jazyk}
-            moznost={moznost} zakazano={spravne}
+            moznost={moznost} zakazano={spravne} rozlozeni={props.rozlozeni}
             stav={spravne && moznost.id === uloha.spravnaId
               ? 'spravna'
               : vybrana === moznost.id && !spravne ? 'vybranaSpatne' : 'bezna'}
             onPress={() => odpovez(moznost)} />
         ))}
       </View>
-      {vybrana && !spravne ? (
-        <Text style={{ fontSize: ROZMERY.textDite * props.tokeny.meritkoTextu, color: props.tokeny.text }}>
-          {t(jazyk, 'zkusJinak')}
-        </Text>
-      ) : null}
-      {napoveda > 0 && !spravne ? (
-        <Text style={{ fontSize: ROZMERY.textDite * props.tokeny.meritkoTextu, color: props.tokeny.textZtlumeny }}>
-          {textMise(jazyk, uloha.napovedyKlice[napoveda - 1], uloha.parametry)}
-        </Text>
-      ) : null}
-      {spravne ? (
-        <View style={{ gap: ROZMERY.mezera }}>
-          <Text style={{ fontSize: ROZMERY.textDiteVelky * props.tokeny.meritkoTextu, fontWeight: '800', color: props.tokeny.text }}>
-            {t(jazyk, 'spravne')}
-          </Text>
-          <Text style={{ fontSize: ROZMERY.textDite * props.tokeny.meritkoTextu, color: props.tokeny.textZtlumeny }}>
-            {textMise(jazyk, uloha.vysvetleniKlic, uloha.parametry)}
-          </Text>
-          <Tlacitko tokeny={props.tokeny} popisek={t(jazyk, 'dalsi')} onPress={props.onDalsi} />
-        </View>
-      ) : napoveda < 3 ? (
-        <Tlacitko tokeny={props.tokeny} druh="vedlejsi" popisek={t(jazyk, 'napoveda')}
+      {/* Zpetna vazba, napoveda i pochvala maji vyhrazeny prostor,
+          aby se rozlozeni nehybalo a nic nepadalo pod okraj. */}
+      <View style={{ minHeight: props.rozlozeni.vyskaTlacitka, justifyContent: 'center', gap: 4 }}>
+        {spravne ? (
+          <Pressable accessibilityRole="button" accessibilityLabel={t(jazyk, 'dalsi')}
+            onPress={pokracuj}
+            style={{
+              minHeight: Math.max(ROZMERY.dotykMin, props.rozlozeni.vyskaTlacitka),
+              justifyContent: 'center', borderRadius: ROZMERY.radiusKarty,
+              backgroundColor: '#E4F2E6', paddingHorizontal: ROZMERY.mezera,
+              paddingVertical: 8,
+            }}>
+            <Text style={{ fontSize: props.rozlozeni.zadani * props.tokeny.meritkoTextu, fontWeight: '800', color: props.tokeny.text }}>
+              {t(jazyk, 'spravne')}
+            </Text>
+            <Text style={{ fontSize: props.rozlozeni.textDite * props.tokeny.meritkoTextu, color: props.tokeny.textZtlumeny }}>
+              {vysvetleni}
+            </Text>
+          </Pressable>
+        ) : (
+          <>
+            {vybrana ? (
+              <Text style={{ fontSize: props.rozlozeni.textDite * props.tokeny.meritkoTextu, color: props.tokeny.text }}>
+                {t(jazyk, 'zkusJinak')}
+              </Text>
+            ) : null}
+            {napoveda > 0 ? (
+              <Text style={{ fontSize: props.rozlozeni.textDite * props.tokeny.meritkoTextu, color: props.tokeny.textZtlumeny }}>
+                {textMise(jazyk, uloha.napovedyKlice[napoveda - 1], uloha.parametry)}
+              </Text>
+            ) : null}
+          </>
+        )}
+      </View>
+      {!spravne && napoveda < 3 ? (
+        <Tlacitko tokeny={props.tokeny} druh="vedlejsi" vyska={props.rozlozeni.vyskaTlacitka}
+          popisek={t(jazyk, 'napoveda')}
           onPress={() => setNapoveda((n) => Math.min(3, n + 1))} />
       ) : null}
     </View>
@@ -162,6 +198,7 @@ export function PrubehMise(props: {
   onDalsiMise?: () => void;
   zvuk: Zvuk;
   predcitaniPovoleno: boolean;
+  klidnyRezim?: boolean;
 }) {
   const { mise, jazyk } = props;
   const ulohy = useMemo(() => mise.generuj(props.seed, jazyk), [mise, props.seed, jazyk]);
@@ -169,6 +206,8 @@ export function PrubehMise(props: {
   const [faze, setFaze] = useState<'pribeh' | 'ukazka' | 'uloha' | 'oslava'>('pribeh');
   const [index, setIndex] = useState(0);
   const posuvnik = useRef<ScrollViewInstance>(null);
+  const { height: vyskaOkna } = useWindowDimensions();
+  const rozlozeni = rozlozeniMise(vyskaOkna);
 
   // Nova faze i nova uloha vzdy od zacatku obrazovky, ne odscrollovane.
   useEffect(() => {
@@ -178,10 +217,10 @@ export function PrubehMise(props: {
   return (
     <View style={{ flex: 1 }}>
       <ScrollView ref={posuvnik} contentContainerStyle={{
-        flexGrow: 1, padding: ROZMERY.mezeraVelka, gap: ROZMERY.mezeraVelka,
+        flexGrow: 1, padding: rozlozeni.odsazeni, gap: rozlozeni.mezera,
         width: '100%', maxWidth: 860, alignSelf: 'center',
       }}>
-        <Text style={{ fontSize: ROZMERY.nadpis * props.tokeny.meritkoTextu, fontWeight: '800', color: props.tokeny.text }}>
+        <Text style={{ fontSize: rozlozeni.nadpis * props.tokeny.meritkoTextu, fontWeight: '800', color: props.tokeny.text }}>
           {textMise(jazyk, mise.nazevKlic)}
         </Text>
         {faze === 'uloha' ? (
@@ -196,8 +235,8 @@ export function PrubehMise(props: {
         ) : null}
 
         {faze === 'pribeh' ? (
-          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: ROZMERY.mezeraVelka }}>
-            <SamObrazek velikost={240} zdroj={OBRAZKY_SVETU[mise.svetId]} popis={t(jazyk, 'samPopis')} />
+          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: rozlozeni.mezera }}>
+            <SamObrazek velikost={rozlozeni.velikostSama} zdroj={OBRAZKY_SVETU[mise.svetId]} popis={t(jazyk, 'samPopis')} />
             <Text style={{ fontSize: ROZMERY.textDite * props.tokeny.meritkoTextu, color: props.tokeny.text, textAlign: 'center' }}>
               {textMise(jazyk, mise.pribehKlic)}
             </Text>
@@ -211,11 +250,11 @@ export function PrubehMise(props: {
               onPress={() => setFaze('ukazka')} />
           </View>
         ) : faze === 'ukazka' ? (
-          <View style={{ gap: ROZMERY.mezeraVelka }}>
+          <View style={{ gap: rozlozeni.mezera }}>
             <Text style={{ fontSize: ROZMERY.textVedlejsi * props.tokeny.meritkoTextu, fontWeight: '700', color: props.tokeny.textZtlumeny }}>
               {t(jazyk, 'samUkazuje')}
             </Text>
-            <Text style={{ fontSize: ROZMERY.textDiteVelky * props.tokeny.meritkoTextu, fontWeight: '700', color: props.tokeny.text }}>
+            <Text style={{ fontSize: rozlozeni.zadani * props.tokeny.meritkoTextu, fontWeight: '700', color: props.tokeny.text }}>
               {textMise(jazyk, ukazka.zadaniKlic, ukazka.parametry)}
             </Text>
             {props.predcitaniPovoleno ? (
@@ -224,11 +263,11 @@ export function PrubehMise(props: {
                 onPress={() => props.zvuk.precti(
                   textMise(jazyk, ukazka.zadaniKlic, ukazka.parametry), jazyk)} />
             ) : null}
-            <PocitaciVizual tokeny={props.tokeny} vizual={ukazka.vizual} />
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: ROZMERY.mezera }}>
+            <PocitaciVizual tokeny={props.tokeny} vizual={ukazka.vizual} meritko={rozlozeni.meritkoVizualu} />
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: rozlozeni.mezera }}>
               {ukazka.moznosti.map((moznost) => (
                 <MoznostTlacitko key={moznost.id} tokeny={props.tokeny} jazyk={jazyk}
-                  moznost={moznost} zakazano
+                  moznost={moznost} zakazano rozlozeni={rozlozeni}
                   stav={moznost.id === ukazka.spravnaId ? 'spravna' : 'bezna'}
                   onPress={() => undefined} />
               ))}
@@ -243,6 +282,7 @@ export function PrubehMise(props: {
           <UlohaKrok key={ulohy[index].id} tokeny={props.tokeny} jazyk={jazyk}
             uloha={ulohy[index]} spolecne={index < 2} podpora={props.podpora}
             zvuk={props.zvuk} predcitaniPovoleno={props.predcitaniPovoleno}
+            klidnyRezim={props.klidnyRezim === true} rozlozeni={rozlozeni}
             onPokus={props.onPokus}
             onDalsi={() => {
               if (index + 1 < ulohy.length) setIndex(index + 1);
@@ -252,8 +292,8 @@ export function PrubehMise(props: {
               }
             }} />
         ) : (
-          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: ROZMERY.mezeraVelka }}>
-            <SamObrazek velikost={240} zdroj={OBRAZKY_SVETU[mise.svetId]} popis={t(jazyk, 'samPopis')} />
+          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: rozlozeni.mezera }}>
+            <SamObrazek velikost={rozlozeni.velikostSama} zdroj={OBRAZKY_SVETU[mise.svetId]} popis={t(jazyk, 'samPopis')} />
             <Text style={{ fontSize: ROZMERY.textDiteVelky * props.tokeny.meritkoTextu, fontWeight: '800', color: props.tokeny.text, textAlign: 'center' }}>
               {t(jazyk, 'miseHotova')}
             </Text>
@@ -268,8 +308,8 @@ export function PrubehMise(props: {
           </View>
         )}
       </ScrollView>
-      <View style={{ padding: ROZMERY.mezeraVelka, paddingTop: 0 }}>
-        <Tlacitko tokeny={props.tokeny} druh="vedlejsi"
+      <View style={{ padding: rozlozeni.odsazeni, paddingTop: 0 }}>
+        <Tlacitko tokeny={props.tokeny} druh="vedlejsi" vyska={rozlozeni.vyskaTlacitka}
           popisek={`✕ ${t(jazyk, 'ukoncitMisi')}`}
           onPress={() => { props.zvuk.zastav(); props.onUkoncit(); }} />
       </View>

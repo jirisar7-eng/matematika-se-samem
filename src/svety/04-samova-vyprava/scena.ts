@@ -92,7 +92,7 @@ export const PRVKY_VYPRAVY: PrvekSceny[] = [
   {
     id: 'mlyn-u-reky',
     nazevKlic: 'prvekVypravaMlynUReky',
-    poradiMisi: [16, 17, 18],
+    poradiMisi: [16, 17, 18, 19],
     akcent: '#8A5A2B',
     pozice: { x: 78, y: 50, sirka: 22 },
     obrazky: [
@@ -105,7 +105,7 @@ export const PRVKY_VYPRAVY: PrvekSceny[] = [
   {
     id: 'merici-stanice',
     nazevKlic: 'prvekVypravaMericiStanice',
-    poradiMisi: [19, 20, 21],
+    poradiMisi: [20, 21, 22],
     akcent: '#C6533B',
     pozice: { x: 80, y: 34, sirka: 21 },
     obrazky: [
@@ -118,7 +118,7 @@ export const PRVKY_VYPRAVY: PrvekSceny[] = [
   {
     id: 'strazni-hrad',
     nazevKlic: 'prvekVypravaStrazniHrad',
-    poradiMisi: [22, 23, 24],
+    poradiMisi: [23, 24, 25, 26],
     akcent: '#33549E',
     pozice: { x: 24, y: 27, sirka: 20 },
     obrazky: [
@@ -131,7 +131,7 @@ export const PRVKY_VYPRAVY: PrvekSceny[] = [
   {
     id: 'vysokohorska-stanice',
     nazevKlic: 'prvekVypravaVysokohorskaStanice',
-    poradiMisi: [25, 26, 27],
+    poradiMisi: [27, 28, 29, 30],
     akcent: '#D97742',
     pozice: { x: 68, y: 22, sirka: 19 },
     obrazky: [
@@ -144,7 +144,7 @@ export const PRVKY_VYPRAVY: PrvekSceny[] = [
   {
     id: 'vrchol-s-pokladem',
     nazevKlic: 'prvekVypravaVrcholSPokladem',
-    poradiMisi: [28, 29, 30],
+    poradiMisi: [31, 32, 33, 34, 35, 36, 37],
     akcent: '#B7791F',
     pozice: { x: 42, y: 13, sirka: 17 },
     obrazky: [

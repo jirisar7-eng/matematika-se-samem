@@ -34,4 +34,14 @@ export const DOVEDNOSTI_KUCHYNE: DovednostDefinice[] = [
   D('kuchyne-finance-ceny', 'dovednostKuchyneCeny'),
   D('kuchyne-finance-kurz', 'dovednostKuchyneKurz'),
   D('kuchyne-slovni', 'dovednostKuchyneSlovni'),
+  // Doplneni (mise-doplneni.ts, mise 31-36): pravdepodobnost,
+  // prima umernost, logika a kombinatorika, zaporna cisla
+  // s nerovnostmi a rovnicemi, pisemne desetinna cisla
+  // se zaokrouhlovanim a soumernost s konstrukci propedeuticky.
+  D('kuchyne-pravdepodobnost', 'dovednostKuchynePravdepodobnost'),
+  D('kuchyne-prima-umernost', 'dovednostKuchynePrimaUmernost'),
+  D('kuchyne-logika-kombinatorika', 'dovednostKuchyneLogikaKombinatorika'),
+  D('kuchyne-zaporna-nerovnosti-rovnice', 'dovednostKuchyneZapornaRovnice'),
+  D('kuchyne-desetinne-pisemne-zaokrouhleni', 'dovednostKuchyneDesetinnePisemne'),
+  D('kuchyne-soumernost-konstrukce', 'dovednostKuchyneSoumernostKonstrukce'),
 ];
