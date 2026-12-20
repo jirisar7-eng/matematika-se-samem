@@ -64,3 +64,13 @@ export function prodlevaPoSpravneOdpovedi(
   const zaklad = klidnyRezim ? 3400 : 2600;
   return Math.min(5200, zaklad + Math.max(0, delkaVysvetleni - 40) * 14);
 }
+
+// Kratke odpovedi (znamenka < = >, cisla, ano/ne, zlomky, casy)
+// patri vzdy do jedne rady vedle sebe a stejne velke; lamani
+// 2 + 1 pres celou sirku vypada divne (Jiri 20. 12. 2026).
+// Dlouhe textove odpovedi zustavaji v mrizce po dvou.
+export function odpovediVJedneRade(popisky: string[]): boolean {
+  if (popisky.length === 0 || popisky.length > 4) return false;
+  const limit = popisky.length <= 3 ? 8 : 5;
+  return popisky.every((p) => p.trim().length > 0 && p.trim().length <= limit);
+}
