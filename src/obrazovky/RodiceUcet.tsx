@@ -108,6 +108,8 @@ export function RodiceUcet(props: {
       if (e.status === 423 || e.code === 'account_locked') {
         return tSParametry(jazyk, 'ucetZamceno', { sekund: e.retryAfterSeconds ?? 60 });
       }
+      if (e.code === 'feature_disabled') return t(jazyk, 'ucetVypnutoServer');
+      if (e.code === 'consent_required') return t(jazyk, 'ucetSouhlasChybi');
       if (e.status === 401) return t(jazyk, 'ucetSpatneHeslo');
     }
     return t(jazyk, 'ucetAkceChyba');

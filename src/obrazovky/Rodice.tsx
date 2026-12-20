@@ -183,7 +183,8 @@ export function Rodice(props: {
         ? tSParametry(jazyk, 'ucetZamceno', { sekund: vysledek.retryAfterSeconds ?? 60 })
         : t(jazyk, vysledek.duvod === 'offline'
           ? 'obnovaPinuOffline'
-          : vysledek.duvod === 'spatne' ? 'obnovaPinuSpatne' : 'ucetAkceChyba'));
+          : vysledek.duvod === 'spatne' ? 'obnovaPinuSpatne'
+            : vysledek.duvod === 'vypnuto' ? 'ucetVypnutoServer' : 'ucetAkceChyba'));
     });
   };
 

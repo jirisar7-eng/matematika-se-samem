@@ -211,8 +211,21 @@ export function registrujMisi(mise: MiseDefinice): void {
     ...mise,
     generuj: (seed, jazyk) => mise.generuj(seed, jazyk)
       .map((uloha, index) => zamichejMoznosti(uloha, seed, mise.id, index)),
-    generujUkazku: (seed, jazyk) => zamichejMoznosti(
-      mise.generujUkazku(seed, jazyk), seed, mise.id, -1),
+    // Ukazka nesmi prozradit odpoved na nasledujici ulohu: stejny
+    // text zadani i cisla jako nektera uloha sady (i kdyz se lisi
+    // obrazkem, napr. stavba z krychli se stejnym poctem) se
+    // pregeneruje jinym seedem (Jiri 20. 12. 2026).
+    generujUkazku: (seed, jazyk) => {
+      const textyUloh = new Set(mise.generuj(seed, jazyk).map(
+        (u) => `${u.zadaniKlic}|${JSON.stringify(u.parametry)}`));
+      let ukazka = mise.generujUkazku(seed, jazyk);
+      for (let pokus = 1; pokus <= 50
+        && textyUloh.has(`${ukazka.zadaniKlic}|${JSON.stringify(ukazka.parametry)}`);
+        pokus++) {
+        ukazka = mise.generujUkazku(`${seed}|ukazka-${pokus}`, jazyk);
+      }
+      return zamichejMoznosti(ukazka, seed, mise.id, -1);
+    },
   });
 }
 

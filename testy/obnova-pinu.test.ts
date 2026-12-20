@@ -69,6 +69,14 @@ test('spatne heslo, zamek s dobou cekani a offline obnovu nepovoli', async () =>
     ...zaklad,
     prihlasCerstve: async () => { throw new ChybaSynthesisId(0, 'offline', 'x'); },
   }, 'rodic@example.cz', 'heslo'), { ok: false, duvod: 'offline' });
+  // Vypnuty prepinac Synthesis ID na serveru (403 feature_disabled,
+  // Jiri 20. 12. 2026) musi mit vlastni pravdivy duvod, ne obecnou chybu.
+  assert.deepEqual(await overCerstveHesloProObnovuPinu({
+    ...zaklad,
+    prihlasCerstve: async () => {
+      throw new ChybaSynthesisId(403, 'feature_disabled', 'x', { feature: 'synthesisId' });
+    },
+  }, 'rodic@example.cz', 'heslo'), { ok: false, duvod: 'vypnuto' });
 });
 
 test('ucet z /me s jinym e-mailem obnovu nepovoli', async () => {

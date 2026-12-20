@@ -15,7 +15,16 @@ Součást rodiny aplikací se Samem (Bezpečně se Samem, Samovy minihry) se spo
 
 ## Stav
 
-Verze 0.9.5 (20. 12. 2026): automatické aktualizace jako
+Verze 0.9.6 (20. 12. 2026): výsledek se neukazuje před
+odpovědí dítěte — ukázka na začátku mise je interaktivní
+(„Ukázka – nejdřív zkus ty“), Samovo řešení a vysvětlení se
+ukáže až po správné odpovědi a ukázka se nepočítá do
+dovedností; třetí nápověda před odpovědí neříká výsledek;
+ukázka nikdy nemá stejné zadání jako úloha sady. Obsah mise
+je vycentrovaný a volné místo vyplňuje nerušivý vygenerovaný
+obrázek světa mise se Samem bez textu a čísel (5 světů,
+assets/dekorace/). Testy 212/212.
+Předtím 0.9.5: automatické aktualizace jako
 u Sama — kontrola při spuštění a pravidelně každých 6 hodin,
 nabídka bez PINu mimo misi, stažení APK s ověřením SHA-256,
 instalaci potvrzuje rodič; web se při nové verzi sám obnoví;

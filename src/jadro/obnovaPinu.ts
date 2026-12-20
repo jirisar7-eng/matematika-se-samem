@@ -13,7 +13,7 @@ export interface KlientProObnovuPinu {
 
 export type VysledekObnovyPinu =
   | { ok: true }
-  | { ok: false; duvod: 'spatne' | 'zamceno' | 'offline' | 'chyba'; retryAfterSeconds?: number };
+  | { ok: false; duvod: 'spatne' | 'zamceno' | 'offline' | 'vypnuto' | 'chyba'; retryAfterSeconds?: number };
 
 // Cerstve heslo se overi novym prihlasenim na serveru a ucet se
 // jeste potvrdi pres /me (e-mail musi sedet s prihlasenim).
@@ -36,6 +36,7 @@ export async function overCerstveHesloProObnovuPinu(
   } catch (e) {
     if (e instanceof ChybaSynthesisId) {
       if (e.code === 'offline') return { ok: false, duvod: 'offline' };
+      if (e.code === 'feature_disabled') return { ok: false, duvod: 'vypnuto' };
       if (e.status === 423 || e.code === 'account_locked') {
         return { ok: false, duvod: 'zamceno', retryAfterSeconds: e.retryAfterSeconds };
       }

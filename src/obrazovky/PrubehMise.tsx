@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, Text, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
+import { Image, Pressable, ScrollView, Text, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
 import { ROZMERY, type Tokeny } from '../design/tokeny.ts';
 import { odpovediVJedneRade, prodlevaPoSpravneOdpovedi, rozlozeniMise, type RozlozeniMise } from '../design/rozlozeni.ts';
 import type { UrovenPodpory } from '../jadro/adaptace.ts';
@@ -9,6 +9,8 @@ import { t } from '../lokalizace/index.ts';
 import type { MiseDefinice, Moznost, Uloha } from '../mise/typy.ts';
 import { textMise } from '../svety/texty.ts';
 import { OBRAZKY_SVETU } from '../svety/obrazky.ts';
+import { DEKORACE_SVETU } from '../svety/dekorace.ts';
+import { jeObecnaNapoveda, krokNapovedyPredOdpovedi, stavMoznosti as stavMoznostiPravidlo } from '../mise/zobrazeni.ts';
 import { PocitaciVizual, TvarObrazek } from '../komponenty/PocitaciVizual.tsx';
 import { CaraObrazek, TelesoObrazek } from '../komponenty/VizualMestecka.tsx';
 import { SamObrazek } from '../komponenty/SamObrazek.tsx';
@@ -109,6 +111,11 @@ function UlohaKrok(props: {
   // pokus se nezapisuje podruhe.
   pocatecniOdpoved?: string | null;
   onOdpoved?: (moznostId: string) => void;
+  // Ukazka: vlastni nadpis a popis, vysvetleni az po odpovedi a
+  // pokracovani tlacitkem (dite si Samovo reseni precte v klidu).
+  popisekFaze?: string;
+  popisFaze?: string;
+  automatickyDalsi?: boolean;
 }) {
   const { uloha, jazyk } = props;
   const [vybrana, setVybrana] = useState<string | null>(props.pocatecniOdpoved ?? null);
@@ -129,7 +136,7 @@ function UlohaKrok(props: {
   // dite nemusi hledat tlacitko Další ani rolovat (POCO, 17. 12. 2026).
   // Tuknuti na pochvalu pokracuje hned, casovac se pri odchodu rusi.
   useEffect(() => {
-    if (!spravne) return;
+    if (!spravne || props.automatickyDalsi === false) return;
     const casovac = setTimeout(
       pokracuj, prodlevaPoSpravneOdpovedi(vysvetleni.length, props.klidnyRezim));
     return () => clearTimeout(casovac);
@@ -157,8 +164,13 @@ function UlohaKrok(props: {
   return (
     <View style={{ gap: props.rozlozeni.mezera }}>
       <Text style={{ fontSize: ROZMERY.textVedlejsi * props.tokeny.meritkoTextu, fontWeight: '700', color: props.tokeny.textZtlumeny }}>
-        {t(jazyk, props.spolecne ? 'tedSpolu' : 'tedTy')}
+        {props.popisekFaze ?? t(jazyk, props.spolecne ? 'tedSpolu' : 'tedTy')}
       </Text>
+      {props.popisFaze ? (
+        <Text style={{ fontSize: ROZMERY.textVedlejsi * props.tokeny.meritkoTextu, color: props.tokeny.textZtlumeny }}>
+          {props.popisFaze}
+        </Text>
+      ) : null}
       <Text style={{ fontSize: props.rozlozeni.zadani * props.tokeny.meritkoTextu, fontWeight: '700', color: props.tokeny.text }}>
         {textMise(jazyk, uloha.zadaniKlic, uloha.parametry)}
       </Text>
@@ -173,9 +185,8 @@ function UlohaKrok(props: {
         pocitaniPoJednom={napoveda >= 2 && !spravne} />
       <MoznostiRadek tokeny={props.tokeny} jazyk={jazyk} moznosti={uloha.moznosti}
         rozlozeni={props.rozlozeni} zakazano={spravne}
-        stavMoznosti={(moznost) => spravne && moznost.id === uloha.spravnaId
-          ? 'spravna'
-          : vybrana === moznost.id && !spravne ? 'vybranaSpatne' : 'bezna'}
+        stavMoznosti={(moznost) => stavMoznostiPravidlo(
+          moznost.id, uloha.spravnaId, vybrana, spravne)}
         onPress={odpovez} />
       {/* Zpetna vazba, napoveda i pochvala maji vyhrazeny prostor,
           aby se rozlozeni nehybalo a nic nepadalo pod okraj. */}
@@ -203,14 +214,22 @@ function UlohaKrok(props: {
                 {t(jazyk, 'zkusJinak')}
               </Text>
             ) : null}
-            {napoveda > 0 ? (
+            {krokNapovedyPredOdpovedi(napoveda) !== null ? (
               <Text style={{ fontSize: props.rozlozeni.textDite * props.tokeny.meritkoTextu, color: props.tokeny.textZtlumeny }}>
-                {textMise(jazyk, uloha.napovedyKlice[napoveda - 1], uloha.parametry)}
+                {textMise(jazyk, uloha.napovedyKlice[krokNapovedyPredOdpovedi(napoveda) as number], uloha.parametry)}
+              </Text>
+            ) : jeObecnaNapoveda(napoveda) ? (
+              <Text style={{ fontSize: props.rozlozeni.textDite * props.tokeny.meritkoTextu, color: props.tokeny.textZtlumeny }}>
+                {t(jazyk, 'napovedaSpolecne')}
               </Text>
             ) : null}
           </>
         )}
       </View>
+      {spravne && props.automatickyDalsi === false ? (
+        <Tlacitko tokeny={props.tokeny} vyska={props.rozlozeni.vyskaTlacitka}
+          popisek={t(jazyk, 'dalsi')} onPress={pokracuj} />
+      ) : null}
       {!spravne && napoveda < 3 ? (
         <Tlacitko tokeny={props.tokeny} druh="vedlejsi" vyska={props.rozlozeni.vyskaTlacitka}
           popisek={t(jazyk, 'napoveda')}
@@ -272,7 +291,7 @@ export function PrubehMise(props: {
     ulozPostup('uloha', dalsiIndex, odpovedi);
   };
   const posuvnik = useRef<ScrollViewInstance>(null);
-  const { height: vyskaOkna } = useWindowDimensions();
+  const { height: vyskaOkna, width: sirkaOkna } = useWindowDimensions();
   const rozlozeni = rozlozeniMise(vyskaOkna);
 
   // Nova faze i nova uloha vzdy od zacatku obrazovky, ne odscrollovane.
@@ -300,6 +319,9 @@ export function PrubehMise(props: {
           </View>
         ) : null}
 
+        {/* Obsah mise na stredu obrazovky, ne nalepeny nahore
+            (Jiri 20. 12. 2026: hodne volneho mista). */}
+        <View style={{ flex: 1, justifyContent: 'center' }}>
         {faze === 'pribeh' ? (
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: rozlozeni.mezera }}>
             <SamObrazek velikost={rozlozeni.velikostSama} zdroj={OBRAZKY_SVETU[mise.svetId]} popis={t(jazyk, 'samPopis')} />
@@ -326,30 +348,18 @@ export function PrubehMise(props: {
             )}
           </View>
         ) : faze === 'ukazka' ? (
-          <View style={{ gap: rozlozeni.mezera }}>
-            <Text style={{ fontSize: ROZMERY.textVedlejsi * props.tokeny.meritkoTextu, fontWeight: '700', color: props.tokeny.textZtlumeny }}>
-              {t(jazyk, 'samUkazuje')}
-            </Text>
-            <Text style={{ fontSize: rozlozeni.zadani * props.tokeny.meritkoTextu, fontWeight: '700', color: props.tokeny.text }}>
-              {textMise(jazyk, ukazka.zadaniKlic, ukazka.parametry)}
-            </Text>
-            {props.predcitaniPovoleno ? (
-              <Tlacitko tokeny={props.tokeny} druh="vedlejsi"
-                popisek={t(jazyk, 'precistZadani')}
-                onPress={() => props.zvuk.precti(
-                  textMise(jazyk, ukazka.zadaniKlic, ukazka.parametry), jazyk)} />
-            ) : null}
-            <PocitaciVizual tokeny={props.tokeny} vizual={ukazka.vizual} meritko={rozlozeni.meritkoVizualu} />
-            <MoznostiRadek tokeny={props.tokeny} jazyk={jazyk} moznosti={ukazka.moznosti}
-              rozlozeni={rozlozeni} zakazano
-              stavMoznosti={(moznost) => moznost.id === ukazka.spravnaId ? 'spravna' : 'bezna'}
-              onPress={() => undefined} />
-            <Text style={{ fontSize: ROZMERY.textDite * props.tokeny.meritkoTextu, color: props.tokeny.textZtlumeny }}>
-              {textMise(jazyk, ukazka.vysvetleniKlic, ukazka.parametry)}
-            </Text>
-            <Tlacitko tokeny={props.tokeny} popisek={t(jazyk, 'dalsi')}
-              onPress={() => { setFaze('uloha'); ulozPostup('uloha', index, odpovedi); }} />
-          </View>
+          // Ukazka je jasne oddelena a interaktivni: dite nejdriv
+          // odpovi samo, Samovo reseni a vysvetleni se ukaze az po
+          // spravne odpovedi; pokus se nezapisuje do dovednosti.
+          <UlohaKrok key={ukazka.id} tokeny={props.tokeny} jazyk={jazyk}
+            uloha={ukazka} spolecne podpora={props.podpora}
+            zvuk={props.zvuk} predcitaniPovoleno={props.predcitaniPovoleno}
+            klidnyRezim={props.klidnyRezim === true} rozlozeni={rozlozeni}
+            popisekFaze={t(jazyk, 'ukazkaNadpis')}
+            popisFaze={t(jazyk, 'ukazkaPopis')}
+            automatickyDalsi={false}
+            onPokus={() => undefined}
+            onDalsi={() => { setFaze('uloha'); ulozPostup('uloha', index, odpovedi); }} />
         ) : faze === 'uloha' ? (
           <UlohaKrok key={ulohy[index].id} tokeny={props.tokeny} jazyk={jazyk}
             uloha={ulohy[index]} spolecne={index < 2} podpora={props.podpora}
@@ -387,6 +397,20 @@ export function PrubehMise(props: {
               onPress={props.onUkoncit} />
           </View>
         )}
+        </View>
+        {/* Nerusiva dekorace sveta mise do volneho mista pod
+            obsahem; jen na dost vysokych obrazovkach, aby mise
+            nemusela rolovat. Bez textu a cisel, nic neprozrazuje. */}
+        {(faze === 'ukazka' || faze === 'uloha') && vyskaOkna >= 780
+          && DEKORACE_SVETU[props.svetId ?? mise.svetId] ? (
+          <Image source={DEKORACE_SVETU[props.svetId ?? mise.svetId]}
+            accessible={false}
+            style={{
+              width: '100%', height: Math.min(240, Math.round(sirkaOkna / 3.2)),
+              borderRadius: ROZMERY.radiusKarty, opacity: 0.95,
+            }}
+            resizeMode="cover" />
+        ) : null}
       </ScrollView>
       <View style={{ padding: rozlozeni.odsazeni, paddingTop: 0 }}>
         <Tlacitko tokeny={props.tokeny} druh="vedlejsi" vyska={rozlozeni.vyskaTlacitka}
