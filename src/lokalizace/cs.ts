@@ -87,6 +87,8 @@ export const cs = {
   napoveda: 'Nápověda',
   dalsi: 'Další',
   zacitMisi: 'Začít misi',
+  zacitZnovu: 'Začít znovu',
+  rozpracovanaMiseText: 'Máš rozehranou misi: {mise}',
   spravne: 'Přesně tak!',
   zkusJinak: 'Skoro! Zkus jinou cestu, Sam ti poradí.',
   miseHotova: 'Mise hotová!',

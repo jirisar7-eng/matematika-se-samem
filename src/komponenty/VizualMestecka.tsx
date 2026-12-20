@@ -1,7 +1,8 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { Image, Text, View } from 'react-native';
 import type { Tokeny } from '../design/tokeny.ts';
 import type { CaraDruh, TelesoDruh, Vizual } from '../mise/typy.ts';
+import { POCITACI_ASSETY } from './pocitaciAssety.ts';
 
 // Vizualy 2. tridy kreslene kodem: desitky, osa, stavby z krychli,
 // cary, hodiny, usecky, ctvercova sit, mince, cast celku a telesa.
@@ -133,30 +134,87 @@ export function TelesoObrazek(props: { teleso: TelesoDruh; velikost?: number }) 
   );
 }
 
-function Desitky(props: { desitky: number; jednotky: number; tokeny: Tokeny }) {
+// Jedno cislo jako desitkove tyce (presne 10 tycek v kazde) a
+// jednotkove koralky z assetu ve stylu Sama.
+function CisloDesitky(props: {
+  desitky: number; jednotky: number; tokeny: Tokeny;
+  druhe?: boolean; popisek?: boolean; preskrtnute?: boolean;
+}) {
+  const tycka = props.druhe ? 'tycka-zelena' : 'tycka-modra';
+  const koralek = props.druhe ? 'jednotka-ruzova' : 'jednotka-oranzova';
+  const hodnota = props.desitky * 10 + props.jednotky;
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 14, maxWidth: 380 }}>
-      {Array.from({ length: props.desitky }, (_, i) => (
-        <View key={`d${i}`} style={{
-          flexDirection: 'row', gap: 2, padding: 5, borderWidth: 2,
-          borderColor: props.tokeny.okraj, borderRadius: 10,
-        }}>
-          {Array.from({ length: 10 }, (_, j) => (
-            <View key={j} style={{ width: 7, height: 30, backgroundColor: MODRA, borderRadius: 3 }} />
-          ))}
-        </View>
-      ))}
-      {props.jednotky > 0 ? (
-        <View style={{
-          flexDirection: 'row', flexWrap: 'wrap', gap: 5, padding: 7, maxWidth: 110,
-          borderWidth: 2, borderStyle: 'dashed', borderColor: props.tokeny.okraj, borderRadius: 10,
-          alignItems: 'center',
-        }}>
-          {Array.from({ length: props.jednotky }, (_, j) => (
-            <View key={j} style={{ width: 16, height: 16, borderRadius: 8, backgroundColor: AKCENT }} />
-          ))}
-        </View>
+    <View style={{ alignItems: 'center', gap: 6, flex: props.popisek ? 1 : undefined, opacity: props.preskrtnute ? 0.45 : 1 }}>
+      <View style={{
+        flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center',
+        gap: 6, maxWidth: 230, alignItems: 'flex-start',
+        borderWidth: 2, borderColor: props.tokeny.okraj, borderRadius: 16, padding: 8,
+        backgroundColor: props.druhe ? 'rgba(62,155,79,0.08)' : 'rgba(46,127,184,0.08)',
+      }}>
+        {Array.from({ length: props.desitky }, (_, i) => (
+          <View key={`d${i}`} style={{
+            flexDirection: 'row', gap: 1, padding: 3, borderWidth: 2,
+            borderColor: props.tokeny.okraj, borderRadius: 8,
+            backgroundColor: props.tokeny.povrch,
+          }}>
+            {Array.from({ length: 10 }, (_, j) => (
+              <Image key={j} source={POCITACI_ASSETY[tycka]}
+                style={{ width: 5, height: 38 }} resizeMode="stretch" />
+            ))}
+          </View>
+        ))}
+        {props.jednotky > 0 ? (
+          <View style={{
+            flexDirection: 'row', flexWrap: 'wrap', gap: 3, padding: 5, maxWidth: 86,
+            borderWidth: 2, borderStyle: 'dashed', borderColor: props.tokeny.okraj,
+            borderRadius: 10, alignItems: 'center', justifyContent: 'center',
+            backgroundColor: props.tokeny.povrch,
+          }}>
+            {Array.from({ length: props.jednotky }, (_, j) => (
+              <Image key={j} source={POCITACI_ASSETY[koralek]}
+                style={{ width: 20, height: 20 }} resizeMode="contain" />
+            ))}
+          </View>
+        ) : null}
+        {props.desitky === 0 && props.jednotky === 0 ? (
+          <Text style={{ fontSize: 20, fontWeight: '800', color: props.tokeny.textZtlumeny }}>0</Text>
+        ) : null}
+        {props.preskrtnute ? (
+          <Text style={{
+            position: 'absolute', alignSelf: 'center', top: '32%',
+            fontSize: 44, fontWeight: '800', color: '#B3261E',
+          }}>✕</Text>
+        ) : null}
+      </View>
+      {props.popisek ? (
+        <Text style={{ fontSize: 22, fontWeight: '800', color: props.tokeny.text }}>
+          {hodnota}
+        </Text>
       ) : null}
+    </View>
+  );
+}
+
+function Desitky(props: {
+  desitky: number; jednotky: number; tokeny: Tokeny;
+  druhe?: { desitky: number; jednotky: number };
+  operace?: 'plus' | 'minus';
+}) {
+  if (!props.druhe) {
+    return <CisloDesitky desitky={props.desitky} jednotky={props.jednotky} tokeny={props.tokeny} />;
+  }
+  // Obe cisla ze zadani zvlast se znamenkem, nikdy jen vysledek.
+  return (
+    <View style={{
+      flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-start', gap: 8, width: '100%', maxWidth: 560, alignSelf: 'center',
+    }}>
+      <CisloDesitky desitky={props.desitky} jednotky={props.jednotky}
+        tokeny={props.tokeny} popisek />
+      <Text style={{
+        fontSize: 34, fontWeight: '800', color: props.tokeny.text, marginTop: 18,
+      }}>{props.operace === 'minus' ? '−' : '+'}</Text>
+      <CisloDesitky desitky={props.druhe.desitky} jednotky={props.druhe.jednotky}
+        tokeny={props.tokeny} popisek druhe preskrtnute={props.operace === 'minus'} />
     </View>
   );
 }
@@ -208,11 +266,9 @@ function Stavba(props: { sloupce: number[] }) {
       {props.sloupce.map((vyska, i) => (
         <View key={i} style={{ alignItems: 'center', gap: 3 }}>
           {Array.from({ length: vyska }, (_, j) => (
-            <View key={j} style={{
-              width: kostka, height: kostka, borderRadius: 6,
-              backgroundColor: i % 2 === 0 ? MODRA : AKCENT,
-              borderWidth: 2, borderColor: 'rgba(0,0,0,0.25)',
-            }} />
+            <Image key={j} source={POCITACI_ASSETY.kostka}
+              style={{ width: kostka, height: kostka, opacity: i % 2 === 0 ? 1 : 0.82 }}
+              resizeMode="contain" />
           ))}
           {vyska === 0 ? (
             <View style={{
@@ -383,14 +439,17 @@ function Mince(props: { hodnoty: number[] }) {
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 12, maxWidth: 380 }}>
       {props.hodnoty.map((hodnota, i) => {
-        const velikost = hodnota >= 20 ? 72 : hodnota >= 10 ? 64 : hodnota >= 5 ? 58 : 50;
+        const velikost = hodnota >= 20 ? 76 : hodnota >= 10 ? 68 : hodnota >= 5 ? 62 : 54;
         return (
           <View key={i} style={{
-            width: velikost, height: velikost, borderRadius: velikost / 2,
-            backgroundColor: hodnota >= 10 ? '#E8A93D' : '#C9CFD6',
-            borderWidth: 3, borderColor: hodnota >= 10 ? '#B96A1B' : '#8A939E',
+            width: velikost, height: velikost,
             alignItems: 'center', justifyContent: 'center',
           }}>
+            <Image
+              source={POCITACI_ASSETY[hodnota >= 10 ? 'mince-zlata' : 'mince-stribrna']}
+              style={{ position: 'absolute', width: velikost, height: velikost }}
+              resizeMode="contain"
+            />
             <Text style={{ fontSize: 22, fontWeight: '800', color: '#3A2E1B' }}>{hodnota}</Text>
           </View>
         );
@@ -424,7 +483,7 @@ export function VizualMestecka(props: { tokeny: Tokeny; vizual: Vizual }): React
   const { vizual, tokeny } = props;
   switch (vizual.typ) {
     case 'desitky':
-      return <Desitky desitky={vizual.desitky} jednotky={vizual.jednotky} tokeny={tokeny} />;
+      return <Desitky desitky={vizual.desitky} jednotky={vizual.jednotky} druhe={vizual.druhe} operace={vizual.operace} tokeny={tokeny} />;
     case 'osa':
       return <Osa min={vizual.min} max={vizual.max} krok={vizual.krok} oznacene={vizual.oznacene} tokeny={tokeny} />;
     case 'stavba':

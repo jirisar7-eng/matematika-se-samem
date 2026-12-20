@@ -89,6 +89,8 @@ export const sk: Record<KlicTextu, string> = {
   napoveda: 'Nápoveda',
   dalsi: 'Ďalšia',
   zacitMisi: 'Začať misiu',
+  zacitZnovu: 'Začať znova',
+  rozpracovanaMiseText: 'Máš rozohranú misiu: {mise}',
   spravne: 'Presne tak!',
   zkusJinak: 'Skoro! Skús inú cestu, Sam ti poradí.',
   miseHotova: 'Misia hotová!',

@@ -58,6 +58,18 @@ export interface UdalostOdemceni {
   odmitnuti?: string;
 }
 
+// Rozehrana mise ulozene na zarizeni: seed urcuje ulohy, index je
+// aktualni uloha a odpovedi drzi vybrane moznosti podle indexu ulohy.
+export interface RozpracovanaMise {
+  miseId: string;
+  svetId: string;
+  seed: string;
+  faze: 'ukazka' | 'uloha';
+  index: number;
+  odpovedi: Record<string, string>;
+  aktualizovano: string;
+}
+
 export interface PinZaznam {
   sul: string;
   hash: string;
@@ -80,4 +92,6 @@ export interface StavAplikace {
   // Token sem nikdy nepatri (SecureStore), mapovani se nezalohuje.
   synthesisMapovani: Record<string, string>;
   synthesisZarizeniId: string;
+  // Rozehrana mise per profil (jen zarizeni, bez synchronizace).
+  rozpracovaneMise: Record<string, RozpracovanaMise>;
 }

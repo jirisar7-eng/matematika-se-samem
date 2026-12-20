@@ -13,6 +13,8 @@ export function Domu(props: {
   onPokracovat: () => void; onMapa: () => void;
   // Klidny navrh opakovani (spaced repetition bez tlaku), nebo null.
   opakovani?: { miseNazev: string; onZahrat: () => void } | null;
+  // Rozehrana mise: dite se muze vratit presne tam, kde skoncilo.
+  rozpracovana?: { miseNazev: string } | null;
 }) {
   const { width } = useWindowDimensions();
   const tablet = jeTablet(width);
@@ -38,6 +40,11 @@ export function Domu(props: {
         ) : null}
       </View>
       <View style={{ gap: ROZMERY.mezeraVelka, flex: tablet ? 1 : undefined }}>
+        {props.rozpracovana ? (
+          <Text style={{ fontSize: ROZMERY.textDite * meritko, fontWeight: '700', color: props.tokeny.text, textAlign: 'center' }}>
+            {tSParametry(props.jazyk, 'rozpracovanaMiseText', { mise: props.rozpracovana.miseNazev })}
+          </Text>
+        ) : null}
         <Tlacitko tokeny={props.tokeny} popisek={t(props.jazyk, 'pokracovatVMisi')} onPress={props.onPokracovat} />
         <Tlacitko tokeny={props.tokeny} druh="vedlejsi" popisek={t(props.jazyk, 'mapa')} onPress={props.onMapa} />
         {props.opakovani ? (

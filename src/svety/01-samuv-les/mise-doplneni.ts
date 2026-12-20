@@ -787,8 +787,10 @@ function mereniUloha(nahoda: Nahoda, slot: number): Uloha {
     ], spravnaId);
   }
   // Piktogram jako tabulka: 1. jablka, 2. houby, 3. zaludy.
+  // Hodnoty 1-6: soucet vsech tri zustava v oboru 1. tridy do 20
+  // (audit 18. 12. 2026: drive 1-9 davalo soucet az 27).
   const hodnoty = [
-    nahoda.cele(1, 9), nahoda.cele(1, 9), nahoda.cele(1, 9),
+    nahoda.cele(1, 6), nahoda.cele(1, 6), nahoda.cele(1, 6),
   ];
   const [a, b, c] = hodnoty;
   if (slot === 4) {
@@ -815,7 +817,7 @@ function mereniUloha(nahoda: Nahoda, slot: number): Uloha {
         'zadani.lesD.mereni.tabulkaDohromady', 'lesD.tabulka',
         'vysvetleni.lesD.mereni.tabulkaDohromady'),
       { a, b, c, vysledek }, { typ: 'tabulka', hodnoty },
-      { operace: 'data', a, b, c, vysledek }, 27, [max]);
+      { operace: 'data', a, b, c, vysledek }, 20, [max]);
     }
     return vyber(nahoda, Z('lesD-mereni', dovednost,
       'zadani.lesD.mereni.tabulkaNejvic', 'lesD.tabulkaNejvic',
@@ -831,7 +833,7 @@ function mereniUloha(nahoda: Nahoda, slot: number): Uloha {
     'zadani.lesD.mereni.tabulkaDohromady', 'lesD.tabulka',
     'vysvetleni.lesD.mereni.tabulkaDohromady'),
   { a, b, c, vysledek }, { typ: 'tabulka', hodnoty },
-  { operace: 'data', a, b, c, vysledek }, 27, [Math.max(...hodnoty)]);
+  { operace: 'data', a, b, c, vysledek }, 20, [Math.max(...hodnoty)]);
 }
 
 // --- 9. Telesa, vzory a moznosti -------------------------------------

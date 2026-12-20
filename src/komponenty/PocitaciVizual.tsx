@@ -1,188 +1,41 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { Image, Text, View } from 'react-native';
 import type { Tokeny } from '../design/tokeny.ts';
 import type { PredmetDruh, TvarDruh, Vizual } from '../mise/typy.ts';
 import { VizualMestecka } from './VizualMestecka.tsx';
 import { VizualDilny } from './VizualDilny.tsx';
 import { VizualVypravy } from './VizualVypravy.tsx';
 import { VizualKuchyne } from './VizualKuchyne.tsx';
+import { POCITACI_ASSETY } from './pocitaciAssety.ts';
 
 // Pocitaci vizual kresleny kodem: pocet vykreslenych kusu vzdy
 // presne odpovida zadani ulohy (zadny obrazek s cizim poctem).
 // Preskrtnute kusy (ubirani) zustavaji videt, jen ztlumene s krizkem.
 // pocitaniPoJednom prida cisla 1, 2, 3... jako jinou cestu po chybe.
 
-const BARVY: Record<PredmetDruh, [string, string]> = {
-  jablko: ['#D64541', '#7CB342'],
-  houba: ['#C6536B', '#7A5FBF'],
-  list: ['#3E9B4F', '#E08A2E'],
-  siska: ['#8D5A2B', '#B07D4F'],
-  zalud: ['#C98F3D', '#8D5A2B'],
-  kvet: ['#E87EA1', '#4FA3DC'],
-  rohlik: ['#D9A45B', '#B96A1B'],
-  balonek: ['#D64541', '#2E7FB8'],
-  kostka: ['#2E7FB8', '#E08A2E'],
-  mince: ['#E8A93D', '#C9CFD6'],
-  auticko: ['#D64541', '#3E9B4F'],
-  kniha: ['#7A5FBF', '#C6536B'],
-  sroubek: ['#8A939E', '#C9CFD6'],
-  prkno: ['#C98F3D', '#A96F28'],
-  hrebik: ['#6E7B8B', '#B9C4D0'],
+// Predmet = jeden vygenerovany asset ve stylu Sama; pocet kusu
+// ridi kod presne podle zadani. Druha skupina (jinaBarva) ma
+// barevny krouzek na pozadi, aby casti sly odlisit.
+const PREDMET_ASSET: Record<PredmetDruh, string> = {
+  jablko: 'jablko', houba: 'houba', list: 'list', siska: 'siska',
+  zalud: 'zalud', kvet: 'kvet', rohlik: 'rohlik', balonek: 'balonek',
+  kostka: 'kostka', mince: 'mince-zlata', auticko: 'auticko',
+  kniha: 'kniha', sroubek: 'sroubek', prkno: 'prkno', hrebik: 'hrebik',
 };
 
 function Predmet(props: { druh: PredmetDruh; velikost: number; jinaBarva?: boolean }) {
   const s = props.velikost;
-  const barva = BARVY[props.druh][props.jinaBarva ? 1 : 0];
-  const stred = { alignItems: 'center' as const, justifyContent: 'center' as const };
-  if (props.druh === 'jablko') {
-    return (
-      <View style={{ width: s, height: s, ...stred }}>
-        <View style={{ width: s * 0.14, height: s * 0.22, backgroundColor: '#6D4C2F', borderRadius: 2 }} />
-        <View style={{ width: s * 0.82, height: s * 0.72, backgroundColor: barva, borderRadius: s * 0.4 }} />
-      </View>
-    );
-  }
-  if (props.druh === 'houba') {
-    return (
-      <View style={{ width: s, height: s, ...stred }}>
-        <View style={{
-          width: s * 0.9, height: s * 0.5, backgroundColor: barva,
-          borderTopLeftRadius: s * 0.45, borderTopRightRadius: s * 0.45,
-        }} />
-        <View style={{ width: s * 0.36, height: s * 0.34, backgroundColor: '#F3E9D7', borderRadius: 4 }} />
-      </View>
-    );
-  }
-  if (props.druh === 'list') {
-    return (
-      <View style={{ width: s, height: s, ...stred }}>
-        <View style={{
-          width: s * 0.62, height: s * 0.9, backgroundColor: barva,
-          borderTopLeftRadius: s * 0.5, borderBottomRightRadius: s * 0.5,
-          transform: [{ rotate: '35deg' }],
-        }} />
-      </View>
-    );
-  }
-  if (props.druh === 'siska') {
-    return (
-      <View style={{ width: s, height: s, ...stred }}>
-        {[0.55, 0.78, 0.62].map((sirka, i) => (
-          <View key={i} style={{
-            width: s * sirka, height: s * 0.26, backgroundColor: barva,
-            borderRadius: s * 0.16, marginTop: i === 0 ? 0 : -s * 0.05,
-          }} />
-        ))}
-      </View>
-    );
-  }
-  if (props.druh === 'zalud') {
-    return (
-      <View style={{ width: s, height: s, ...stred }}>
-        <View style={{ width: s * 0.66, height: s * 0.26, backgroundColor: '#6D4C2F', borderRadius: s * 0.14 }} />
-        <View style={{
-          width: s * 0.56, height: s * 0.58, backgroundColor: barva,
-          borderBottomLeftRadius: s * 0.3, borderBottomRightRadius: s * 0.3,
-        }} />
-      </View>
-    );
-  }
-  if (props.druh === 'rohlik') {
-    return (
-      <View style={{ width: s, height: s, ...stred }}>
-        <View style={{
-          width: s * 0.92, height: s * 0.44, backgroundColor: barva,
-          borderRadius: s * 0.24, transform: [{ rotate: '-18deg' }],
-        }} />
-      </View>
-    );
-  }
-  if (props.druh === 'balonek') {
-    return (
-      <View style={{ width: s, height: s, ...stred }}>
-        <View style={{ width: s * 0.72, height: s * 0.78, backgroundColor: barva, borderRadius: s * 0.38 }} />
-        <View style={{ width: 3, height: s * 0.2, backgroundColor: '#888888' }} />
-      </View>
-    );
-  }
-  if (props.druh === 'kostka') {
-    return (
-      <View style={{ width: s, height: s, ...stred }}>
-        <View style={{
-          width: s * 0.8, height: s * 0.8, backgroundColor: barva, borderRadius: 6,
-          borderWidth: 2, borderColor: 'rgba(0,0,0,0.25)',
-        }} />
-      </View>
-    );
-  }
-  if (props.druh === 'mince') {
-    return (
-      <View style={{ width: s, height: s, ...stred }}>
-        <View style={{
-          width: s * 0.84, height: s * 0.84, backgroundColor: barva, borderRadius: s * 0.42,
-          borderWidth: 3, borderColor: '#B96A1B',
-        }} />
-      </View>
-    );
-  }
-  if (props.druh === 'auticko') {
-    return (
-      <View style={{ width: s, height: s, ...stred }}>
-        <View style={{ width: s * 0.52, height: s * 0.3, backgroundColor: barva, borderTopLeftRadius: 8, borderTopRightRadius: 8 }} />
-        <View style={{ width: s * 0.92, height: s * 0.34, backgroundColor: barva, borderRadius: 6 }} />
-        <View style={{ flexDirection: 'row', gap: s * 0.34, marginTop: -s * 0.08 }}>
-          <View style={{ width: s * 0.2, height: s * 0.2, borderRadius: s * 0.1, backgroundColor: '#333333' }} />
-          <View style={{ width: s * 0.2, height: s * 0.2, borderRadius: s * 0.1, backgroundColor: '#333333' }} />
-        </View>
-      </View>
-    );
-  }
-  if (props.druh === 'kniha') {
-    return (
-      <View style={{ width: s, height: s, ...stred }}>
-        <View style={{
-          width: s * 0.66, height: s * 0.86, backgroundColor: barva, borderRadius: 4,
-          borderLeftWidth: s * 0.12, borderLeftColor: 'rgba(0,0,0,0.3)',
-        }} />
-      </View>
-    );
-  }
-  if (props.druh === 'sroubek') {
-    return (
-      <View style={{ width: s, height: s, ...stred }}>
-        <View style={{ width: s * 0.72, height: s * 0.3, backgroundColor: barva, borderRadius: 5, borderWidth: 2, borderColor: 'rgba(0,0,0,0.3)' }} />
-        <View style={{ width: s * 0.3, height: s * 0.52, backgroundColor: barva, borderBottomLeftRadius: s * 0.15, borderBottomRightRadius: s * 0.15 }} />
-      </View>
-    );
-  }
-  if (props.druh === 'prkno') {
-    return (
-      <View style={{ width: s, height: s, ...stred }}>
-        <View style={{ width: s * 0.95, height: s * 0.42, backgroundColor: barva, borderRadius: 6, borderWidth: 2, borderColor: 'rgba(0,0,0,0.25)', transform: [{ rotate: '-8deg' }] }} />
-      </View>
-    );
-  }
-  if (props.druh === 'hrebik') {
-    return (
-      <View style={{ width: s, height: s, ...stred }}>
-        <View style={{ width: s * 0.62, height: s * 0.18, backgroundColor: barva, borderRadius: 4 }} />
-        <View style={{ width: s * 0.16, height: s * 0.66, backgroundColor: barva, borderBottomLeftRadius: s * 0.08, borderBottomRightRadius: s * 0.08 }} />
-      </View>
-    );
-  }
-  // kvet: stred a okvetni listky v jednom ohranicenem kusu
   return (
-    <View style={{ width: s, height: s, ...stred }}>
-      {[0, 72, 144, 216, 288].map((uhel) => (
-        <View key={uhel} style={{
-          position: 'absolute', width: s * 0.36, height: s * 0.36,
-          backgroundColor: barva, borderRadius: s * 0.18,
-          transform: [
-            { rotate: `${uhel}deg` }, { translateY: -s * 0.26 },
-          ],
-        }} />
-      ))}
-      <View style={{ width: s * 0.34, height: s * 0.34, backgroundColor: '#E8A93D', borderRadius: s * 0.17 }} />
+    <View style={{
+      width: s, height: s, alignItems: 'center', justifyContent: 'center',
+      borderRadius: s / 2,
+      backgroundColor: props.jinaBarva ? 'rgba(62,155,79,0.18)' : 'transparent',
+    }}>
+      <Image
+        source={POCITACI_ASSETY[PREDMET_ASSET[props.druh]]}
+        style={{ width: s * 0.94, height: s * 0.94 }}
+        resizeMode="contain"
+      />
     </View>
   );
 }

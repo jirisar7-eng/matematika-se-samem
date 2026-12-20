@@ -38,7 +38,14 @@ export type Vizual =
   | { typ: 'skupiny'; skupiny: VizualniSkupina[] }
   | { typ: 'tvary'; tvary: TvarDruh[] }
   // Desitkove svazky a jednotky: pocet presne = desitky*10 + jednotky.
-  | { typ: 'desitky'; desitky: number; jednotky: number }
+  // U scitani/odcitani se kresli obe cisla ze zadani zvlast
+  // (druhe + operace), nikdy jen vysledek (Jiri 20. 12. 2026:
+  // 45 + 33 musi ukazat 45 a 33, ne 78).
+  | {
+      typ: 'desitky'; desitky: number; jednotky: number;
+      druhe?: { desitky: number; jednotky: number };
+      operace?: 'plus' | 'minus';
+    }
   // Ciselna osa min..max po kroku; oznacene = zvyraznene hodnoty.
   | { typ: 'osa'; min: number; max: number; krok: number; oznacene: number[] }
   // Stavba z krychli: vysky sloupcu, soucet = pocet krychli.

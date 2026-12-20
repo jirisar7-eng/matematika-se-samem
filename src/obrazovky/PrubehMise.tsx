@@ -3,7 +3,8 @@ import { Pressable, ScrollView, Text, useWindowDimensions, View, type ScrollView
 import { ROZMERY, type Tokeny } from '../design/tokeny.ts';
 import { prodlevaPoSpravneOdpovedi, rozlozeniMise, type RozlozeniMise } from '../design/rozlozeni.ts';
 import type { UrovenPodpory } from '../jadro/adaptace.ts';
-import type { Jazyk } from '../jadro/typy.ts';
+import type { Jazyk, RozpracovanaMise } from '../jadro/typy.ts';
+import { jeRozpracovana, prvniNedokoncenyIndex } from '../jadro/rozpracovanaMise.ts';
 import { t } from '../lokalizace/index.ts';
 import type { MiseDefinice, Moznost, Uloha } from '../mise/typy.ts';
 import { textMise } from '../svety/texty.ts';
@@ -75,14 +76,18 @@ function UlohaKrok(props: {
   rozlozeni: RozlozeniMise;
   onPokus: (dovednostId: string, uspesny: boolean) => void;
   onDalsi: () => void;
+  // Ulozena odpoved z rozehrane mise: dite vidi svou volbu a prvni
+  // pokus se nezapisuje podruhe.
+  pocatecniOdpoved?: string | null;
+  onOdpoved?: (moznostId: string) => void;
 }) {
   const { uloha, jazyk } = props;
-  const [vybrana, setVybrana] = useState<string | null>(null);
+  const [vybrana, setVybrana] = useState<string | null>(props.pocatecniOdpoved ?? null);
   const [spravne, setSpravne] = useState(false);
   const [napoveda, setNapoveda] = useState(
-    props.spolecne && props.podpora >= 2 ? 1 : 0,
+    props.pocatecniOdpoved ? 1 : props.spolecne && props.podpora >= 2 ? 1 : 0,
   );
-  const [pokusZaznamenan, setPokusZaznamenan] = useState(false);
+  const [pokusZaznamenan, setPokusZaznamenan] = useState(Boolean(props.pocatecniOdpoved));
 
   const vysvetleni = textMise(jazyk, uloha.vysvetleniKlic, uloha.parametry);
   const pokracovano = useRef(false);
@@ -110,6 +115,7 @@ function UlohaKrok(props: {
       setPokusZaznamenan(true);
     }
     setVybrana(moznost.id);
+    props.onOdpoved?.(moznost.id);
     if (jeSpravna) {
       setSpravne(true);
       props.zvuk.efekt('uspech');
@@ -195,6 +201,13 @@ export function PrubehMise(props: {
   onPokus: (dovednostId: string, uspesny: boolean) => void;
   onDokonceni: (mise: MiseDefinice) => void;
   onUkoncit: () => void;
+  // Rozehrana mise: ulozeny postup teto mise a ukladani prubehu.
+  ulozenyPostup?: RozpracovanaMise | null;
+  // Dilci svet pro navrat z Domu/mapy (mise.svetId je scena rocniku).
+  svetId?: string;
+  onPostup?: (postup: RozpracovanaMise | null) => void;
+  onZacitZnovu?: () => void;
+  pocatecniFaze?: 'pribeh' | 'ukazka';
   onDalsiMise?: () => void;
   zvuk: Zvuk;
   predcitaniPovoleno: boolean;
@@ -203,8 +216,36 @@ export function PrubehMise(props: {
   const { mise, jazyk } = props;
   const ulohy = useMemo(() => mise.generuj(props.seed, jazyk), [mise, props.seed, jazyk]);
   const ukazka = useMemo(() => mise.generujUkazku(props.seed, jazyk), [mise, props.seed, jazyk]);
-  const [faze, setFaze] = useState<'pribeh' | 'ukazka' | 'uloha' | 'oslava'>('pribeh');
+  const [faze, setFaze] = useState<'pribeh' | 'ukazka' | 'uloha' | 'oslava'>(props.pocatecniFaze ?? 'pribeh');
   const [index, setIndex] = useState(0);
+  const [odpovedi, setOdpovedi] = useState<Record<string, string>>(
+    () => ({ ...(props.ulozenyPostup?.odpovedi ?? {}) }));
+  const maPostup = jeRozpracovana(props.ulozenyPostup)
+    && props.ulozenyPostup?.seed === props.seed;
+  const ulozPostup = (
+    novaFaze: 'ukazka' | 'uloha', novyIndex: number,
+    noveOdpovedi: Record<string, string>,
+  ) => {
+    props.onPostup?.({
+      miseId: mise.id, svetId: props.svetId ?? mise.svetId, seed: props.seed,
+      faze: novaFaze, index: novyIndex, odpovedi: noveOdpovedi,
+      aktualizovano: new Date().toISOString(),
+    });
+  };
+  // Pokracovani: prvni uloha, ktera jeste neni spravne zodpovezena;
+  // kdyz jsou hotove vsechny, mise se uzavre oslavou.
+  const pokracujVMisi = () => {
+    const dalsiIndex = prvniNedokoncenyIndex(
+      ulohy.length, odpovedi, ulohy.map((u) => u.spravnaId));
+    if (dalsiIndex === -1) {
+      props.onDokonceni(mise);
+      setFaze('oslava');
+      return;
+    }
+    setIndex(dalsiIndex);
+    setFaze('uloha');
+    ulozPostup('uloha', dalsiIndex, odpovedi);
+  };
   const posuvnik = useRef<ScrollViewInstance>(null);
   const { height: vyskaOkna } = useWindowDimensions();
   const rozlozeni = rozlozeniMise(vyskaOkna);
@@ -246,8 +287,18 @@ export function PrubehMise(props: {
                 onPress={() => props.zvuk.precti(
                   textMise(jazyk, mise.pribehKlic), jazyk)} />
             ) : null}
-            <Tlacitko tokeny={props.tokeny} popisek={t(jazyk, 'zacitMisi')}
-              onPress={() => setFaze('ukazka')} />
+            {maPostup ? (
+              <>
+                <Tlacitko tokeny={props.tokeny} popisek={t(jazyk, 'pokracovatVMisi')}
+                  onPress={pokracujVMisi} />
+                <Tlacitko tokeny={props.tokeny} druh="vedlejsi"
+                  popisek={t(jazyk, 'zacitZnovu')}
+                  onPress={() => props.onZacitZnovu?.()} />
+              </>
+            ) : (
+              <Tlacitko tokeny={props.tokeny} popisek={t(jazyk, 'zacitMisi')}
+                onPress={() => { setFaze('ukazka'); ulozPostup('ukazka', 0, odpovedi); }} />
+            )}
           </View>
         ) : faze === 'ukazka' ? (
           <View style={{ gap: rozlozeni.mezera }}>
@@ -276,7 +327,7 @@ export function PrubehMise(props: {
               {textMise(jazyk, ukazka.vysvetleniKlic, ukazka.parametry)}
             </Text>
             <Tlacitko tokeny={props.tokeny} popisek={t(jazyk, 'dalsi')}
-              onPress={() => setFaze('uloha')} />
+              onPress={() => { setFaze('uloha'); ulozPostup('uloha', index, odpovedi); }} />
           </View>
         ) : faze === 'uloha' ? (
           <UlohaKrok key={ulohy[index].id} tokeny={props.tokeny} jazyk={jazyk}
@@ -284,9 +335,17 @@ export function PrubehMise(props: {
             zvuk={props.zvuk} predcitaniPovoleno={props.predcitaniPovoleno}
             klidnyRezim={props.klidnyRezim === true} rozlozeni={rozlozeni}
             onPokus={props.onPokus}
+            pocatecniOdpoved={odpovedi[String(index)] ?? null}
+            onOdpoved={(moznostId) => {
+              const nove = { ...odpovedi, [String(index)]: moznostId };
+              setOdpovedi(nove);
+              ulozPostup('uloha', index, nove);
+            }}
             onDalsi={() => {
-              if (index + 1 < ulohy.length) setIndex(index + 1);
-              else {
+              if (index + 1 < ulohy.length) {
+                setIndex(index + 1);
+                ulozPostup('uloha', index + 1, odpovedi);
+              } else {
                 props.onDokonceni(mise);
                 setFaze('oslava');
               }

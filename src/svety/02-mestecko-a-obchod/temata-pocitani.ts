@@ -119,7 +119,7 @@ export function zavorky(nahoda: Nahoda, druh: 'plus' | 'minus' | 'pribeh'): Uloh
     druh === 'pribeh' ? 'zadani.zavorky.pribeh' : 'zadani.zavorky.minus',
     'zavorky', 'vysvetleni.zavorky.minus'),
   { a, b, c, mezivysledek, vysledek: mezivysledek + c },
-  druh === 'pribeh' ? skupinyVizual('rohlik', [mezivysledek, c]) : { typ: 'zadny' },
+  druh === 'pribeh' ? { typ: 'skupiny', skupiny: [{ predmet: 'rohlik', pocet: a, preskrtnuto: b }, { predmet: 'rohlik', pocet: c, jinaBarva: true }] } : { typ: 'zadny' },
   { operace: 'zavorky', a, b: -b, c, vysledek: mezivysledek + c }, 30,
   [mezivysledek, a + c, a - c]);
 }
@@ -192,7 +192,7 @@ export function desitkyPocet(nahoda: Nahoda, druh: 'plus' | 'minus'): Uloha {
       zapis ? 'zadani.desitky.zapisPlus' : 'zadani.desitky.plus',
       'desitky', 'vysvetleni.desitky.plus'),
     { a, b, vysledek: a + b },
-    { typ: 'desitky', desitky: (a + b) / 10, jednotky: 0 },
+    { typ: 'desitky', desitky: a / 10, jednotky: 0, druhe: { desitky: b / 10, jednotky: 0 }, operace: 'plus' },
     { operace: 'plus', a, b, vysledek: a + b }, 100, [Math.abs(a - b)]);
   }
   const a = nahoda.cele(4, 10) * 10;
@@ -201,7 +201,7 @@ export function desitkyPocet(nahoda: Nahoda, druh: 'plus' | 'minus'): Uloha {
     zapis ? 'zadani.desitky.zapisMinus' : 'zadani.desitky.minus',
     'desitky', 'vysvetleni.desitky.minus'),
   { a, b, vysledek: a - b },
-  { typ: 'desitky', desitky: a / 10, jednotky: 0 },
+  { typ: 'desitky', desitky: a / 10, jednotky: 0, druhe: { desitky: b / 10, jednotky: 0 }, operace: 'minus' },
   { operace: 'minus', a, b, vysledek: a - b }, 100, [a + b > 100 ? b : a + b]);
 }
 
@@ -216,7 +216,7 @@ export function stoBezPrechodu(nahoda: Nahoda, druh: 'plus' | 'minus'): Uloha {
       zapis ? 'zadani.stoPocet.zapisPlus' : 'zadani.stoPocet.plus',
       'stoPocet', 'vysvetleni.stoPocet.plus'),
     { a, b, vysledek: a + b },
-    { typ: 'desitky', desitky, jednotky: jednotky + b },
+    { typ: 'desitky', desitky, jednotky, druhe: { desitky: 0, jednotky: b }, operace: 'plus' },
     { operace: 'plus', a, b, vysledek: a + b }, 100, [a - b, a + 10]);
   }
   const desitky = nahoda.cele(2, 9);
@@ -227,7 +227,7 @@ export function stoBezPrechodu(nahoda: Nahoda, druh: 'plus' | 'minus'): Uloha {
     zapis ? 'zadani.stoPocet.zapisMinus' : 'zadani.stoPocet.minus',
     'stoPocet', 'vysvetleni.stoPocet.minus'),
   { a, b, vysledek: a - b },
-  { typ: 'desitky', desitky, jednotky: jednotky - b },
+  { typ: 'desitky', desitky, jednotky, druhe: { desitky: 0, jednotky: b }, operace: 'minus' },
   { operace: 'minus', a, b, vysledek: a - b }, 100, [a + b > 100 ? a - 10 : a + b]);
 }
 
@@ -244,7 +244,7 @@ export function dvojciferna(nahoda: Nahoda, druh: 'plus' | 'minus'): Uloha {
       zapis ? 'zadani.dvoj.zapisPlus' : 'zadani.dvoj.plus',
       'dvoj', 'vysvetleni.dvoj.plus'),
     { a, b, vysledek: a + b },
-    { typ: 'desitky', desitky: d1 + d2, jednotky: j1 + j2 },
+    { typ: 'desitky', desitky: d1, jednotky: j1, druhe: { desitky: d2, jednotky: j2 }, operace: 'plus' },
     { operace: 'plus', a, b, vysledek: a + b }, 100, [Math.abs(a - b)]);
   }
   const d1 = nahoda.cele(4, 9);
@@ -257,7 +257,7 @@ export function dvojciferna(nahoda: Nahoda, druh: 'plus' | 'minus'): Uloha {
     zapis ? 'zadani.dvoj.zapisMinus' : 'zadani.dvoj.minus',
     'dvoj', 'vysvetleni.dvoj.minus'),
   { a, b, vysledek: a - b },
-  { typ: 'desitky', desitky: d1 - d2, jednotky: j1 - j2 },
+  { typ: 'desitky', desitky: d1, jednotky: j1, druhe: { desitky: d2, jednotky: j2 }, operace: 'minus' },
   { operace: 'minus', a, b, vysledek: a - b }, 100, [b]);
 }
 

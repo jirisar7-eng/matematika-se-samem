@@ -1,7 +1,8 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { Image, Text, View } from 'react-native';
 import type { Tokeny } from '../design/tokeny.ts';
 import type { Vizual } from '../mise/typy.ts';
+import { POCITACI_ASSETY } from './pocitaciAssety.ts';
 
 // Vizualy 3. tridy (Samova dilna) kreslene kodem: stovkove desky,
 // pisemne pocitani pod sebou, obvod, plocha ve ctvercove siti
@@ -15,46 +16,51 @@ const ZELENA = '#3E9B4F';
 function Stovky(props: {
   tisice: number; stovky: number; desitky: number; jednotky: number; tokeny: Tokeny;
 }) {
-  const deska = (barva: string, popis: string, i: number) => (
-    <View key={`${popis}-${i}`} style={{
-      width: 62, height: 62, borderRadius: 10, backgroundColor: barva,
-      borderWidth: 2, borderColor: 'rgba(0,0,0,0.25)',
-      alignItems: 'center', justifyContent: 'center',
-    }}>
-      <Text style={{ fontSize: 17, fontWeight: '800', color: '#FFFFFF' }}>{popis}</Text>
+  // Assety ve stylu Sama: tisicova krychle, stovkova deska
+  // (presne 10x10 ctvercu), desitkove tyce (presne 10 tycek)
+  // a jednotkove koralky. Pocet kusu ridi kod podle cisla.
+  const kus = (asset: string, popis: string, i: number, velikost: number) => (
+    <View key={`${popis}-${i}`} style={{ alignItems: 'center', gap: 2 }}>
+      <Image source={POCITACI_ASSETY[asset]}
+        style={{ width: velikost, height: velikost }} resizeMode="contain" />
+      <Text style={{ fontSize: 14, fontWeight: '800', color: props.tokeny.text }}>{popis}</Text>
     </View>
   );
   return (
     <View style={{ gap: 12, alignItems: 'center' }}>
       {props.tisice > 0 ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}>
-          {Array.from({ length: props.tisice }, (_, i) => deska(FIALOVA, '1000', i))}
+          {Array.from({ length: props.tisice }, (_, i) => kus('tisicova-krychle', '1000', i, 64))}
         </View>
       ) : null}
       {props.stovky > 0 ? (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, maxWidth: 360 }}>
-          {Array.from({ length: props.stovky }, (_, i) => deska(MODRA, '100', i))}
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, maxWidth: 380 }}>
+          {Array.from({ length: props.stovky }, (_, i) => kus('stovkova-deska', '100', i, 62))}
         </View>
       ) : null}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10, alignItems: 'center' }}>
         {Array.from({ length: props.desitky }, (_, i) => (
           <View key={`d${i}`} style={{
-            flexDirection: 'row', gap: 2, padding: 4, borderWidth: 2,
+            flexDirection: 'row', gap: 1, padding: 3, borderWidth: 2,
             borderColor: props.tokeny.okraj, borderRadius: 8,
+            backgroundColor: props.tokeny.povrch,
           }}>
             {Array.from({ length: 10 }, (_, j) => (
-              <View key={j} style={{ width: 6, height: 26, backgroundColor: ZELENA, borderRadius: 3 }} />
+              <Image key={j} source={POCITACI_ASSETY['tycka-zelena']}
+                style={{ width: 5, height: 38 }} resizeMode="stretch" />
             ))}
           </View>
         ))}
         {props.jednotky > 0 ? (
           <View style={{
-            flexDirection: 'row', flexWrap: 'wrap', gap: 5, padding: 6, maxWidth: 100,
+            flexDirection: 'row', flexWrap: 'wrap', gap: 3, padding: 5, maxWidth: 86,
             borderWidth: 2, borderStyle: 'dashed', borderColor: props.tokeny.okraj,
-            borderRadius: 8, alignItems: 'center',
+            borderRadius: 10, alignItems: 'center', justifyContent: 'center',
+            backgroundColor: props.tokeny.povrch,
           }}>
             {Array.from({ length: props.jednotky }, (_, j) => (
-              <View key={j} style={{ width: 15, height: 15, borderRadius: 8, backgroundColor: ORANZOVA }} />
+              <Image key={j} source={POCITACI_ASSETY['jednotka-oranzova']}
+                style={{ width: 20, height: 20 }} resizeMode="contain" />
             ))}
           </View>
         ) : null}

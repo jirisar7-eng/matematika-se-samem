@@ -11,16 +11,29 @@ import { SVETY } from '../svety/svety.ts';
 import { OBRAZKY_SVETU } from '../svety/obrazky.ts';
 import { Hlavicka } from '../komponenty/Hlavicka.tsx';
 import { SamObrazek } from '../komponenty/SamObrazek.tsx';
+import { Tlacitko } from '../komponenty/Tlacitko.tsx';
+import { tSParametry } from '../lokalizace/index.ts';
 
 export function MapaSveta(props: {
   tokeny: Tokeny; jazyk: Jazyk; licence: StavLicence; profil: Profil | null;
   onVyberSveta: (svetId: string) => void;
+  // Rozehrana mise: nabidka pokracovani primo na mape.
+  rozpracovana?: { miseNazev: string; onPokracovat: () => void } | null;
 }) {
   const { width } = useWindowDimensions();
   return (
     <View style={{ flex: 1 }}>
       <Hlavicka tokeny={props.tokeny} nadpis={t(props.jazyk, 'vyberSvet')} />
-      <ScrollView contentContainerStyle={{ padding: ROZMERY.mezeraVelka }}>
+      <ScrollView contentContainerStyle={{ padding: ROZMERY.mezeraVelka, gap: ROZMERY.mezeraVelka }}>
+        {props.rozpracovana ? (
+          <View style={{ gap: ROZMERY.mezera }}>
+            <Text style={{ fontSize: ROZMERY.textDite * props.tokeny.meritkoTextu, fontWeight: '700', color: props.tokeny.text }}>
+              {tSParametry(props.jazyk, 'rozpracovanaMiseText', { mise: props.rozpracovana.miseNazev })}
+            </Text>
+            <Tlacitko tokeny={props.tokeny} popisek={t(props.jazyk, 'pokracovatVMisi')}
+              onPress={props.rozpracovana.onPokracovat} />
+          </View>
+        ) : null}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: ROZMERY.mezera }}>
         {viditelneSvety(props.profil).map((svet) => {
           const povoleny = jeSvetPovoleny(props.licence, svet.id);

@@ -1,4 +1,4 @@
-import React, { useEffect, useState, type ReactNode } from 'react';
+import React, { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AppState, Platform, StatusBar, Text, useWindowDimensions, View } from 'react-native';
 import { ROZMERY } from './design/tokeny.ts';
 import { tokenyPro } from './design/pristupnost.ts';
@@ -8,7 +8,9 @@ import { odmenyZaMisi } from './jadro/odmeny.ts';
 import { odemceniPoMisi } from './propojeni/odemceni.ts';
 import { vytvorPinZaznam } from './jadro/pin.ts';
 import { vytvorNahodnouSul } from './jadro/nahoda.ts';
-import { doporucenaMise, miseKOpakovani, miseProSvet, type MiseDefinice } from './mise/index.ts';
+import { doporucenaMise, miseKOpakovani, misePodleId, miseProSvet, type MiseDefinice } from './mise/index.ts';
+import { jeRozpracovana, ulozPostupMise } from './jadro/rozpracovanaMise.ts';
+import type { RozpracovanaMise } from './jadro/typy.ts';
 import { aktivniProfil, pridejProfil, vytvorProfil } from './jadro/profily.ts';
 import { jeSvetViditelny } from './jadro/svetyRocniku.ts';
 import { nactiStav, ulozStav } from './jadro/uloziste.ts';
@@ -51,6 +53,7 @@ export default function App() {
     let zruseno = false;
     void nactiStav(uloziste).then((ulozeny) => {
       if (!zruseno) {
+        stavRef.current = ulozeny;
         setStav(ulozeny);
         setNacteno(true);
       }
@@ -73,7 +76,11 @@ export default function App() {
     klidnyRezim: stav.nastaveni.klidnyRezim,
   }));
 
+  // Ref drzi nejnovejsi stav, aby dve zmeny v jednom tiku (pokus +
+  // ulozeni postupu mise) jedna druhou neprepsala.
+  const stavRef = useRef(stav);
   const zmenStav = (novy: StavAplikace) => {
+    stavRef.current = novy;
     setStav(novy);
     void ulozStav(uloziste, novy);
   };
@@ -136,26 +143,44 @@ export default function App() {
   // dokonceni mise prida nalepku do sbirky (zadna herni mena).
   const zaznamenPokus = (dovednostId: string, uspesny: boolean) => {
     if (!profil) return;
-    const dosavadni = zaznamyDovednosti[dovednostId] ?? novyZaznam(dovednostId);
+    const soucasny = stavRef.current;
+    const zaznamy = soucasny.dovednosti[profil.id] ?? {};
+    const dosavadni = zaznamy[dovednostId] ?? novyZaznam(dovednostId);
     zmenStav({
-      ...stav,
+      ...soucasny,
       dovednosti: {
-        ...stav.dovednosti,
+        ...soucasny.dovednosti,
         [profil.id]: {
-          ...zaznamyDovednosti,
+          ...zaznamy,
           [dovednostId]: zaznamenejPokus(dosavadni, uspesny),
         },
       },
     });
   };
+  // Ulozeni rozehrane mise (postup, uloha, odpovedi) jen na zarizeni.
+  const ulozPostup = (postup: RozpracovanaMise | null) => {
+    if (!profil) return;
+    zmenStav(ulozPostupMise(stavRef.current, profil.id, postup));
+  };
   const dokonciMisi = (mise: MiseDefinice) => {
     if (!profil) return;
-    const sOdmenami = odmenyZaMisi(stav, profil.id, mise, miseProSvet(mise.svetId));
+    const sOdmenami = odmenyZaMisi(stavRef.current, profil.id, mise, miseProSvet(mise.svetId));
     const miseRocniku = SVETY
       .filter((s) => s.scenaId === (svetPodleId(mise.svetId)?.scenaId ?? mise.svetId))
       .flatMap((s) => miseProSvet(s.id));
-    zmenStav(odemceniPoMisi(sOdmenami, profil.id, mise, miseRocniku));
+    // Dokoncena mise: ulozeny postup se maze.
+    zmenStav(ulozPostupMise(
+      odemceniPoMisi(sOdmenami, profil.id, mise, miseRocniku), profil.id, null));
   };
+
+  const ulozenyPostupProfilu = profil ? stav.rozpracovaneMise[profil.id] : undefined;
+  const rozpracovanaMise = ulozenyPostupProfilu && jeRozpracovana(ulozenyPostupProfilu)
+    ? misePodleId(ulozenyPostupProfilu.miseId)
+    : undefined;
+  const rozpracovanaNabidka = rozpracovanaMise && ulozenyPostupProfilu ? {
+    miseNazev: textMise(jazyk, rozpracovanaMise.nazevKlic),
+    onPokracovat: () => otevriSvet(ulozenyPostupProfilu.svetId, ulozenyPostupProfilu.miseId),
+  } : null;
 
   let obsah: ReactNode;
   if (otevrenySvet) {
@@ -164,10 +189,14 @@ export default function App() {
       zaznamyDovednosti={zaznamyDovednosti}
       odmeny={stav.sbirka[profil?.id ?? ''] ?? []}
       pocatecniMiseId={pocatecniMiseId}
+      ulozenyPostup={profil ? (stav.rozpracovaneMise[profil.id] ?? null) : null}
+      onPostup={ulozPostup}
       onPokus={zaznamenPokus} onDokonceni={dokonciMisi}
       onUkoncit={() => { setOtevrenySvet(null); setPocatecniMiseId(null); }} />;
   } else if (zalozka === 'mapa') {
-    obsah = <MapaSveta tokeny={tokeny} jazyk={jazyk} licence={licence} profil={profil} onVyberSveta={(svetId) => otevriSvet(svetId)} />;
+    obsah = <MapaSveta tokeny={tokeny} jazyk={jazyk} licence={licence} profil={profil}
+      rozpracovana={rozpracovanaNabidka}
+      onVyberSveta={(svetId) => otevriSvet(svetId)} />;
   } else if (zalozka === 'sbirka') {
     obsah = <Sbirka tokeny={tokeny} jazyk={jazyk} profil={profil}
       odmeny={stav.sbirka[profil?.id ?? ''] ?? []}
@@ -187,11 +216,14 @@ export default function App() {
       ? miseKOpakovani(svetRocnikuDomu, zaznamyDovednosti)
       : null;
     obsah = <Domu tokeny={tokeny} jazyk={jazyk} profil={profil}
+      rozpracovana={rozpracovanaNabidka}
       opakovani={opakovaciMise && svetRocnikuDomu ? {
         miseNazev: textMise(jazyk, opakovaciMise.nazevKlic),
         onZahrat: () => otevriSvet(svetRocnikuDomu, opakovaciMise.id),
       } : null}
       onPokracovat={() => {
+        // Rozehrana mise ma prednost: zpet presne tam, kde dite skoncilo.
+        if (rozpracovanaNabidka) { rozpracovanaNabidka.onPokracovat(); return; }
         // Pokracovani vede do prvniho sveta vlastniho rocniku, kde ma
         // dite nedokoncene dovednosti; jinak na mapu vsech svetu.
         const ziskane = new Set((stav.sbirka[profil?.id ?? ''] ?? []).map((o) => o.id));

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { ROZMERY, type Tokeny } from '../design/tokeny.ts';
 import { sirkaPolozky } from '../design/rozlozeni.ts';
-import type { Jazyk, Odmena, ZaznamDovednosti } from '../jadro/typy.ts';
+import type { Jazyk, Odmena, RozpracovanaMise, ZaznamDovednosti } from '../jadro/typy.ts';
 import { t, type KlicTextu } from '../lokalizace/index.ts';
 import { doporucenaMise, misePodleId, miseProSvet, podporaProMisi, type MiseDefinice } from '../mise/index.ts';
 import { textMise } from '../svety/texty.ts';
@@ -56,6 +56,9 @@ export function MiseObal(props: {
   onPokus: (dovednostId: string, uspesny: boolean) => void;
   onDokonceni: (mise: MiseDefinice) => void;
   onUkoncit: () => void;
+  // Rozehrana mise profilu a ukladani jejiho postupu.
+  ulozenyPostup?: RozpracovanaMise | null;
+  onPostup?: (postup: RozpracovanaMise | null) => void;
   zvuk: Zvuk;
   predcitaniPovoleno: boolean;
   klidnyRezim?: boolean;
@@ -76,7 +79,19 @@ export function MiseObal(props: {
     .filter((budova) => vRozsahu(budova.poradiMisi))
     .map((budova) => ({ ...budova, poradiMisi: posun(budova.poradiMisi) }));
   const [vybranaId, setVybranaId] = useState<string | null>(props.pocatecniMiseId ?? null);
-  const [seed, setSeed] = useState(() => `${props.svetId}-${Date.now()}`);
+  // Seed rozehrane mise drzi stejne ulohy pro pokracovani.
+  const seedProMisi = (miseId: string) => (
+    props.ulozenyPostup?.miseId === miseId
+      ? props.ulozenyPostup.seed
+      : `${props.svetId}-${Date.now()}`);
+  const [seed, setSeed] = useState(() => (
+    props.pocatecniMiseId ? seedProMisi(props.pocatecniMiseId) : `${props.svetId}-${Date.now()}`));
+  const [startFaze, setStartFaze] = useState<'pribeh' | 'ukazka'>('pribeh');
+  const vyberMisi = (miseId: string) => {
+    setSeed(seedProMisi(miseId));
+    setStartFaze('pribeh');
+    setVybranaId(miseId);
+  };
   const vybrana = vybranaId ? misePodleId(vybranaId) : undefined;
   const doporucena = doporucenaMise(props.svetId, props.zaznamyDovednosti);
 
@@ -84,15 +99,20 @@ export function MiseObal(props: {
     const dalsi = miseSveta.find((m) => m.poradi === vybrana.poradi + 1);
     return (
       <PrubehMise key={`${vybrana.id}-${seed}`} tokeny={props.tokeny} jazyk={props.jazyk}
-        mise={vybrana} seed={`${seed}-${vybrana.id}`}
+        mise={vybrana} seed={seed} svetId={props.svetId}
+        ulozenyPostup={props.ulozenyPostup?.miseId === vybrana.id ? props.ulozenyPostup : null}
+        onPostup={props.onPostup}
+        pocatecniFaze={startFaze}
+        onZacitZnovu={() => {
+          props.onPostup?.(null);
+          setSeed(`${props.svetId}-${Date.now()}`);
+          setStartFaze('ukazka');
+        }}
         podpora={podporaProMisi(vybrana, props.zaznamyDovednosti)}
         onPokus={props.onPokus} onDokonceni={props.onDokonceni}
         zvuk={props.zvuk} predcitaniPovoleno={props.predcitaniPovoleno} klidnyRezim={props.klidnyRezim}
         onUkoncit={props.onUkoncit}
-        onDalsiMise={dalsi ? () => {
-          setSeed(`${props.svetId}-${Date.now()}`);
-          setVybranaId(dalsi.id);
-        } : undefined} />
+        onDalsiMise={dalsi ? () => vyberMisi(dalsi.id) : undefined} />
     );
   }
 
@@ -114,10 +134,7 @@ export function MiseObal(props: {
         <Mestecko tokeny={props.tokeny} jazyk={props.jazyk}
           miseSveta={miseSveta} odmeny={props.odmeny ?? []} budovy={budovyMestecka}
           doporucenaId={doporucena?.id}
-          onVyberMise={(mise) => {
-            setSeed(`${props.svetId}-${Date.now()}`);
-            setVybranaId(mise.id);
-          }} />
+          onVyberMise={(mise) => vyberMisi(mise.id)} />
       ) : scena && prvkySceny ? (
         <ScenaSveta tokeny={props.tokeny} jazyk={props.jazyk}
           miseSveta={miseSveta} odmeny={props.odmeny ?? []}
@@ -125,10 +142,7 @@ export function MiseObal(props: {
           pozadi={scena.pozadi}
           prvky={prvkySceny}
           texty={scena.texty}
-          onVyberMise={(mise) => {
-            setSeed(`${props.svetId}-${Date.now()}`);
-            setVybranaId(mise.id);
-          }} />
+          onVyberMise={(mise) => vyberMisi(mise.id)} />
       ) : (
         <ScrollView contentContainerStyle={{ padding: ROZMERY.mezeraVelka, gap: ROZMERY.mezera }}>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: ROZMERY.mezera }}>
@@ -138,10 +152,7 @@ export function MiseObal(props: {
           {miseSveta.map((mise, indexMise) => (
             <Pressable key={mise.id} accessibilityRole="button"
               accessibilityLabel={textMise(props.jazyk, mise.nazevKlic)}
-              onPress={() => {
-                setSeed(`${props.svetId}-${Date.now()}`);
-                setVybranaId(mise.id);
-              }}
+              onPress={() => vyberMisi(mise.id)}
               style={{
                 width: sirkaPolozky(width),
                 minHeight: ROZMERY.dotykMin, justifyContent: 'center',

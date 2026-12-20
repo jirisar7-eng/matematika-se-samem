@@ -295,3 +295,18 @@ test('merime a tridime: pasky maji zapnute popisky dilku', () => {
     textLesa('sk', 'zadani.lesD.mereni.oKolik'), /dielikov/,
   );
 });
+
+test('tabulka dohromady: soucet i moznosti v oboru 1. tridy do 20', () => {
+  const ulohy = ulohyMise('merime-a-tridime')
+    .filter((u) => u.zadaniKlic === 'zadani.lesD.mereni.tabulkaDohromady');
+  assert.ok(ulohy.length >= SEEDU, 'uloha se v seedech objevuje');
+  for (const uloha of ulohy) {
+    const soucet = ['a', 'b', 'c']
+      .reduce((s, k) => s + cisloParametru(uloha, k), 0);
+    assert.equal(cisloParametru(uloha, 'vysledek'), soucet);
+    assert.ok(soucet <= 20, `soucet ${soucet} <= 20`);
+    for (const m of uloha.moznosti) {
+      assert.ok(Number(m.id.replace('cislo-', '')) <= 20, `moznost ${m.id} <= 20`);
+    }
+  }
+});

@@ -29,5 +29,6 @@ export function vychoziStav(): StavAplikace {
     odemceni: {},
     synthesisMapovani: {},
     synthesisZarizeniId: '',
+    rozpracovaneMise: {},
   };
 }

@@ -168,3 +168,38 @@ export function overSynthesisMapovani(v: unknown): Record<string, string> {
   }
   return vysledek;
 }
+
+// Rozehrana mise: jen platne tvary, omezeny pocet odpovedi a delky,
+// aby poskozena zaloha nemohla nafouknout stav ani shodit prubeh.
+export function overRozpracovaneMise(
+  v: unknown,
+): StavAplikace['rozpracovaneMise'] {
+  if (!jeObjekt(v)) return {};
+  const vysledek: StavAplikace['rozpracovaneMise'] = {};
+  for (const [profilId, p] of Object.entries(v)) {
+    if (!jeKratkyRetezec(profilId) || !jeObjekt(p)) continue;
+    if (!jeKratkyRetezec(p.miseId) || !jeKratkyRetezec(p.svetId)) continue;
+    if (typeof p.seed !== 'string' || !p.seed || p.seed.length > 200) continue;
+    if (p.faze !== 'ukazka' && p.faze !== 'uloha') continue;
+    if (!jeCislo(p.index) || p.index < 0 || p.index > 50) continue;
+    const odpovedi: Record<string, string> = {};
+    if (jeObjekt(p.odpovedi)) {
+      for (const [klic, hodnota] of Object.entries(p.odpovedi)) {
+        if (Object.keys(odpovedi).length >= 50) break;
+        if (!/^\d{1,2}$/.test(klic) || !jeKratkyRetezec(hodnota)) continue;
+        odpovedi[klic] = hodnota;
+      }
+    }
+    vysledek[profilId] = {
+      miseId: p.miseId,
+      svetId: p.svetId,
+      seed: p.seed,
+      faze: p.faze,
+      index: Math.floor(p.index),
+      odpovedi,
+      aktualizovano: typeof p.aktualizovano === 'string'
+        ? p.aktualizovano.slice(0, 40) : '',
+    };
+  }
+  return vysledek;
+}

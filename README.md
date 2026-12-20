@@ -15,8 +15,13 @@ Součást rodiny aplikací se Samem (Bezpečně se Samem, Samovy minihry) se spo
 
 ## Stav
 
-Verze 0.9.2 (18. 12. 2026, lokálně nad 0.9.1, bez pushe
-a nasazení): Účet rodiče (Synthesis ID) srovnaný podle
+Verze 0.9.3 (20. 12. 2026, lokálně, bez pushe a nasazení):
+počítací vizuály odpovídají zadání (45 + 33 ukazuje 45 a 33
+zvlášť, ne výsledek 78) a kreslené prvky nahradily
+vygenerované assety ve stylu Sama; rozehraná mise se ukládá
+a na úvodu mise, Domů i mapě je „Pokračovat v misi“ vedle
+„Začít znovu“, po dokončení se postup maže (testy 200/200).
+Předtím 0.9.2: Účet rodiče (Synthesis ID) srovnaný podle
 společného kontraktu projektů se Samem z 18. 12. 2026. Bez PINu
 stav bez e-mailu, přihlášení, „Zapomněl/a jsem heslo“, popis
 obnovy PINu a věta o registraci podle přepínače serveru
