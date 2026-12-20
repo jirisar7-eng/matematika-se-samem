@@ -288,6 +288,9 @@ export const cs = {
   minihraVelkaSpecialni: 'Velká speciální minihra světa',
 
   aktualizaceNadpis: 'Aktualizace aplikace',
+  aktualizaceAutomaticke: 'Automatické aktualizace',
+  aktualizaceAutomatickePopis: 'Aplikace sama zkontroluje novou verzi při spuštění a pak pravidelně. Instalaci vždy potvrzuješ ty, bez PINu.',
+  aktualizaceNabidka: 'Je připravená nová verze {verze}.',
   aktualizaceAktualni: 'Máš nejnovější verzi {verze}.',
   aktualizaceNova: 'Je připravená verze {verze} (ke stažení {mb} MB).',
   aktualizaceVlna: 'Součást společné vlny {vlna}.',
@@ -304,7 +307,7 @@ export const cs = {
   aktualizaceShaChyba: 'Stažený soubor nesedí s ověřením, smazala jsem ho. Instalaci jsem nenabídla. Zkus to prosím znovu.',
   aktualizaceChyba: 'Aktualizaci se teď nepodařilo zkontrolovat. Aplikace dál funguje jako dosud.',
   aktualizaceZkusitZnovu: 'Zkusit znovu',
-  aktualizaceJenAndroid: 'Aktualizace APK se instaluje jen v aplikaci na Androidu. Na webu je vždy nejnovější verze.',
+  aktualizaceJenAndroid: 'Aktualizace APK se instaluje jen v aplikaci na Androidu. Na webu se nová verze sama obnoví.',
   aktualizaceNepodporovana: 'Tato verze už není podporovaná. Doporučujeme aktualizovat, ale aplikace dál funguje a nic tě nenutí.',
   propojeniNadpis: 'Propojení projektů se Samem',
   propojeniText: 'Když dítě opraví prvek scény nebo dokončí svět, odemkne se mu přes účet speciální minihra v Samových minihrách. Přes účet se přenáší jen odemčení a pokrok, nikdy PIN ani hesla. Synchronizace běží přes Účet rodiče (Synthesis ID); bez účtu se odemčení ukládají v zařízení.',

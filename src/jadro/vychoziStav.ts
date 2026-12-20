@@ -11,6 +11,7 @@ export function vychoziNastaveni(jazyk: Jazyk = 'cs'): Nastaveni {
     vzhled: 'svetly',
     velikostTextu: 'bezna',
     kontrast: false,
+    automatickeAktualizace: true,
   };
 }
 

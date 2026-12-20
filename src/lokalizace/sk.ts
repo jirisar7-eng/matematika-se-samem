@@ -289,6 +289,9 @@ export const sk: Record<KlicTextu, string> = {
   minihraVelkaSpecialni: 'Veľká špeciálna minihra sveta',
 
   aktualizaceNadpis: 'Aktualizácia aplikácie',
+  aktualizaceAutomaticke: 'Automatické aktualizácie',
+  aktualizaceAutomatickePopis: 'Aplikácia sama skontroluje novú verziu pri spustení a potom pravidelne. Inštaláciu vždy potvrdzuješ ty, bez PINu.',
+  aktualizaceNabidka: 'Je pripravená nová verzia {verze}.',
   aktualizaceAktualni: 'Máš najnovšiu verziu {verze}.',
   aktualizaceNova: 'Je pripravená verzia {verze} (na stiahnutie {mb} MB).',
   aktualizaceVlna: 'Súčasť spoločnej vlny {vlna}.',
@@ -305,7 +308,7 @@ export const sk: Record<KlicTextu, string> = {
   aktualizaceShaChyba: 'Stiahnutý súbor nesedí s overením, zmazala som ho. Inštaláciu som neponúkla. Skús to prosím znova.',
   aktualizaceChyba: 'Aktualizáciu sa teraz nepodarilo skontrolovať. Aplikácia ďalej funguje ako doteraz.',
   aktualizaceZkusitZnovu: 'Skúsiť znova',
-  aktualizaceJenAndroid: 'Aktualizácia APK sa inštaluje len v aplikácii na Androide. Na webe je vždy najnovšia verzia.',
+  aktualizaceJenAndroid: 'Aktualizácia APK sa inštaluje len v aplikácii na Androide. Na webe sa nová verzia sama obnoví.',
   aktualizaceNepodporovana: 'Táto verzia už nie je podporovaná. Odporúčame aktualizovať, ale aplikácia ďalej funguje a nič ťa nenúti.',
   propojeniNadpis: 'Prepojenie projektov so Samom',
   propojeniText: 'Keď dieťa opraví prvok scény alebo dokončí svet, odomkne sa mu cez účet špeciálna minihra v Samových minihrách. Cez účet sa prenáša len odomknutie a pokrok, nikdy PIN ani heslá. Synchronizácia beží cez Účet rodiča (Synthesis ID); bez účtu sa odomknutia ukladajú v zariadení.',

@@ -575,7 +575,12 @@ export function Rodice(props: {
     // aplikace
     return (
       <>
-        <RodiceAktualizace tokeny={props.tokeny} jazyk={jazyk} />
+        <RodiceAktualizace tokeny={props.tokeny} jazyk={jazyk}
+          automaticke={props.stav.nastaveni.automatickeAktualizace}
+          onZmenaAutomaticke={(zapnuto) => props.onZmenaStavu({
+            ...props.stav,
+            nastaveni: { ...props.stav.nastaveni, automatickeAktualizace: zapnuto },
+          })} />
         <RodiceNapoveda tokeny={props.tokeny} jazyk={jazyk} />
         <Karta tokeny={props.tokeny}>
           <Text accessibilityRole="header" style={nadpisKarty}>{t(jazyk, 'oAplikaci')}</Text>

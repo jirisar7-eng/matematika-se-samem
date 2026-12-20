@@ -26,6 +26,9 @@ export interface Nastaveni {
   // Pristupnost: volitelna velikost textu a kontrastni rezim.
   velikostTextu: VelikostTextu;
   kontrast: boolean;
+  // Automaticke aktualizace: kontrola pri spusteni a pravidelne,
+  // nabidka bez PINu; rodic muze vypnout v rodicovske sekci.
+  automatickeAktualizace: boolean;
 }
 
 export type StavDovednosti = 'nova' | 'uci-se' | 'zvlada' | 'jista';

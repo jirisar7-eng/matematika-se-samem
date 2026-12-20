@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Platform, Text, View } from 'react-native';
+import { Platform, Switch, Text, View } from 'react-native';
 import { ROZMERY, type Tokeny } from '../design/tokeny.ts';
 import type { Jazyk } from '../jadro/typy.ts';
 import { t, tSParametry } from '../lokalizace/index.ts';
@@ -28,7 +28,10 @@ type Stav =
 
 const mb = (b: number) => Math.max(1, Math.round(b / 1048576));
 
-export function RodiceAktualizace(props: { tokeny: Tokeny; jazyk: Jazyk }) {
+export function RodiceAktualizace(props: {
+  tokeny: Tokeny; jazyk: Jazyk;
+  automaticke: boolean; onZmenaAutomaticke: (zapnuto: boolean) => void;
+}) {
   const { tokeny, jazyk } = props;
   const meritko = tokeny.meritkoTextu;
   const [stav, setStav] = useState<Stav>({ druh: 'klid' });
@@ -61,6 +64,16 @@ export function RodiceAktualizace(props: { tokeny: Tokeny; jazyk: Jazyk }) {
   return (
     <Karta tokeny={tokeny}>
       <Text accessibilityRole="header" style={nadpis}>{t(jazyk, 'aktualizaceNadpis')}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: ROZMERY.mezera }}>
+        <View style={{ flex: 1 }}>
+          <Text style={{ ...text, color: tokeny.text, fontWeight: '700' }}>
+            {t(jazyk, 'aktualizaceAutomaticke')}
+          </Text>
+          <Text style={text}>{t(jazyk, 'aktualizaceAutomatickePopis')}</Text>
+        </View>
+        <Switch value={props.automaticke} onValueChange={props.onZmenaAutomaticke}
+          accessibilityLabel={t(jazyk, 'aktualizaceAutomaticke')} />
+      </View>
       {Platform.OS !== 'android' ? (
         <Text style={text}>{t(jazyk, 'aktualizaceJenAndroid')}</Text>
       ) : stav.druh === 'klid' || stav.druh === 'aktualni' ? (

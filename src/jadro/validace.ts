@@ -72,6 +72,8 @@ export function overNastaveni(v: unknown): Nastaveni {
     velikostTextu: v.velikostTextu === 'velka' || v.velikostTextu === 'nejvetsi'
       ? v.velikostTextu : 'bezna',
     kontrast: typeof v.kontrast === 'boolean' ? v.kontrast : zaklad.kontrast,
+    automatickeAktualizace: typeof v.automatickeAktualizace === 'boolean'
+      ? v.automatickeAktualizace : zaklad.automatickeAktualizace,
   };
 }
 

@@ -15,12 +15,14 @@ Součást rodiny aplikací se Samem (Bezpečně se Samem, Samovy minihry) se spo
 
 ## Stav
 
-Verze 0.9.3 (20. 12. 2026, lokálně, bez pushe a nasazení):
-počítací vizuály odpovídají zadání (45 + 33 ukazuje 45 a 33
-zvlášť, ne výsledek 78) a kreslené prvky nahradily
-vygenerované assety ve stylu Sama; rozehraná mise se ukládá
-a na úvodu mise, Domů i mapě je „Pokračovat v misi“ vedle
-„Začít znovu“, po dokončení se postup maže (testy 200/200).
+Verze 0.9.5 (20. 12. 2026): automatické aktualizace jako
+u Sama — kontrola při spuštění a pravidelně každých 6 hodin,
+nabídka bez PINu mimo misi, stažení APK s ověřením SHA-256,
+instalaci potvrzuje rodič; web se při nové verzi sám obnoví;
+přepínač v rodičovské sekci bez PINu (testy 208/208).
+Předtím 0.9.4: odpovědi v jedné řadě a rovnoměrné pozice
+správné odpovědi; 0.9.3: počítací vizuály odpovídají zadání,
+hezké assety ve stylu Sama a pokračování rozehrané mise.
 Předtím 0.9.2: Účet rodiče (Synthesis ID) srovnaný podle
 společného kontraktu projektů se Samem z 18. 12. 2026. Bez PINu
 stav bez e-mailu, přihlášení, „Zapomněl/a jsem heslo“, popis

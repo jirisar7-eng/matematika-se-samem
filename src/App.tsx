@@ -31,6 +31,11 @@ import { textMise } from './svety/texty.ts';
 import { SVETY, svetPodleId } from './svety/svety.ts';
 import { Zvuk } from './zvuk/zvuk.ts';
 import { platformniZvukovyAdapter } from './zvuk/adapter.ts';
+import {
+  automatickaKontrola, INTERVAL_KONTROLY_MS, jeCasKontroly, maSeNabidnout,
+} from './aktualizace/automaticke.ts';
+import type { MetadataAktualizace } from './aktualizace/metadata.ts';
+import { NabidkaAktualizace } from './komponenty/NabidkaAktualizace.tsx';
 
 // Stavovy radek: tmavsi sedy (#3F454A, app.json androidStatusBar + tema) se svetlymi ikonami a obsah
 // odsazeny pod nej, jako v ostatnich aplikacich se Samem (16. 12. 2026).
@@ -64,6 +69,10 @@ export default function App() {
   const [otevrenySvet, setOtevrenySvet] = useState<string | null>(null);
   const [pocatecniMiseId, setPocatecniMiseId] = useState<string | null>(null);
   const [rodiceOdemceno, setRodiceOdemceno] = useState(false);
+  const [nabidkaAktualizace, setNabidkaAktualizace] =
+    useState<MetadataAktualizace | null>(null);
+  const posledniKontrolaRef = useRef<number | null>(null);
+  const odlozenaVerzeRef = useRef<number | null>(null);
   const { width: sirkaOkna } = useWindowDimensions();
   const tokeny = tokenyPro(
     stav.nastaveni.vzhled, stav.nastaveni.kontrast, stav.nastaveni.velikostTextu);
@@ -93,6 +102,47 @@ export default function App() {
     });
     return () => odber.remove();
   }, []);
+
+  // Automaticke aktualizace: kontrola pri spusteni, pri navratu do
+  // aplikace a pravidelne kazdych 6 hodin; nabidka bez PINu mimo misi,
+  // na webu se stranka sama obnovi. Vypnute nastaveni = zadna sit.
+  const automatickeZapnuto = stav.nastaveni.automatickeAktualizace;
+  useEffect(() => {
+    if (!nacteno || !stav.prvniSpusteniHotovo || !automatickeZapnuto) return;
+    let zruseno = false;
+    const klicObnoveni = 'matematika-web-obnoveno-pro-verzi';
+    const zkontroluj = async (vynutit: boolean) => {
+      const ted = Date.now();
+      if (!vynutit && !jeCasKontroly(posledniKontrolaRef.current, ted)) return;
+      posledniKontrolaRef.current = ted;
+      const v = await automatickaKontrola(true, {
+        jeWeb: Platform.OS === 'web',
+        obnovWeb: () => {
+          const w = globalThis as { location?: { reload: () => void } };
+          w.location?.reload();
+        },
+        uzObnovenoProVerzi: (code) => {
+          try {
+            return globalThis.sessionStorage?.getItem(klicObnoveni) === String(code);
+          } catch { return false; }
+        },
+        oznacObnoveno: (code) => {
+          try { globalThis.sessionStorage?.setItem(klicObnoveni, String(code)); }
+          catch { /* soukromy rezim */ }
+        },
+      });
+      if (zruseno) return;
+      if (v.druh === 'nabidka' && maSeNabidnout(v.metadata, odlozenaVerzeRef.current)) {
+        setNabidkaAktualizace(v.metadata);
+      }
+    };
+    void zkontroluj(true);
+    const casovac = setInterval(() => { void zkontroluj(false); }, INTERVAL_KONTROLY_MS);
+    const odber = AppState.addEventListener('change', (novyStav) => {
+      if (novyStav === 'active') void zkontroluj(false);
+    });
+    return () => { zruseno = true; clearInterval(casovac); odber.remove(); };
+  }, [nacteno, stav.prvniSpusteniHotovo, automatickeZapnuto]);
 
   // Jedina brana do sveta (blok 2): licencni prepinac sveta vynucuje
   // kazdy vstup (mapa, Pokracovat i opakovani na Domove), ne jen mapa.
@@ -243,6 +293,19 @@ export default function App() {
     <View style={{ flex: 1, backgroundColor: tokeny.pozadi, alignItems: 'center', paddingTop: HORNI_ODSADENI }}>
       <StavovyRadek />
       <View style={{ flex: 1, width: '100%', maxWidth: maxSirkaObsahu(sirkaOkna) }}>{obsah}</View>
+      {!otevrenySvet && nabidkaAktualizace ? (
+        <View style={{
+          width: '100%', maxWidth: maxSirkaObsahu(sirkaOkna),
+          paddingHorizontal: ROZMERY.mezera,
+        }}>
+          <NabidkaAktualizace tokeny={tokeny} jazyk={jazyk}
+            metadata={nabidkaAktualizace}
+            onPozdeji={() => {
+              odlozenaVerzeRef.current = nabidkaAktualizace.versionCode;
+              setNabidkaAktualizace(null);
+            }} />
+        </View>
+      ) : null}
       {!otevrenySvet ? (
         <SpodniNavigace tokeny={tokeny} aktivni={zalozka}
           polozky={[
