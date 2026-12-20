@@ -2,7 +2,7 @@
   "expo": {
     "name": "Matematika se Samem",
     "slug": "matematika-se-samem",
-    "version": "0.9.3",
+    "version": "0.9.4",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "matematika-se-samem",
@@ -16,7 +16,7 @@
         "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#FFF9F0"
       },
-      "versionCode": 15,
+      "versionCode": 16,
       "permissions": [
         "android.permission.REQUEST_INSTALL_PACKAGES"
       ]

@@ -1,6 +1,6 @@
 import type { Jazyk, Rocnik } from '../jadro/typy.ts';
 import { SVETY } from '../svety/svety.ts';
-import type { Seed } from './nahoda.ts';
+import { Nahoda, type Seed } from './nahoda.ts';
 
 // Ramec misi a dovednosti. Ulohy vznikaji z overenych sablon
 // s deterministickym seedem (viz nahoda.ts a distraktory.ts),
@@ -197,8 +197,23 @@ export interface MiseDefinice {
 const registrMisi = new Map<string, MiseDefinice>();
 const registrDovednosti = new Map<string, DovednostDefinice>();
 
+// Moznosti se michaji centralne pro vsechny mise: spravna odpoved
+// nesmi byt predvidatelne vpravo ani na pevne pozici (znamenka
+// < = > mela pevne poradi; Jiri 20. 12. 2026). Seed drzi stejne
+// poradi pri pokracovani rozehrane mise.
+function zamichejMoznosti(uloha: Uloha, seed: Seed, miseId: string, index: number): Uloha {
+  const nahoda = new Nahoda(`${seed}|${miseId}|${index}|${uloha.id}|moznosti`);
+  return { ...uloha, moznosti: nahoda.zamichej(uloha.moznosti) };
+}
+
 export function registrujMisi(mise: MiseDefinice): void {
-  registrMisi.set(mise.id, mise);
+  registrMisi.set(mise.id, {
+    ...mise,
+    generuj: (seed, jazyk) => mise.generuj(seed, jazyk)
+      .map((uloha, index) => zamichejMoznosti(uloha, seed, mise.id, index)),
+    generujUkazku: (seed, jazyk) => zamichejMoznosti(
+      mise.generujUkazku(seed, jazyk), seed, mise.id, -1),
+  });
 }
 
 export function registrujDovednost(dovednost: DovednostDefinice): void {

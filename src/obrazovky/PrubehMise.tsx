@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
 import { ROZMERY, type Tokeny } from '../design/tokeny.ts';
-import { prodlevaPoSpravneOdpovedi, rozlozeniMise, type RozlozeniMise } from '../design/rozlozeni.ts';
+import { odpovediVJedneRade, prodlevaPoSpravneOdpovedi, rozlozeniMise, type RozlozeniMise } from '../design/rozlozeni.ts';
 import type { UrovenPodpory } from '../jadro/adaptace.ts';
 import type { Jazyk, RozpracovanaMise } from '../jadro/typy.ts';
 import { jeRozpracovana, prvniNedokoncenyIndex } from '../jadro/rozpracovanaMise.ts';
@@ -20,23 +20,27 @@ import type { Zvuk } from '../zvuk/zvuk.ts';
 // po chybe povzbuzeni, napoveda ve 3 krocich a jina cesta
 // (pocitani po jednom s cisly na obrazcich). Viditelne ukonceni vzdy.
 
-function MoznostTlacitko(props: {
-  tokeny: Tokeny; jazyk: Jazyk; moznost: Moznost;
-  stav: 'bezna' | 'spravna' | 'vybranaSpatne';
-  zakazano: boolean; onPress: () => void; rozlozeni: RozlozeniMise;
-}) {
-  const { moznost } = props;
-  const popisek = moznost.popisek !== undefined
+function popisekMoznosti(jazyk: Jazyk, moznost: Moznost): string {
+  return moznost.popisek !== undefined
     ? moznost.popisek
     : moznost.hodnota !== undefined
     ? String(moznost.hodnota)
     : moznost.textKlic
-      ? textMise(props.jazyk, moznost.textKlic, moznost.parametry)
+      ? textMise(jazyk, moznost.textKlic, moznost.parametry)
       : moznost.cara
-        ? textMise(props.jazyk, `cara.${moznost.cara}`)
+        ? textMise(jazyk, `cara.${moznost.cara}`)
         : moznost.teleso
-          ? textMise(props.jazyk, `teleso.${moznost.teleso}`)
-          : textMise(props.jazyk, `tvar.${moznost.tvar}`);
+          ? textMise(jazyk, `teleso.${moznost.teleso}`)
+          : textMise(jazyk, `tvar.${moznost.tvar}`);
+}
+
+function MoznostTlacitko(props: {
+  tokeny: Tokeny; jazyk: Jazyk; moznost: Moznost;
+  stav: 'bezna' | 'spravna' | 'vybranaSpatne';
+  zakazano: boolean; onPress: () => void; rozlozeni: RozlozeniMise; jednaRada?: boolean;
+}) {
+  const { moznost } = props;
+  const popisek = popisekMoznosti(props.jazyk, moznost);
   return (
     <Pressable
       accessibilityRole="button"
@@ -44,7 +48,7 @@ function MoznostTlacitko(props: {
       disabled={props.zakazano}
       onPress={props.onPress}
       style={{
-        flexGrow: 1, flexBasis: '40%', minHeight: Math.max(ROZMERY.dotykMin, props.rozlozeni.vyskaOdpovedi),
+        flexGrow: 1, flexBasis: props.jednaRada ? 0 : '40%', flexShrink: props.jednaRada ? 1 : undefined, minHeight: Math.max(ROZMERY.dotykMin, props.rozlozeni.vyskaOdpovedi),
         alignItems: 'center', justifyContent: 'center',
         borderRadius: ROZMERY.radiusKarty, borderWidth: 3,
         borderColor: props.stav === 'spravna'
@@ -66,6 +70,31 @@ function MoznostTlacitko(props: {
         }}>{popisek}</Text>
       )}
     </Pressable>
+  );
+}
+
+// Kratke odpovedi (znamenka, cisla, ano/ne) vzdy v jedne rade
+// stejne velke; dlouhe texty v mrizce po dvou (Jiri 20. 12. 2026).
+function MoznostiRadek(props: {
+  tokeny: Tokeny; jazyk: Jazyk; moznosti: Moznost[]; rozlozeni: RozlozeniMise;
+  stavMoznosti: (moznost: Moznost) => 'bezna' | 'spravna' | 'vybranaSpatne';
+  zakazano: boolean; onPress: (moznost: Moznost) => void;
+}) {
+  const jednaRada = odpovediVJedneRade(
+    props.moznosti.map((m) => (m.tvar || m.cara || m.teleso)
+      ? 'obrazek-dlouhy' : popisekMoznosti(props.jazyk, m)));
+  return (
+    <View style={{
+      flexDirection: 'row', flexWrap: jednaRada ? 'nowrap' : 'wrap',
+      gap: props.rozlozeni.mezera,
+    }}>
+      {props.moznosti.map((moznost) => (
+        <MoznostTlacitko key={moznost.id} tokeny={props.tokeny} jazyk={props.jazyk}
+          moznost={moznost} zakazano={props.zakazano} rozlozeni={props.rozlozeni}
+          jednaRada={jednaRada} stav={props.stavMoznosti(moznost)}
+          onPress={() => props.onPress(moznost)} />
+      ))}
+    </View>
   );
 }
 
@@ -142,16 +171,12 @@ function UlohaKrok(props: {
       <PocitaciVizual tokeny={props.tokeny} vizual={uloha.vizual}
         meritko={props.rozlozeni.meritkoVizualu}
         pocitaniPoJednom={napoveda >= 2 && !spravne} />
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: props.rozlozeni.mezera }}>
-        {uloha.moznosti.map((moznost) => (
-          <MoznostTlacitko key={moznost.id} tokeny={props.tokeny} jazyk={jazyk}
-            moznost={moznost} zakazano={spravne} rozlozeni={props.rozlozeni}
-            stav={spravne && moznost.id === uloha.spravnaId
-              ? 'spravna'
-              : vybrana === moznost.id && !spravne ? 'vybranaSpatne' : 'bezna'}
-            onPress={() => odpovez(moznost)} />
-        ))}
-      </View>
+      <MoznostiRadek tokeny={props.tokeny} jazyk={jazyk} moznosti={uloha.moznosti}
+        rozlozeni={props.rozlozeni} zakazano={spravne}
+        stavMoznosti={(moznost) => spravne && moznost.id === uloha.spravnaId
+          ? 'spravna'
+          : vybrana === moznost.id && !spravne ? 'vybranaSpatne' : 'bezna'}
+        onPress={odpovez} />
       {/* Zpetna vazba, napoveda i pochvala maji vyhrazeny prostor,
           aby se rozlozeni nehybalo a nic nepadalo pod okraj. */}
       <View style={{ minHeight: props.rozlozeni.vyskaTlacitka, justifyContent: 'center', gap: 4 }}>
@@ -315,14 +340,10 @@ export function PrubehMise(props: {
                   textMise(jazyk, ukazka.zadaniKlic, ukazka.parametry), jazyk)} />
             ) : null}
             <PocitaciVizual tokeny={props.tokeny} vizual={ukazka.vizual} meritko={rozlozeni.meritkoVizualu} />
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: rozlozeni.mezera }}>
-              {ukazka.moznosti.map((moznost) => (
-                <MoznostTlacitko key={moznost.id} tokeny={props.tokeny} jazyk={jazyk}
-                  moznost={moznost} zakazano rozlozeni={rozlozeni}
-                  stav={moznost.id === ukazka.spravnaId ? 'spravna' : 'bezna'}
-                  onPress={() => undefined} />
-              ))}
-            </View>
+            <MoznostiRadek tokeny={props.tokeny} jazyk={jazyk} moznosti={ukazka.moznosti}
+              rozlozeni={rozlozeni} zakazano
+              stavMoznosti={(moznost) => moznost.id === ukazka.spravnaId ? 'spravna' : 'bezna'}
+              onPress={() => undefined} />
             <Text style={{ fontSize: ROZMERY.textDite * props.tokeny.meritkoTextu, color: props.tokeny.textZtlumeny }}>
               {textMise(jazyk, ukazka.vysvetleniKlic, ukazka.parametry)}
             </Text>
