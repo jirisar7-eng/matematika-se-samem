@@ -5,8 +5,8 @@ import { odpovediVJedneRade, prodlevaPoSpravneOdpovedi, rozlozeniMise, type Rozl
 import type { UrovenPodpory } from '../jadro/adaptace.ts';
 import type { Jazyk, RozpracovanaMise } from '../jadro/typy.ts';
 import { jeRozpracovana, prvniNedokoncenyIndex } from '../jadro/rozpracovanaMise.ts';
-import { t } from '../lokalizace/index.ts';
-import type { MiseDefinice, Moznost, Uloha } from '../mise/typy.ts';
+import { t, tSParametry, type KlicTextu } from '../lokalizace/index.ts';
+import { dovednostPodleId, type MiseDefinice, type Moznost, type Uloha } from '../mise/typy.ts';
 import { textMise } from '../svety/texty.ts';
 import { OBRAZKY_SVETU } from '../svety/obrazky.ts';
 import { DEKORACE_SVETU } from '../svety/dekorace.ts';
@@ -264,6 +264,8 @@ export function PrubehMise(props: {
   const [index, setIndex] = useState(0);
   const [odpovedi, setOdpovedi] = useState<Record<string, string>>(
     () => ({ ...(props.ulozenyPostup?.odpovedi ?? {}) }));
+  // Prvni pokus kazde ulohy pro zaverecny souhrn rodici (bez znamek).
+  const [prvniPokuse, setPrvniPokuse] = useState<Record<string, boolean>>({});
   const maPostup = jeRozpracovana(props.ulozenyPostup)
     && props.ulozenyPostup?.seed === props.seed;
   const ulozPostup = (
@@ -351,21 +353,23 @@ export function PrubehMise(props: {
           // Ukazka je jasne oddelena a interaktivni: dite nejdriv
           // odpovi samo, Samovo reseni a vysvetleni se ukaze az po
           // spravne odpovedi; pokus se nezapisuje do dovednosti.
-          <UlohaKrok key={ukazka.id} tokeny={props.tokeny} jazyk={jazyk}
+          <UlohaKrok key={`ukazka-${ukazka.id}`} tokeny={props.tokeny} jazyk={jazyk}
             uloha={ukazka} spolecne podpora={props.podpora}
             zvuk={props.zvuk} predcitaniPovoleno={props.predcitaniPovoleno}
             klidnyRezim={props.klidnyRezim === true} rozlozeni={rozlozeni}
             popisekFaze={t(jazyk, 'ukazkaNadpis')}
             popisFaze={t(jazyk, 'ukazkaPopis')}
-            automatickyDalsi={false}
             onPokus={() => undefined}
             onDalsi={() => { setFaze('uloha'); ulozPostup('uloha', index, odpovedi); }} />
         ) : faze === 'uloha' ? (
-          <UlohaKrok key={ulohy[index].id} tokeny={props.tokeny} jazyk={jazyk}
+          <UlohaKrok key={`uloha-${index}-${ulohy[index].id}`} tokeny={props.tokeny} jazyk={jazyk}
             uloha={ulohy[index]} spolecne={index < 2} podpora={props.podpora}
             zvuk={props.zvuk} predcitaniPovoleno={props.predcitaniPovoleno}
             klidnyRezim={props.klidnyRezim === true} rozlozeni={rozlozeni}
-            onPokus={props.onPokus}
+            onPokus={(dovednostId, uspesny) => {
+              setPrvniPokuse((p) => (String(index) in p ? p : { ...p, [String(index)]: uspesny }));
+              props.onPokus(dovednostId, uspesny);
+            }}
             pocatecniOdpoved={odpovedi[String(index)] ?? null}
             onOdpoved={(moznostId) => {
               const nove = { ...odpovedi, [String(index)]: moznostId };
@@ -390,6 +394,21 @@ export function PrubehMise(props: {
             <Text style={{ fontSize: ROZMERY.textDite * props.tokeny.meritkoTextu, color: props.tokeny.text, textAlign: 'center' }}>
               {textMise(jazyk, mise.svetId === 'mestecko-obchod' ? 'oslava.mestecko' : mise.svetId === 'samova-dilna' ? 'oslava.dilna' : mise.svetId === 'samova-vyprava' ? 'oslava.vyprava' : mise.svetId === 'kuchyne-laborator' ? 'oslava.kuchyne' : 'oslava.text')} {t(jazyk, 'ziskalJsiNalepku')}
             </Text>
+            <View style={{ alignSelf: 'stretch', gap: 6, borderRadius: ROZMERY.radiusKarty, borderWidth: 2, borderColor: props.tokeny.okraj, backgroundColor: props.tokeny.povrch, padding: ROZMERY.mezera }}>
+              <Text style={{ fontSize: ROZMERY.textDite * props.tokeny.meritkoTextu, fontWeight: '800', color: props.tokeny.text }}>
+                {t(jazyk, 'souhrnProRodice')}
+              </Text>
+              <Text style={{ fontSize: ROZMERY.textVedlejsi * props.tokeny.meritkoTextu, color: props.tokeny.text }}>
+                {tSParametry(jazyk, 'souhrnUloh', { pocet: ulohy.length, napoprve: Object.values(prvniPokuse).filter(Boolean).length })}
+              </Text>
+              <Text style={{ fontSize: ROZMERY.textVedlejsi * props.tokeny.meritkoTextu, color: props.tokeny.textZtlumeny }}>
+                {t(jazyk, 'souhrnProcviceno')}: {[...new Set(ulohy.map((u) => u.dovednostId))]
+                  .map((id) => dovednostPodleId(id)?.nazevKlic)
+                  .filter(Boolean)
+                  .map((klic) => t(jazyk, klic as KlicTextu))
+                  .join(', ')}
+              </Text>
+            </View>
             {props.onDalsiMise ? (
               <Tlacitko tokeny={props.tokeny} popisek={t(jazyk, 'dalsiMise')} onPress={props.onDalsiMise} />
             ) : null}
