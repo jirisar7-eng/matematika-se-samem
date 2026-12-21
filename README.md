@@ -15,7 +15,12 @@ Součást rodiny aplikací se Samem (Bezpečně se Samem, Samovy minihry) se spo
 
 ## Stav
 
-Verze 0.9.7 (21. 12. 2026): vánoční procvičování učiva
+Verze 0.9.8 (21. 12. 2026): oprava vánočních misí — po správné
+odpovědi se automaticky přejde na další úlohu i z ukázky
+(ukázka a první úloha už nesdílejí stav) a na konci mise je
+oslava pro dítě bez známek plus souhrn pro rodiče (počet úloh,
+napoprvé správně, procvičené dovednosti) CZ+SK. Testy 215/215.
+Předtím 0.9.7: vánoční procvičování učiva
 září–listopad pro 1.–5. třídu CZ+SK — 15 misí (září, říjen,
 listopad pro každý ročník) z ověřených šablon prvních misí
 ročníku, vánoční příběh a obrázek Sama u stromečku, nabídka
