@@ -66,7 +66,9 @@ test('obrazovka mise neukazuje reseni ukazky pred odpovedi', () => {
   assert.doesNotMatch(zdroj, /ukazka\.vysvetleniKlic/);
   // Ukazka bezi pres stejny krok jako uloha (odpoved -> vysvetleni).
   assert.match(zdroj, /ukazkaNadpis/);
-  assert.match(zdroj, /automatickyDalsi=\{false\}/);
+  // Po spravne odpovedi se i z ukazky prejde automaticky dal
+  // (Jiri 21. 12. 2026: ve vanocnich misich se nepreslo).
+  assert.doesNotMatch(zdroj, /automatickyDalsi=\{false\}/);
   // Obsah na stredu a dekorace sveta do volneho mista.
   assert.match(zdroj, /justifyContent: 'center'/);
   assert.match(zdroj, /DEKORACE_SVETU/);
