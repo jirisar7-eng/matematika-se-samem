@@ -35,7 +35,7 @@ test('dite vidi vsechny svety, vlastni rocnik prvni a doporuceny', () => {
 test('omezeni jen na vlastni rocnik je dobrovolne a vychozi vypnute', () => {
   assert.deepEqual(
     viditelneSvety(profil(2, true)).map((s) => s.id),
-    ['mestecko-brana', 'mestecko-ulice', 'mestecko-obchudek', 'mestecko-oslava'],
+    ['mestecko-brana', 'mestecko-ulice', 'mestecko-obchudek', 'mestecko-oslava', 'vanoce-2'],
   );
   assert.equal(jeSvetViditelny(profil(2, true), 'les-mytina'), false);
   // Stare odmeny s puvodnim id sveta rocniku zustavaji viditelne.
@@ -54,13 +54,13 @@ test('validace profilu: omezeni vychozi vypnute, stare pole se ignoruje', () => 
 // Jiri 17. 12. 2026: kazdy rocnik ma vice svetu podle uciva.
 test('kazdy rocnik ma 3-4 svety a mise jsou rozdelene bez ztraty', () => {
   const pocty = [1, 2, 3, 4, 5].map((r) => svetyProRocnik(r as Profil['rocnik']).length);
-  assert.deepEqual(pocty, [3, 4, 3, 3, 4]);
-  assert.equal(SVETY.length, 17);
+  assert.deepEqual(pocty, [4, 5, 4, 4, 5]);
+  assert.equal(SVETY.length, 22);
   const mise = vsechnyMise();
-  assert.equal(mise.length, 158);
+  assert.equal(mise.length, 173);
   // Kazda mise patri prave do jednoho sveta sveho rocniku, id nalepek unikatni.
-  assert.equal(new Set(mise.map((m) => m.id)).size, 158);
-  assert.equal(new Set(mise.map((m) => m.odmenaId)).size, 158);
+  assert.equal(new Set(mise.map((m) => m.id)).size, 173);
+  assert.equal(new Set(mise.map((m) => m.odmenaId)).size, 173);
   for (const svet of SVETY) {
     const miseSveta = miseProSvet(svet.id);
     assert.equal(miseSveta.length, svet.miseDo - svet.miseOd + 1, svet.id);

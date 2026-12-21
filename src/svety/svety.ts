@@ -41,6 +41,12 @@ export const SVETY: Svet[] = [
   { id: 'kuchyne-recept', rocnik: 5, nazevKlic: 'svetKuchyneRecept', akcent: '#D97742', scenaId: 'kuchyne-laborator', miseOd: 11, miseDo: 20 },
   { id: 'kuchyne-mereni', rocnik: 5, nazevKlic: 'svetKuchyneMereni', akcent: '#7A5FBF', scenaId: 'kuchyne-laborator', miseOd: 21, miseDo: 28 },
   { id: 'kuchyne-hostina', rocnik: 5, nazevKlic: 'svetKuchyneHostina', akcent: '#B7791F', scenaId: 'kuchyne-laborator', miseOd: 29, miseDo: 37 },
+  // Vanocni procvicovani zari-listopad (Jiri 21. 12. 2026).
+  { id: 'vanoce-1', rocnik: 1, nazevKlic: 'svetVanoce', akcent: '#B03A3A', scenaId: 'vanoce', miseOd: 1, miseDo: 3 },
+  { id: 'vanoce-2', rocnik: 2, nazevKlic: 'svetVanoce', akcent: '#B03A3A', scenaId: 'vanoce', miseOd: 1, miseDo: 3 },
+  { id: 'vanoce-3', rocnik: 3, nazevKlic: 'svetVanoce', akcent: '#B03A3A', scenaId: 'vanoce', miseOd: 1, miseDo: 3 },
+  { id: 'vanoce-4', rocnik: 4, nazevKlic: 'svetVanoce', akcent: '#B03A3A', scenaId: 'vanoce', miseOd: 1, miseDo: 3 },
+  { id: 'vanoce-5', rocnik: 5, nazevKlic: 'svetVanoce', akcent: '#B03A3A', scenaId: 'vanoce', miseOd: 1, miseDo: 3 },
 ];
 
 export function svetPodleId(id: string): Svet | undefined {

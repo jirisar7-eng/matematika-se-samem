@@ -1,4 +1,5 @@
 import type { ImageSourcePropType } from 'react-native';
+import { DEKORACE_VANOCE } from './dekoraceObrazky.ts';
 
 // Obrazky svetu ve stylu Sama, bez textu a cisel. Kazdy dilci svet ma
 // obrazek reprezentativniho prvku sve sceny v konecnem stavu; puvodni
@@ -26,4 +27,10 @@ export const OBRAZKY_SVETU: Record<string, ImageSourcePropType> = {
   'kuchyne-recept': require('../../assets/kuchyne-scena/06-merici-a-datovy-kout-3.webp'),
   'kuchyne-mereni': require('../../assets/kuchyne-scena/07-servirovaci-stanice-3.webp'),
   'kuchyne-hostina': require('../../assets/kuchyne-scena/10-hostinovy-stul-3.webp'),
+
+  'vanoce-1': DEKORACE_VANOCE,
+  'vanoce-2': DEKORACE_VANOCE,
+  'vanoce-3': DEKORACE_VANOCE,
+  'vanoce-4': DEKORACE_VANOCE,
+  'vanoce-5': DEKORACE_VANOCE,
 };

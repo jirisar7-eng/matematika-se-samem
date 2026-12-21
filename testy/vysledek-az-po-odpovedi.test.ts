@@ -35,7 +35,7 @@ test('treti napoveda pred odpovedi neprozradi vysledek', () => {
   assert.equal(jeObecnaNapoveda(2), false);
 });
 
-test('ukazka nikdy neprozradi odpoved na nasledujici ulohy (158 misi)', () => {
+test('ukazka nikdy neprozradi odpoved na nasledujici ulohy (173 misi)', () => {
   // Ukazka je jiny priklad nez ulohy sady: jeji spravna odpoved
   // neni odpovedi na zadnou z nasledujicich uloh se stejnym
   // zadanim (duplicity hlida i duplicity-misi.test.ts).

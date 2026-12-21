@@ -1,5 +1,5 @@
 // Blok 2 nocni prace (16. 12. 2026): rozsirene testy a auditni regrese.
-// Mise CZ/SK (vsech 158), PIN limit/obnova, zaloha validace, licence
+// Mise CZ/SK (vsech 173), PIN limit/obnova, zaloha validace, licence
 // vynuceni, lokalizace parita, opakovani, sbirka, pristupnost tokeny,
 // pracovni list s popisem obrazku a sit bez dat ditete.
 import { test } from 'node:test';
@@ -49,14 +49,14 @@ function vsechnySoubory(dir: string, pripona: string): string[] {
   return vysledek;
 }
 
-// --- Mise: vsech 158, CZ i SK ---
+// --- Mise: vsech 173, CZ i SK ---
 
-test('registr: 158 misi, jedinecne poradi/odmeny, dovednosti existuji', () => {
+test('registr: 173 misi, jedinecne poradi/odmeny, dovednosti existuji', () => {
   const mise = vsechnyMise();
-  assert.equal(mise.length, 158);
-  assert.equal(new Set(mise.map((m) => m.id)).size, 158);
-  assert.equal(new Set(mise.map((m) => m.poradi)).size, 158);
-  assert.equal(new Set(mise.map((m) => m.odmenaId)).size, 158);
+  assert.equal(mise.length, 173);
+  assert.equal(new Set(mise.map((m) => m.id)).size, 173);
+  assert.equal(new Set(mise.map((m) => m.poradi)).size, 173);
+  assert.equal(new Set(mise.map((m) => m.odmenaId)).size, 173);
   const dovednosti = new Set(vsechnyDovednosti().map((d) => d.id));
   assert.equal(dovednosti.size, 129); // 16+23+29+32+29
   for (const m of mise) {
@@ -73,7 +73,7 @@ test('registr: 158 misi, jedinecne poradi/odmeny, dovednosti existuji', () => {
   }
 });
 
-test('vsech 158 misi CZ/SK: texty, parametry, moznosti a odpovedi (40 seedu)', () => {
+test('vsech 173 misi CZ/SK: texty, parametry, moznosti a odpovedi (40 seedu)', () => {
   for (const mise of vsechnyMise()) {
     for (let seed = 1; seed <= 40; seed++) {
       const ulohy = mise.generuj(seed);

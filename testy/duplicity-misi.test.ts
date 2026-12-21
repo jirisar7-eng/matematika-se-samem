@@ -8,7 +8,7 @@ import { podpisUlohy } from '../src/svety/01-samuv-les/pomocnici.ts';
 // generovala zvlast a mohla se shodovat s ukolem, podpis ulohy
 // rozlisoval druh kreslenych predmetu a poradi minci, a stejny
 // text s cisly mohl prijit jednou bez obrazku a jednou s nim.
-// Test hlida vsech 158 misi v CZ i SK pres vice seedu: ukazka
+// Test hlida vsech 173 misi v CZ i SK pres vice seedu: ukazka
 // a ukoly jedne sady maji navzajem ruzne podpisy a zadne dva
 // ukoly nemaji stejny text a cisla, pokud se nelisi vizualem,
 // ktery je samotnym obsahem ulohy (rada tvaru, stavba, sit...).
@@ -22,9 +22,9 @@ function textovyKlic(uloha: Uloha): string | null {
   return `${uloha.zadaniKlic}|${JSON.stringify(uloha.parametry)}`;
 }
 
-test('zadna mise neopakuje priklad v sade ani ukazku (158 misi, CZ/SK, 60 seedu)', () => {
+test('zadna mise neopakuje priklad v sade ani ukazku (173 misi, CZ/SK, 60 seedu)', () => {
   const mise = vsechnyMise();
-  assert.equal(mise.length, 158);
+  assert.equal(mise.length, 173);
   for (const m of mise) {
     for (const jazyk of ['cs', 'sk'] as const) {
       for (let seed = 0; seed < 60; seed++) {

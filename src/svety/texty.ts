@@ -12,14 +12,15 @@ import { textyKuchyneCs } from './05-kuchyne-a-laborator/texty-cs.ts';
 import { textyKuchyneSk } from './05-kuchyne-a-laborator/texty-sk.ts';
 import { textyPlusMinusCs } from '../mise/plus-minus-texty-cs.ts';
 import { textyPlusMinusSk } from '../mise/plus-minus-texty-sk.ts';
+import { textyVanoceCs, textyVanoceSk } from './vanoce-texty.ts';
 
 // Spolecny resolver obsahovych textu vsech svetu pro PrubehMise
 // a seznam misi. Kazdy svet ma vlastni texty-cs/sk; klice misi
 // jsou jedinecne napric svety, spolecne klice (moznost.*, tvar.*)
 // maji v kazdem svete stejny vyznam.
 const texty: Record<Jazyk, Record<string, string>> = {
-  cs: { ...textyLesCs, ...textyMesteckoCs, ...textyDilnaCs, ...textyVypravaCs, ...textyKuchyneCs, ...textyPlusMinusCs },
-  sk: { ...textyLesSk, ...textyMesteckoSk, ...textyDilnaSk, ...textyVypravaSk, ...textyKuchyneSk, ...textyPlusMinusSk },
+  cs: { ...textyLesCs, ...textyMesteckoCs, ...textyDilnaCs, ...textyVypravaCs, ...textyKuchyneCs, ...textyPlusMinusCs, ...textyVanoceCs },
+  sk: { ...textyLesSk, ...textyMesteckoSk, ...textyDilnaSk, ...textyVypravaSk, ...textyKuchyneSk, ...textyPlusMinusSk, ...textyVanoceSk },
 };
 
 export function textMise(
