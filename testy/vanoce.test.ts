@@ -45,3 +45,15 @@ test('vanoce: zadne duplicity, spravna prave jednou, pozice rovnomerne', () => {
     assert.ok(pocet > celkem * 0.15, `pozice ${pozice} z ${celkem}`);
   }
 });
+
+test('vanoce: ukazka a prvni uloha maji odlisny klic, souhrn rodici existuje', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const zdroj = await readFile(new URL('../src/obrazovky/PrubehMise.tsx', import.meta.url), 'utf8');
+  // Stejne id ukazky a prvni ulohy vanocni mise nesmi sdilet stav:
+  // klic obsahuje fazi a index, jinak se po spravne odpovedi
+  // nepřejde na dalsi (Jiri 21. 12. 2026).
+  assert.match(zdroj, /key=\{`ukazka-\$\{ukazka\.id\}`\}/);
+  assert.match(zdroj, /key=\{`uloha-\$\{index\}-\$\{ulohy\[index\]\.id\}`\}/);
+  assert.doesNotMatch(zdroj, /automatickyDalsi=\{false\}/);
+  assert.match(zdroj, /souhrnProRodice/);
+});

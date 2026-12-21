@@ -97,6 +97,9 @@ export const sk: Record<KlicTextu, string> = {
   zkusJinak: 'Skoro! Skús inú cestu, Sam ti poradí.',
   miseHotova: 'Misia hotová!',
   ziskalJsiNalepku: 'Do zbierky ti pribudla nálepka.',
+  souhrnProRodice: 'Pre rodičov',
+  souhrnUloh: 'Dokončených {pocet} úloh, napoprvé správne {napoprve}. Bez známok — chyba znamená len inú cestu k výsledku.',
+  souhrnProcviceno: 'Precvičené',
   zpetNaMapu: 'Späť na mapu',
   dalsiMise: 'Ďalšia misia',
   // Slovne stavy zrucnosti pre rodicov (nikdy surove enumy ani ID).
