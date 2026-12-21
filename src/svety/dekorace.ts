@@ -7,7 +7,7 @@ import type { ImageSourcePropType } from 'react-native';
 import {
   DEKORACE_DILNA as DILNA, DEKORACE_KUCHYNE as KUCHYNE,
   DEKORACE_LES as LES, DEKORACE_MESTECKO as MESTECKO,
-  DEKORACE_VYPRAVA as VYPRAVA,
+  DEKORACE_VYPRAVA as VYPRAVA, DEKORACE_VANOCE as VANOCE,
 } from './dekoraceObrazky.ts';
 
 export const DEKORACE_SVETU: Record<string, ImageSourcePropType> = {
@@ -33,4 +33,9 @@ export const DEKORACE_SVETU: Record<string, ImageSourcePropType> = {
   'kuchyne-recept': KUCHYNE,
   'kuchyne-mereni': KUCHYNE,
   'kuchyne-hostina': KUCHYNE,
+  'vanoce-1': VANOCE,
+  'vanoce-2': VANOCE,
+  'vanoce-3': VANOCE,
+  'vanoce-4': VANOCE,
+  'vanoce-5': VANOCE,
 };
