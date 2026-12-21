@@ -3,6 +3,7 @@ import { registrujMestecko } from '../svety/02-mestecko-a-obchod/index.ts';
 import { registrujDilnu } from '../svety/03-samova-dilna/index.ts';
 import { registrujVypravu } from '../svety/04-samova-vyprava/index.ts';
 import { registrujKuchyni } from '../svety/05-kuchyne-a-laborator/index.ts';
+import { registrujVanoce } from '../svety/vanoce.ts';
 
 // Registrace vsech obsahovych balicku: Samuv les (1. trida),
 // Samovo mestecko a obchod (2. trida), Samova dilna (3. trida)
@@ -12,6 +13,7 @@ registrujMestecko();
 registrujDilnu();
 registrujVypravu();
 registrujKuchyni();
+registrujVanoce();
 
 export * from './typy.ts';
 export { Nahoda, type Seed } from './nahoda.ts';
