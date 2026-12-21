@@ -286,6 +286,7 @@ export default function App() {
         if (cil?.mise) otevriSvet(cil.svet.id, cil.mise.id);
         else setZalozka('mapa');
       }}
+      vanoce={profil ? { onZahrat: () => otevriSvet(`vanoce-${profil.rocnik}`, `vanoce-${profil.rocnik}-1`) } : null}
       onMapa={() => setZalozka('mapa')} />;
   }
 
