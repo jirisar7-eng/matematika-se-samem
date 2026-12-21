@@ -1,5 +1,6 @@
 import React from 'react';
-import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { Image, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { DEKORACE_VANOCE } from '../svety/dekoraceObrazky.ts';
 import { ROZMERY, type Tokeny } from '../design/tokeny.ts';
 import { jeTablet } from '../design/rozlozeni.ts';
 import type { Jazyk, Profil } from '../jadro/typy.ts';
@@ -15,6 +16,8 @@ export function Domu(props: {
   opakovani?: { miseNazev: string; onZahrat: () => void } | null;
   // Rozehrana mise: dite se muze vratit presne tam, kde skoncilo.
   rozpracovana?: { miseNazev: string } | null;
+  // Vanocni procvicovani zari-listopad (Jiri 21. 12. 2026).
+  vanoce?: { onZahrat: () => void } | null;
 }) {
   const { width } = useWindowDimensions();
   const tablet = jeTablet(width);
@@ -47,6 +50,19 @@ export function Domu(props: {
         ) : null}
         <Tlacitko tokeny={props.tokeny} popisek={t(props.jazyk, 'pokracovatVMisi')} onPress={props.onPokracovat} />
         <Tlacitko tokeny={props.tokeny} druh="vedlejsi" popisek={t(props.jazyk, 'mapa')} onPress={props.onMapa} />
+        {props.vanoce ? (
+          <Karta tokeny={props.tokeny}>
+            <Image source={DEKORACE_VANOCE} accessibilityLabel={t(props.jazyk, 'vanoceNadpis')}
+              style={{ width: '100%', height: tablet ? 150 : 105, borderRadius: 12 }} resizeMode="cover" />
+            <Text style={{ fontSize: ROZMERY.textDite * meritko, fontWeight: '800', color: props.tokeny.text }}>
+              {t(props.jazyk, 'vanoceNadpis')}
+            </Text>
+            <Text style={{ fontSize: ROZMERY.textVedlejsi * meritko, color: props.tokeny.textZtlumeny }}>
+              {t(props.jazyk, 'vanoceText')}
+            </Text>
+            <Tlacitko tokeny={props.tokeny} popisek={t(props.jazyk, 'vanoceTlacitko')} onPress={props.vanoce.onZahrat} />
+          </Karta>
+        ) : null}
         {props.opakovani ? (
           <Karta tokeny={props.tokeny}>
             <Text style={{ fontSize: ROZMERY.textDite * meritko, fontWeight: '700', color: props.tokeny.text }}>
