@@ -29,10 +29,10 @@ test('migrace poskozeneho a stareho stavu nespadne', () => {
   assert.equal(migrovany.nastaveni.zvuk, true);
 });
 
-test('registr misi je naplneny a svetu je sedmnact (3-4 na rocnik)', () => {
-  assert.equal(pocetRegistrovanychMisi(), 158);
+test('registr misi je naplneny a svetu je 22 vcetne vanocnich', () => {
+  assert.equal(pocetRegistrovanychMisi(), 173);
   assert.equal(miseProSvet('samuv-les').length, 19);
   assert.equal(miseProSvet('mestecko-obchod').length, 31);
-  assert.equal(SVETY.length, 17);
-  assert.deepEqual([1, 2, 3, 4, 5].map((r) => SVETY.filter((s) => s.rocnik === r).length), [3, 4, 3, 3, 4]);
+  assert.equal(SVETY.length, 22);
+  assert.deepEqual([1, 2, 3, 4, 5].map((r) => SVETY.filter((s) => s.rocnik === r).length), [4, 5, 4, 4, 5]);
 });
