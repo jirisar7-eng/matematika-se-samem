@@ -15,7 +15,12 @@ Součást rodiny aplikací se Samem (Bezpečně se Samem, Samovy minihry) se spo
 
 ## Stav
 
-Verze 0.9.6 (20. 12. 2026): výsledek se neukazuje před
+Verze 0.9.7 (21. 12. 2026): vánoční procvičování učiva
+září–listopad pro 1.–5. třídu CZ+SK — 15 misí (září, říjen,
+listopad pro každý ročník) z ověřených šablon prvních misí
+ročníku, vánoční příběh a obrázek Sama u stromečku, nabídka
+na Domů i na mapě světů. Celkem 173 misí.
+Předtím 0.9.6 (20. 12. 2026): výsledek se neukazuje před
 odpovědí dítěte — ukázka na začátku mise je interaktivní
 („Ukázka – nejdřív zkus ty“), Samovo řešení a vysvětlení se
 ukáže až po správné odpovědi a ukázka se nepočítá do
