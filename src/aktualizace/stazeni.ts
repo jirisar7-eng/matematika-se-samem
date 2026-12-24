@@ -1,8 +1,10 @@
-import { Linking, Platform } from 'react-native';
+import { Platform } from 'react-native';
+import * as IntentLauncher from 'expo-intent-launcher';
 import * as Crypto from 'expo-crypto';
 import { File } from 'expo-file-system';
 import * as LegacyFS from 'expo-file-system/legacy';
 import { shaSedi, type MetadataAktualizace } from './metadata.ts';
+import { intentInstalatoru } from './instalator.ts';
 
 // Stazeni APK, overeni SHA-256 a teprve po potvrzeni rodicem spusteni
 // systemoveho instalatoru Androidu. Pri neshode SHA se soubor smaze a
@@ -77,11 +79,8 @@ export async function spustInstalator(uri: string): Promise<boolean> {
   if (Platform.OS !== 'android') return false;
   try {
     const contentUri = await LegacyFS.getContentUriAsync(uri);
-    await Linking.sendIntent('android.intent.action.VIEW', [
-      { key: 'data', value: contentUri },
-      { key: 'type', value: 'application/vnd.android.package-archive' },
-      { key: 'flags', value: 1 }, // FLAG_GRANT_READ_URI_PERMISSION
-    ]);
+    const intent = intentInstalatoru(contentUri);
+    await IntentLauncher.startActivityAsync(intent.action, intent.params);
     return true;
   } catch {
     return false;
