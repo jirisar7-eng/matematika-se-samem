@@ -3,8 +3,8 @@
 // aktualizace jen pri vyssim versionCode, SHA-256 musi sedet pred
 // spustenim systemoveho instalatoru. Dite aktualizaci nikdy nespousti.
 
-export const AKTUALNI_VERZE = '0.9.8';
-export const AKTUALNI_VERSION_CODE = 20;
+export const AKTUALNI_VERZE = '0.9.9';
+export const AKTUALNI_VERSION_CODE = 21;
 export const METADATA_URL =
   'https://soubory.tatovacesta.cz/matematika-se-samem/metadata.json';
 const POVOLENY_PREFIX = 'https://soubory.tatovacesta.cz/matematika-se-samem/';
